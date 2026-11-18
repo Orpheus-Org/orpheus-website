@@ -47,9 +47,19 @@ export const localeSchema = z.object({
     whatsappLabel: z.string(),
     instagramLabel: z.string(),
     baseLabel: z.string(),
+    baseValue: z.string(),
+    volverArriba: z.string(),
     // orpheus-mocks' own convention for content not finalized yet (README: "marcados
     // POR DEFINIR") — reused here rather than inventing placeholder copy.
     placeholder: z.string(),
+  }),
+
+  // Siguiente paso — the static CTA in #contacto (the Client Brief trigger). The
+  // footer itself (.pie) is `footer` above; this is just the cta-final block.
+  contacto: z.object({
+    eyebrow: z.string(),
+    cta: z.string(),
+    nota: z.string(),
   }),
 
   // Human-readable service line names — the 6 colored slugs/hex values live in

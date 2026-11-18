@@ -40,7 +40,7 @@ const props = withDefaults(
      * the mock's "Casos de estudio"/"Servicios" header line-index badges. */
     balas?: Bala[]
     arrow?: boolean
-    arrowDirection?: 'forward' | 'up'
+    arrowDirection?: 'forward' | 'up' | number
     arrowPosition?: 'start' | 'end'
     variant?: 'header' | 'link' | 'salida'
     theme?: 'light' | 'dark'
@@ -76,7 +76,10 @@ if (props.magnetic) {
   useMagnetic(elRef, innerRef, props.magnetic === true ? 0.35 : props.magnetic)
 }
 
-const rotation = computed(() => (props.arrowDirection === 'up' ? -90 : 90))
+const rotation = computed(() => {
+  if (typeof props.arrowDirection === 'number') return props.arrowDirection
+  return props.arrowDirection === 'up' ? -90 : 90
+})
 
 const rootStyle = computed(() => {
   const ring = props.theme === 'dark' ? `0 0 0 1.5px ${chipBg}` : 'none'

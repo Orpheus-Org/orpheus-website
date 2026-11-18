@@ -20,7 +20,15 @@
     "whatsappLabel": "whatsapp",
     "instagramLabel": "instagram",
     "baseLabel": "base",
+    "baseValue": "Querétaro, México. Trabajamos remoto en todo el país.",
+    "volverArriba": "volver arriba",
     "placeholder": "POR DEFINIR"
+  },
+
+  "contacto": {
+    "eyebrow": "Siguiente paso",
+    "cta": "agenda tu diagnóstico",
+    "nota": "Un brief de 10 minutos y eliges el día de tu diagnóstico."
   },
 
   "services": {
