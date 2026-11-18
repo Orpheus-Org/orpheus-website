@@ -25,6 +25,7 @@ interface Bala {
   n: number
   color: string
   textColor: string
+  title?: string
 }
 
 const props = withDefaults(
@@ -35,6 +36,9 @@ const props = withDefaults(
     sublabel?: string
     nota?: string
     bala?: Bala
+    /** A row of bala badges in the extra cell, instead of a single `nota` note —
+     * the mock's "Casos de estudio"/"Servicios" header line-index badges. */
+    balas?: Bala[]
     arrow?: boolean
     arrowDirection?: 'forward' | 'up'
     arrowPosition?: 'start' | 'end'
@@ -49,6 +53,7 @@ const props = withDefaults(
     sublabel: undefined,
     nota: undefined,
     bala: undefined,
+    balas: undefined,
     arrow: true,
     arrowDirection: 'forward',
     arrowPosition: 'start',
@@ -156,6 +161,21 @@ const flechaStyle = computed(() =>
       </span>
 
       <span
+        v-if="balas && balas.length"
+        class="senal-cel senal-extra senal-balas"
+      >
+        <span
+          v-for="(b, i) in balas"
+          :key="i"
+          class="bala"
+          :title="b.title"
+          :style="{ '--c': b.color, '--t': b.textColor }"
+        >
+          {{ b.n }}
+        </span>
+      </span>
+
+      <span
         v-if="arrow && arrowPosition === 'end'"
         class="senal-cel senal-flecha"
         :style="flechaStyle"
@@ -247,6 +267,9 @@ const flechaStyle = computed(() =>
 }
 .senal-extra {
   align-items: center;
+}
+.senal-balas {
+  gap: 6px;
 }
 .bala {
   display: inline-grid;

@@ -155,6 +155,47 @@ export const localeSchema = z.object({
     }),
   }),
 
+  // Servicios y contacto (tab folder + pricing) — content pulled directly from
+  // orpheus-mocks/.../index.html's #servicios section.
+  servicios: z.object({
+    senal: z.object({
+      label: z.string(),
+    }),
+    headline: z.string(),
+    tabs: z.array(
+      z.object({
+        line: z.enum(['estrategia', 'contenido', 'ia', 'desarrollo', 'marca', 'automatizacion']),
+        n: z.number(),
+        shortLabel: z.string(),
+        panelLabel: z.string(),
+        title: z.string(),
+        description: z.string(),
+        items: z.array(
+          z.object({
+            label: z.string(),
+            dato: z.string(),
+          })
+        ),
+      })
+    ),
+    pricing: z.object({
+      principal: z.object({
+        eyebrow: z.string(),
+        title: z.string(),
+        items: z.array(z.string()),
+        pricingLabel: z.string(),
+        pricingPending: z.string(),
+      }),
+      proyecto: z.object({
+        eyebrow: z.string(),
+        title: z.string(),
+        items: z.array(z.string()),
+        pricingLabel: z.string(),
+        pricingPending: z.string(),
+      }),
+    }),
+  }),
+
   // Portada / hero — content pulled directly from orpheus-mocks/.../index.html's
   // #portada section. The English slogan itself ("Rooted in creativity...") is NOT
   // here — it's brandConfig.tagline (see note below) — only the Spanish copy around it.

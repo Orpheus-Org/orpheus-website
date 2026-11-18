@@ -195,6 +195,125 @@
     }
   },
 
+  "servicios": {
+    "senal": {
+      "label": "Servicios"
+    },
+    "headline": "Seis líneas, una ruta",
+    "tabs": [
+      {
+        "line": "estrategia",
+        "n": 1,
+        "shortLabel": "Estrategia",
+        "panelLabel": "01 · Línea de servicio",
+        "title": "Estrategia",
+        "description": "Diagnóstico de negocio, campañas y estrategia de publicidad física o en línea.",
+        "items": [
+          { "label": "Diagnóstico de negocio", "dato": "ES·01" },
+          { "label": "Estrategia de publicidad física y en línea", "dato": "ES·02" },
+          { "label": "Campañas por perfil de cliente", "dato": "ES·03" },
+          { "label": "Propuesta y ruta por etapas", "dato": "ES·04" }
+        ]
+      },
+      {
+        "line": "contenido",
+        "n": 2,
+        "shortLabel": "Contenido",
+        "panelLabel": "02 · Línea de servicio",
+        "title": "Contenido",
+        "description": "Redes sociales y video híbrido: producción humana con herramientas de IA.",
+        "items": [
+          { "label": "Gestión de redes sociales", "dato": "CO·01" },
+          { "label": "Video híbrido, producción más IA", "dato": "CO·02" },
+          { "label": "Reels y recorridos narrados", "dato": "CO·03" },
+          { "label": "Fotografía", "dato": "CO·04" }
+        ]
+      },
+      {
+        "line": "ia",
+        "n": 3,
+        "shortLabel": "IA",
+        "panelLabel": "03 · Línea de servicio",
+        "title": "IA",
+        "description": "Chatbots y agentes en WhatsApp que atienden, filtran y dan seguimiento a tus clientes.",
+        "items": [
+          { "label": "Chatbots de WhatsApp", "dato": "IA·01" },
+          { "label": "Agentes que filtran y dan seguimiento", "dato": "IA·02" },
+          { "label": "Recomendación de productos", "dato": "IA·03" },
+          { "label": "Guías de prompts para tu equipo", "dato": "IA·04" }
+        ]
+      },
+      {
+        "line": "automatizacion",
+        "n": 4,
+        "shortLabel": "Automatización",
+        "panelLabel": "04 · Línea de servicio",
+        "title": "Automatización",
+        "description": "CRMs, flujos en Make e integración con tus sistemas, como Contpaqi.",
+        "items": [
+          { "label": "CRM para pedidos y clientes", "dato": "AU·01" },
+          { "label": "Flujos en Make", "dato": "AU·02" },
+          { "label": "Integración con ERPs como Contpaqi", "dato": "AU·03" },
+          { "label": "Respuestas automáticas por palabra clave", "dato": "AU·04" }
+        ]
+      },
+      {
+        "line": "desarrollo",
+        "n": 5,
+        "shortLabel": "Desarrollo",
+        "panelLabel": "05 · Línea de servicio",
+        "title": "Desarrollo",
+        "description": "Apps e integraciones a la medida para pedidos, catálogos y operación.",
+        "items": [
+          { "label": "Apps a la medida", "dato": "DE·01" },
+          { "label": "Integraciones con tus sistemas", "dato": "DE·02" },
+          { "label": "Bases de datos de clientes", "dato": "DE·03" },
+          { "label": "Ficha técnica para mantenimiento", "dato": "DE·04" }
+        ]
+      },
+      {
+        "line": "marca",
+        "n": 6,
+        "shortLabel": "Marca",
+        "panelLabel": "06 · Línea de servicio",
+        "title": "Marca",
+        "description": "Identidad de marca para negocios emergentes: nombre, voz y sistema visual.",
+        "items": [
+          { "label": "Naming", "dato": "MA·01" },
+          { "label": "Identidad visual", "dato": "MA·02" },
+          { "label": "Voz y tono", "dato": "MA·03" },
+          { "label": "Manual de marca", "dato": "MA·04" }
+        ]
+      }
+    ],
+    "pricing": {
+      "principal": {
+        "eyebrow": "Recomendado",
+        "title": "Membresía mensual",
+        "items": [
+          "Análisis continuo de tu marketing",
+          "Generación de ideas y gestión de redes",
+          "Integración de IA en tu operación",
+          "Junta semanal de una hora y reporte de avances"
+        ],
+        "pricingLabel": "Inversión",
+        "pricingPending": "POR DEFINIR: niveles y precio"
+      },
+      "proyecto": {
+        "eyebrow": "Por proyecto",
+        "title": "Proyecto puntual",
+        "items": [
+          "Identidad de marca",
+          "Chatbot de WhatsApp",
+          "CRM con automatizaciones",
+          "App o integración a la medida"
+        ],
+        "pricingLabel": "Inversión",
+        "pricingPending": "POR DEFINIR: alcance y precio"
+      }
+    }
+  },
+
   "brief": {
     "eyebrow": "Agenda tu diagnóstico",
     "title": "Client Brief",
