@@ -596,6 +596,7 @@
     "submit": "enviar y elegir horario",
     "requiredError": "Para continuar falta {fields}.",
     "emailError": "Revisa el correo: parece incompleto.",
+    "correoOWhatsapp": "Correo o WhatsApp",
     "steps": {
       "contact": {
         "title": "Contacto",
@@ -692,7 +693,21 @@
     "schedule": {
       "title": "Agenda tu diagnóstico",
       "help": "Elige día y hora para tu sesión de {duration} minutos por videollamada. Horario de Querétaro.",
-      "thanks": "gracias por el brief."
+      "thanks": "gracias por el brief.",
+      "diaLabel": "Día",
+      "horaLabel": "Hora",
+      "backToReview": "← revisar brief",
+      "gcalCta": "agendar en Google Calendar",
+      "gcalCtaAgain": "abrir Google Calendar otra vez",
+      "agendaPrompt": "¿Prefieres ver mis horarios libres?",
+      "agendaLinkText": "abre la agenda de Orpheus Studio"
+    },
+    "thanks": {
+      "eyebrow": "Diagnóstico en camino",
+      "defaultName": "de verdad",
+      "body": "Guarda el evento en tu Google Calendar para confirmar la cita{dateClause}. Con tu brief preparamos el diagnóstico.",
+      "dateClause": " del {date} a las {time}",
+      "closeCta": "volver al portafolio"
     }
   }
 }

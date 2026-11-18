@@ -67,6 +67,13 @@ export default defineNuxtConfig({
     databaseUrl: process.env.DATABASE_URL || '',
     public: {
       appName: process.env.NUXT_PUBLIC_APP_NAME || 'Orpheus Studio',
+      // Client Brief wizard (app/stores/useBriefStore.ts): the mock posts the
+      // finished brief directly to an external Make.com webhook from the browser,
+      // no backend route of ours involved — empty here means "don't submit yet",
+      // exactly like the mock's own default config.
+      briefWebhookUrl: process.env.NUXT_PUBLIC_BRIEF_WEBHOOK_URL || '',
+      briefAgendaUrl: process.env.NUXT_PUBLIC_BRIEF_AGENDA_URL || '',
+      briefCorreoOrpheus: process.env.NUXT_PUBLIC_BRIEF_CORREO_ORPHEUS || '',
     },
   },
 

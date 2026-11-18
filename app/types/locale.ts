@@ -389,6 +389,7 @@ export const localeSchema = z.object({
     submit: z.string(),
     requiredError: z.string(),
     emailError: z.string(),
+    correoOWhatsapp: z.string(),
     steps: z.object({
       contact: z.object({
         title: z.string(),
@@ -464,6 +465,20 @@ export const localeSchema = z.object({
       title: z.string(),
       help: z.string(),
       thanks: z.string(),
+      diaLabel: z.string(),
+      horaLabel: z.string(),
+      backToReview: z.string(),
+      gcalCta: z.string(),
+      gcalCtaAgain: z.string(),
+      agendaPrompt: z.string(),
+      agendaLinkText: z.string(),
+    }),
+    thanks: z.object({
+      eyebrow: z.string(),
+      defaultName: z.string(),
+      body: z.string(),
+      dateClause: z.string(),
+      closeCta: z.string(),
     }),
   }),
 })

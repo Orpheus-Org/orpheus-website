@@ -20,6 +20,8 @@ const ctaRef = useTemplateRef<HTMLElement>('ctaRef')
 const ctaInnerRef = useTemplateRef<HTMLElement>('ctaInnerRef')
 useMagnetic(ctaRef, ctaInnerRef, 0.3)
 
+const briefStore = useBriefStore()
+
 const navLinks = [
   { href: '#equipo', label: () => t('nav.nosotros') },
   { href: '#servicios', label: () => t('nav.servicios') },
@@ -67,6 +69,7 @@ const navLinks = [
           ref="ctaRef"
           class="pill pill--cta"
           href="#contacto"
+          @click.prevent="briefStore.open()"
         >
           <span
             ref="ctaInnerRef"
