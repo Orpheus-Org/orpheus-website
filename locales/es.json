@@ -131,6 +131,70 @@
     }
   },
 
+  "equipo": {
+    "senal": {
+      "label": "Capacidades y colaboradores",
+      "nota": "3 perfiles"
+    },
+    "headline": "Un equipo chico con alcance completo",
+    "personas": [
+      {
+        "variant": "meet",
+        "accentLine": "estrategia",
+        "headlineLine1": "Conoce a",
+        "headlineLine2": "la estratega",
+        "sticker": "Hola, soy Ana Sofía",
+        "stickerLine": "marca",
+        "note": "Detrás de cada campaña hay alguien que preguntó «¿y por qué?» cinco veces. Esa soy yo.",
+        "photoPending": "POR DEFINIR: foto recortada de Ana Sofía",
+        "role": "Estrategia y marca",
+        "name": "Ana Sofía Urrutia",
+        "bio": "CEO y brand strategist. Diagnóstico, estrategia, identidad de marca y automatización con Make. Lleva la relación con cada cliente.",
+        "tags": [
+          { "n": 1, "label": "estrategia", "line": "estrategia" },
+          { "n": 6, "label": "marca", "line": "marca" },
+          { "n": 4, "label": "automatización", "line": "automatizacion" }
+        ]
+      },
+      {
+        "variant": "nombre",
+        "wordmark": "código.",
+        "sticker": "Hola, soy el socio dev",
+        "stickerLine": "desarrollo",
+        "propsLabel": "manos con props: teclado, laptop, celular",
+        "note": "Si tu WhatsApp, tu CRM y tu ERP se entienden, pasaron por aquí.",
+        "photoPending": "POR DEFINIR: foto del socio desarrollador",
+        "role": "Desarrollo",
+        "name": "Socio desarrollador",
+        "bio": "Chatbots, apps e integraciones con CRMs y ERPs.",
+        "bioPending": "POR DEFINIR: nombre y perfil",
+        "tags": [
+          { "n": 5, "label": "desarrollo", "line": "desarrollo" },
+          { "n": 3, "label": "IA", "line": "ia" }
+        ]
+      },
+      {
+        "variant": "meet",
+        "accentLine": "contenido",
+        "headlineLine1": "Conoce a",
+        "headlineLine2": "producción",
+        "sticker": "Hola, somos el equipo",
+        "stickerLine": "contenido",
+        "note": "Cada toma buena tiene diez que nadie vio. Nosotros sí las vimos.",
+        "photoPending": "POR DEFINIR: foto del equipo en set",
+        "role": "Producción",
+        "name": "Equipo audiovisual",
+        "bio": "Video, fotografía y edición. Video híbrido: creatividad humana con herramientas de IA.",
+        "bioPending": "POR DEFINIR: nombres",
+        "tags": [{ "n": 2, "label": "contenido", "line": "contenido" }]
+      }
+    ],
+    "herramientas": {
+      "label": "Con qué trabajamos",
+      "value": "Make · WhatsApp Business · Contpaqi · CRMs y ERPs · Meta Ads · Google Ads · Supermetrics · Figma"
+    }
+  },
+
   "brief": {
     "eyebrow": "Agenda tu diagnóstico",
     "title": "Client Brief",

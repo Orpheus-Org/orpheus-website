@@ -100,6 +100,61 @@ export const localeSchema = z.object({
     }),
   }),
 
+  // Capacidades y colaboradores — content pulled directly from
+  // orpheus-mocks/.../index.html's #equipo section.
+  equipo: z.object({
+    senal: z.object({
+      label: z.string(),
+      nota: z.string(),
+    }),
+    headline: z.string(),
+    personas: z.array(
+      z.object({
+        variant: z.enum(['meet', 'nombre']),
+        accentLine: z
+          .enum(['estrategia', 'contenido', 'ia', 'desarrollo', 'marca', 'automatizacion'])
+          .optional(),
+        headlineLine1: z.string().optional(),
+        headlineLine2: z.string().optional(),
+        wordmark: z.string().optional(),
+        sticker: z.string(),
+        stickerLine: z.enum([
+          'estrategia',
+          'contenido',
+          'ia',
+          'desarrollo',
+          'marca',
+          'automatizacion',
+        ]),
+        propsLabel: z.string().optional(),
+        note: z.string(),
+        photoPending: z.string(),
+        role: z.string(),
+        name: z.string(),
+        bio: z.string(),
+        bioPending: z.string().optional(),
+        tags: z.array(
+          z.object({
+            n: z.number(),
+            label: z.string(),
+            line: z.enum([
+              'estrategia',
+              'contenido',
+              'ia',
+              'desarrollo',
+              'marca',
+              'automatizacion',
+            ]),
+          })
+        ),
+      })
+    ),
+    herramientas: z.object({
+      label: z.string(),
+      value: z.string(),
+    }),
+  }),
+
   // Portada / hero — content pulled directly from orpheus-mocks/.../index.html's
   // #portada section. The English slogan itself ("Rooted in creativity...") is NOT
   // here — it's brandConfig.tagline (see note below) — only the Spanish copy around it.

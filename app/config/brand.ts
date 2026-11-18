@@ -135,6 +135,21 @@ export const serviceLines = {
 } as const
 
 /**
+ * Which base-palette role (`base` = tinta, or `background` = papel) reads legibly as
+ * text on each service-line color — the mock's per-tag `--bt` value (the number-badge
+ * text color on a `.tag`/`.bala`). Rojo and Emerald depths are dark/saturated enough
+ * to need papel text; the other four need tinta.
+ */
+export const serviceLineTextRole: Record<keyof typeof serviceLines, 'base' | 'background'> = {
+  estrategia: 'background', // on rojo: papel text
+  contenido: 'base', // on naranja: tinta text
+  ia: 'base', // on lima: tinta text
+  desarrollo: 'base', // on aqua: tinta text
+  marca: 'base', // on rosa: tinta text
+  automatizacion: 'background', // on esmeralda: papel text
+} as const
+
+/**
  * Brand accent fonts beyond the base 4-role system (manual, section 04 · Tipografía:
  * "Acentos"). Not part of BrandTypography since they're used for specific brand
  * moments, not general UI roles — expose as extra CSS vars / Tailwind tokens where
