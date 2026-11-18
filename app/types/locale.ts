@@ -206,6 +206,133 @@ export const localeSchema = z.object({
     }),
   }),
 
+  // Casos de estudio — content pulled directly from orpheus-mocks/.../index.html's
+  // #casos section (the 4 líneas: estrategia/marketing/ia/desarrollo).
+  casos: z.object({
+    senal: z.object({ label: z.string() }),
+    headline: z.string(),
+    caption: z.string(),
+    indice: z.array(
+      z.object({
+        n: z.number(),
+        line: z.enum(['estrategia', 'contenido', 'ia', 'desarrollo', 'marca', 'automatizacion']),
+        label: z.string(),
+        sublabel: z.string(),
+        href: z.string(),
+      })
+    ),
+    estrategia: z.object({
+      label: z.string(),
+      title: z.string(),
+      caption: z.string(),
+      casos: z.array(
+        z.object({
+          id: z.string(),
+          dark: z.boolean().optional(),
+          clientName: z.string(),
+          labelMeta: z.string(),
+          tags: z.array(
+            z.object({
+              n: z.number(),
+              label: z.string(),
+              line: z.enum([
+                'estrategia',
+                'contenido',
+                'ia',
+                'desarrollo',
+                'marca',
+                'automatizacion',
+              ]),
+            })
+          ),
+          lead: z.string(),
+          reto: z.string(),
+          solucion: z.string(),
+          resultadoPending: z.string(),
+          photos: z.array(z.string()),
+        })
+      ),
+    }),
+    marketing: z.object({
+      label: z.string(),
+      title: z.string(),
+      caption: z.string(),
+      disciplinas: z.array(
+        z.object({
+          n: z.string(),
+          title: z.string(),
+          pending: z.string().optional(),
+        })
+      ),
+      showcase: z.object({
+        label: z.string(),
+        title: z.string(),
+        filtros: z.object({
+          todo: z.string(),
+          propia: z.string(),
+          direccion: z.string(),
+          externa: z.string(),
+        }),
+        tipos: z.array(
+          z.object({
+            tipo: z.enum(['propia', 'direccion', 'externa']),
+            label: z.string(),
+            desc: z.string(),
+          })
+        ),
+        frames: z.array(
+          z.object({
+            tipo: z.enum(['propia', 'direccion', 'externa']),
+            caption: z.string(),
+          })
+        ),
+      }),
+    }),
+    ia: z.object({
+      label: z.string(),
+      title: z.string(),
+      caption: z.string(),
+      proyectos: z.array(
+        z.object({
+          id: z.string(),
+          wide: z.boolean().optional(),
+          tagString: z.string(),
+          indexCode: z.string(),
+          name: z.string(),
+          leadPending: z.string(),
+          stack: z.string().optional(),
+          stackPending: z.string(),
+          resultadoPending: z.string(),
+        })
+      ),
+    }),
+    desarrollo: z.object({
+      label: z.string(),
+      title: z.string(),
+      caption: z.string(),
+      grupos: z.array(
+        z.object({
+          title: z.string(),
+          proyectos: z.array(
+            z.object({
+              id: z.string(),
+              tray: z.boolean().optional(),
+              kindLabel: z.string(),
+              tagString: z.string().optional(),
+              indexCode: z.string().optional(),
+              name: z.string(),
+              leadPending: z.string(),
+              lead: z.string().optional(),
+              stack: z.string().optional(),
+              stackPending: z.string(),
+              resultadoPending: z.string(),
+            })
+          ),
+        })
+      ),
+    }),
+  }),
+
   // Portada / hero — content pulled directly from orpheus-mocks/.../index.html's
   // #portada section. The English slogan itself ("Rooted in creativity...") is NOT
   // here — it's brandConfig.tagline (see note below) — only the Spanish copy around it.

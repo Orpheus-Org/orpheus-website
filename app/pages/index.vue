@@ -13,10 +13,7 @@ definePageMeta({ layout: false })
       <HeroPortada />
       <IsotypeTransition />
       <EnfoqueMetodologia />
-      <!-- CasosEstudio goes here, between Enfoque and Equipo, matching the mock's
-           #enfoque -> #casos -> #equipo order — not yet built (largest remaining
-           section, intentionally last in the build sequence; see the landing-page
-           plan). -->
+      <CasosEstudio />
       <EquipoCapacidades />
       <ServiciosContacto />
       <ContactoCta />

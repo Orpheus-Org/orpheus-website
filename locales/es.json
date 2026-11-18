@@ -322,6 +322,268 @@
     }
   },
 
+  "casos": {
+    "senal": { "label": "Casos de estudio" },
+    "headline": "Trabajo reciente",
+    "caption": "Cuatro líneas de trabajo. Estrategia, marketing y contenido, IA y automatización, software e integraciones.",
+    "indice": [
+      { "n": 1, "line": "estrategia", "label": "Estrategia e innovación", "sublabel": "3 casos", "href": "#cat-estrategia" },
+      { "n": 2, "line": "contenido", "label": "Marketing y contenido", "sublabel": "9 disciplinas", "href": "#cat-marketing" },
+      { "n": 3, "line": "ia", "label": "IA y automatización", "sublabel": "5 proyectos", "href": "#cat-ia" },
+      { "n": 4, "line": "desarrollo", "label": "Software e integraciones", "sublabel": "8 proyectos", "href": "#cat-desarrollo" }
+    ],
+    "estrategia": {
+      "label": "Línea 1 · 3 casos",
+      "title": "Estrategia, innovación y transformación empresarial",
+      "caption": "Diagnóstico, estrategia y rediseño de cómo opera y vende un negocio.",
+      "casos": [
+        {
+          "id": "caso-hergom",
+          "clientName": "Hergom Chimenea",
+          "labelMeta": "Grupo BLOCK · 2026",
+          "tags": [
+            { "n": 1, "label": "estrategia", "line": "estrategia" },
+            { "n": 3, "label": "IA", "line": "ia" },
+            { "n": 4, "label": "automatización", "line": "automatizacion" }
+          ],
+          "lead": "Una marca de chimeneas con muchas preguntas y pocas compras. Separamos su venta en dos rutas.",
+          "reto": "Muchos clientes se quejaban del precio y pocos terminaban comprando.",
+          "solucion": "Consumidor final: WhatsApp con catálogo que filtra a los clientes con más interés y se los pasa al dueño. Hoteles y arquitectos: posicionamiento como piezas de diseñador, sitio tipo portafolio y campañas en Google Ads y LinkedIn.",
+          "resultadoPending": "POR DEFINIR: cifra o testimonio",
+          "photos": ["showroom y catálogo", "atención por whatsapp", "pieza instalada en hotel", "render para arquitectos"]
+        },
+        {
+          "id": "caso-lazona",
+          "dark": true,
+          "clientName": "La Zona",
+          "labelMeta": "Bienes raíces · 2026",
+          "tags": [
+            { "n": 2, "label": "contenido", "line": "contenido" },
+            { "n": 3, "label": "IA", "line": "ia" },
+            { "n": 4, "label": "automatización", "line": "automatizacion" }
+          ],
+          "lead": "Recorridos de casas narrados en reels, con muebles simulados por IA cuarto por cuarto.",
+          "reto": "Mostrar casas vacías de forma que el comprador se imagine viviendo ahí.",
+          "solucion": "Serie mensual de reels con recorrido narrado. Medimos vistas y conversaciones, ajustamos el guion y sumamos una respuesta automática por palabra clave en Make.",
+          "resultadoPending": "POR DEFINIR: cifra o testimonio",
+          "photos": ["casa vacía, toma original", "mismo cuarto con muebles por IA", "grabación del recorrido"]
+        },
+        {
+          "id": "caso-eurocantos",
+          "clientName": "Eurocantos",
+          "labelMeta": "2026",
+          "tags": [
+            { "n": 3, "label": "IA", "line": "ia" },
+            { "n": 4, "label": "automatización", "line": "automatizacion" },
+            { "n": 5, "label": "desarrollo", "line": "desarrollo" }
+          ],
+          "lead": "Un equipo de ventas que pasaba el día respondiendo lo mismo a sus clientes de siempre.",
+          "reto": "Pocos leads nuevos y respuestas lentas en Facebook y WhatsApp, incluso en anuncios pagados.",
+          "solucion": "Chatbot de WhatsApp conectado a Contpaqi que reconoce a clientes frecuentes, recuerda sus preferencias y recomienda productos del catálogo. Ventas se enfoca en conseguir clientes nuevos.",
+          "resultadoPending": "POR DEFINIR: estado y cifra",
+          "photos": ["equipo de ventas", "chat con cliente frecuente", "catálogo de contpaqi"]
+        }
+      ]
+    },
+    "marketing": {
+      "label": "Línea 2 · 9 disciplinas",
+      "title": "Marketing, contenido y posicionamiento",
+      "caption": "Marca, contenido y producción. Aquí vive el trabajo del equipo de producción.",
+      "disciplinas": [
+        { "n": "01", "title": "Estrategia de marketing y comunicación" },
+        { "n": "02", "title": "Branding y posicionamiento de marca" },
+        { "n": "03", "title": "Dirección creativa y desarrollo de conceptos" },
+        { "n": "04", "title": "Producción audiovisual" },
+        { "n": "05", "title": "Fotografía y video" },
+        { "n": "06", "title": "Edición y postproducción" },
+        { "n": "07", "title": "Creación de contenido para redes sociales" },
+        { "n": "08", "title": "Contenido publicitario y comercial" },
+        { "n": "09", "title": "Animación y recursos visuales", "pending": "POR CONFIRMAR: si forma parte de los servicios del equipo" }
+      ],
+      "showcase": {
+        "label": "Equipo de producción",
+        "title": "Producción y trabajos",
+        "filtros": {
+          "todo": "Todo",
+          "propia": "Producción propia",
+          "direccion": "Dirección creativa",
+          "externa": "Coordinación externa"
+        },
+        "tipos": [
+          { "tipo": "propia", "label": "Producción propia", "desc": "Grabamos, editamos y entregamos con nuestro equipo." },
+          { "tipo": "direccion", "label": "Dirección creativa", "desc": "Definimos el concepto y dirigimos. Produce otro equipo." },
+          { "tipo": "externa", "label": "Coordinación externa", "desc": "Coordinamos proveedores externos de principio a fin." }
+        ],
+        "frames": [
+          { "tipo": "propia", "caption": "Producción propia · 01" },
+          { "tipo": "direccion", "caption": "Dirección creativa · 02" },
+          { "tipo": "externa", "caption": "Coordinación externa · 03" },
+          { "tipo": "propia", "caption": "Producción propia · 04" },
+          { "tipo": "direccion", "caption": "Dirección creativa · 05" },
+          { "tipo": "externa", "caption": "Coordinación externa · 06" }
+        ]
+      }
+    },
+    "ia": {
+      "label": "Línea 3 · 5 proyectos",
+      "title": "Inteligencia artificial y automatización",
+      "caption": "Agentes, pipelines y flujos que hacen el trabajo repetitivo por ti.",
+      "proyectos": [
+        {
+          "id": "proy-pathos",
+          "wide": true,
+          "tagString": "ia",
+          "indexCode": "3.1",
+          "name": "Pathos",
+          "leadPending": "POR DEFINIR: qué es, para quién y qué resuelve",
+          "stackPending": "POR DEFINIR: stack",
+          "resultadoPending": "POR DEFINIR: resultado o métrica"
+        },
+        {
+          "id": "proy-trainon",
+          "wide": true,
+          "tagString": "ia",
+          "indexCode": "3.2",
+          "name": "TrainOn",
+          "leadPending": "POR DEFINIR: qué es, para quién y qué resuelve",
+          "stackPending": "POR DEFINIR: stack",
+          "resultadoPending": "POR DEFINIR: resultado o métrica"
+        },
+        {
+          "id": "proy-prospectos",
+          "tagString": "automatización",
+          "indexCode": "3.3",
+          "name": "Pipeline de generación de prospectos",
+          "leadPending": "POR DEFINIR: qué es, para quién y qué resuelve",
+          "stackPending": "POR DEFINIR: stack",
+          "resultadoPending": "POR DEFINIR: resultado o métrica"
+        },
+        {
+          "id": "proy-comfyui",
+          "tagString": "ia · automatización",
+          "indexCode": "3.4",
+          "name": "Automatización con ComfyUI",
+          "leadPending": "POR DEFINIR: qué es, para quién y qué resuelve",
+          "stack": "ComfyUI",
+          "stackPending": "POR DEFINIR: resto del stack",
+          "resultadoPending": "POR DEFINIR: resultado o métrica"
+        },
+        {
+          "id": "proy-mcp",
+          "tagString": "ia · integraciones",
+          "indexCode": "3.5",
+          "name": "Agentes de IA e integraciones MCP",
+          "leadPending": "POR DEFINIR: qué es, para quién y qué resuelve",
+          "stack": "Model Context Protocol (MCP)",
+          "stackPending": "POR DEFINIR: resto del stack",
+          "resultadoPending": "POR DEFINIR: resultado o métrica"
+        }
+      ]
+    },
+    "desarrollo": {
+      "label": "Línea 4 · 8 proyectos",
+      "title": "Desarrollo de software e integraciones",
+      "caption": "Apps, software a la medida, APIs e integraciones entre los sistemas que ya usas.",
+      "grupos": [
+        {
+          "title": "Desarrollo de apps",
+          "proyectos": [
+            {
+              "id": "proy-dopme",
+              "kindLabel": "App",
+              "tagString": "app",
+              "indexCode": "4.1",
+              "name": "DopMe",
+              "lead": "Aplicación para adopción de perros que conecta a quienes quieren adoptar con rescatistas.",
+              "leadPending": "POR DEFINIR: alcance del desarrollo y resultado",
+              "stackPending": "POR DEFINIR: stack",
+              "resultadoPending": "POR DEFINIR: resultado o métrica"
+            },
+            {
+              "id": "proy-ticketsaver",
+              "kindLabel": "App",
+              "tagString": "app",
+              "indexCode": "4.2",
+              "name": "TicketSaver",
+              "leadPending": "POR DEFINIR: qué es, para quién y qué resuelve",
+              "stackPending": "POR DEFINIR: stack",
+              "resultadoPending": "POR DEFINIR: resultado o métrica"
+            },
+            {
+              "id": "proy-candylabs",
+              "kindLabel": "App",
+              "tagString": "app",
+              "indexCode": "4.3",
+              "name": "CandyLabs",
+              "leadPending": "POR DEFINIR: qué es, para quién y qué resuelve",
+              "stackPending": "POR DEFINIR: stack",
+              "resultadoPending": "POR DEFINIR: resultado o métrica"
+            }
+          ]
+        },
+        {
+          "title": "Software e integraciones",
+          "proyectos": [
+            {
+              "id": "proy-yoga",
+              "kindLabel": "Proyecto",
+              "tagString": "desarrollo · web",
+              "indexCode": "4.4",
+              "name": "Aplicación web para negocio de yoga",
+              "leadPending": "POR DEFINIR: qué es, para quién y qué resuelve",
+              "stackPending": "POR DEFINIR: stack",
+              "resultadoPending": "POR DEFINIR: resultado o métrica"
+            },
+            {
+              "id": "proy-kdenlive",
+              "kindLabel": "Proyecto",
+              "tagString": "integraciones",
+              "indexCode": "4.5",
+              "name": "Integraciones KDEnlive",
+              "leadPending": "POR DEFINIR: qué es, para quién y qué resuelve",
+              "stack": "KDEnlive",
+              "stackPending": "POR DEFINIR: resto del stack",
+              "resultadoPending": "POR DEFINIR: resultado o métrica"
+            },
+            {
+              "id": "proy-apis",
+              "kindLabel": "Proyecto",
+              "tagString": "desarrollo · apis",
+              "indexCode": "4.6",
+              "name": "APIs y sistemas personalizados",
+              "leadPending": "POR DEFINIR: qué es, para quién y qué resuelve",
+              "stackPending": "POR DEFINIR: stack",
+              "resultadoPending": "POR DEFINIR: resultado o métrica"
+            }
+          ]
+        },
+        {
+          "title": "Experiencia y trayectoria",
+          "proyectos": [
+            {
+              "id": "proy-blockchain",
+              "tray": true,
+              "kindLabel": "Experiencia especializada",
+              "name": "Soluciones blockchain",
+              "leadPending": "POR DEFINIR: qué es, para quién y qué resuelve",
+              "stackPending": "POR DEFINIR: stack",
+              "resultadoPending": "POR DEFINIR: resultado o métrica"
+            },
+            {
+              "id": "proy-embebido",
+              "tray": true,
+              "kindLabel": "Trayectoria profesional",
+              "name": "Software embebido",
+              "leadPending": "POR DEFINIR: qué es, para quién y qué resuelve",
+              "stackPending": "POR DEFINIR: stack",
+              "resultadoPending": "POR DEFINIR: resultado o métrica"
+            }
+          ]
+        }
+      ]
+    }
+  },
+
   "brief": {
     "eyebrow": "Agenda tu diagnóstico",
     "title": "Client Brief",
