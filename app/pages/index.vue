@@ -14,6 +14,7 @@ const { t } = useLocale()
     <main>
       <HeroPortada />
       <IsotypeTransition />
+      <EnfoqueMetodologia />
       <section class="wip-note">
         <p class="label">{{ brand.name }}</p>
         <p>{{ t('hero.transicion.postLabel') }} — el resto de la página sigue en construcción.</p>

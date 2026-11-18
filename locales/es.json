@@ -82,6 +82,55 @@
     }
   },
 
+  "enfoque": {
+    "senal": {
+      "label": "Enfoque y metodología",
+      "nota": "4 estaciones"
+    },
+    "headline": "Primero entendemos tu negocio. Después creamos.",
+    "modos": {
+      "estrategico": {
+        "titlePlain": "Pensamiento",
+        "titleAccent": "estratégico",
+        "body": "Sesiones para pensar ideas innovadoras y creativas para tu negocio. Aquí se decide qué vale la pena construir y por qué."
+      },
+      "ejecucion": {
+        "title": "Ejecución",
+        "body": "Aterrizamos esas ideas en tareas: contenido, chatbots, automatizaciones y desarrollo, con producción y código propios."
+      }
+    },
+    "ruta": [
+      {
+        "num": "01",
+        "title": "Diagnóstico",
+        "body": "Analizamos tu negocio de punta a punta: logística, redes sociales y qué tan bien llegas a tu cliente potencial.",
+        "dato": "métricas · flujo del cliente · entrevistas"
+      },
+      {
+        "num": "02",
+        "title": "Estrategia",
+        "body": "Convertimos el diagnóstico en una propuesta clara: qué hacer, en qué orden y con qué herramientas.",
+        "dato": "propuesta · prioridades · ruta"
+      },
+      {
+        "num": "03",
+        "title": "Ejecución",
+        "body": "Producimos, automatizamos y desarrollamos. Cada pieza se conecta con la siguiente.",
+        "dato": "contenido · IA · Make · apps"
+      },
+      {
+        "num": "04",
+        "title": "Acompañamiento",
+        "body": "Una junta semanal de una hora, reporte de avances y análisis continuo para seguir ajustando.",
+        "dato": "membresía mensual"
+      }
+    ],
+    "cita": {
+      "lead": "Con raíces,",
+      "accent": "sin miedo al cambio."
+    }
+  },
+
   "brief": {
     "eyebrow": "Agenda tu diagnóstico",
     "title": "Client Brief",
