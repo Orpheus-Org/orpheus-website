@@ -4,8 +4,6 @@
  * `.b-pill`): single-select (click clears siblings) or multi-select (independent
  * toggle) depending on `multi`, matching the mock's `activarPills()` exactly.
  */
-import { brandConfig } from '~/config/brand'
-
 const props = defineProps<{
   modelValue: string | string[]
   options: string[]
@@ -13,9 +11,6 @@ const props = defineProps<{
   multi?: boolean
 }>()
 const emit = defineEmits<{ 'update:modelValue': [value: string | string[]] }>()
-
-const tinta = brandConfig.dark
-const tintaBase = tinta.base
 
 function isPressed(option: string) {
   return props.multi ? (props.modelValue as string[]).includes(option) : props.modelValue === option
@@ -69,7 +64,7 @@ function toggle(option: string) {
   font-size: 12px;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: color-mix(in srgb, v-bind('tintaBase') 65%, transparent);
+  color: color-mix(in srgb, var(--brief-fg) 65%, transparent);
 }
 .b-pills {
   display: flex;
@@ -81,9 +76,9 @@ function toggle(option: string) {
   font-weight: 500;
   font-size: 15px;
   line-height: 1;
-  color: v-bind('tintaBase');
+  color: var(--brief-fg);
   background: transparent;
-  border: 1.5px solid v-bind('tintaBase');
+  border: 1.5px solid var(--brief-fg);
   border-radius: 999px;
   height: 40px;
   padding: 0 18px 0 14px;
@@ -106,8 +101,8 @@ function toggle(option: string) {
   flex: 0 0 auto;
 }
 .b-pill[aria-pressed='true'] {
-  background: v-bind('tintaBase');
-  color: var(--color-brand-background);
+  background: var(--brief-fg);
+  color: var(--brief-bg);
 }
 .b-pill[aria-pressed='true'] .b-cas {
   background: currentColor;

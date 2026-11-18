@@ -2,12 +2,11 @@
 /**
  * BaseInput - the Client Brief wizard's text-field style (`.b-campo` + `.brief input`):
  * uppercase label, underline-only border, papel text on the brief's dark/tinta modal.
- * No plain-text-field atom existed yet (only BaseButton/BaseMarkdown) — scoped-CSS +
- * `v-bind()` like the organisms, since this is a fixed dark-modal look, not a
- * Tailwind-brand-class atom like BaseButton.
+ * No plain-text-field atom existed yet (only BaseButton/BaseMarkdown) — scoped CSS
+ * reading the `--brief-*` custom properties BriefModal.vue sets (not a
+ * Tailwind-brand-class atom like BaseButton, and not `v-bind()` either — see
+ * BriefModal.vue's docblock for why `v-bind()` doesn't work under `<Teleport>`).
  */
-import { brandConfig } from '~/config/brand'
-
 withDefaults(
   defineProps<{
     modelValue: string
@@ -23,8 +22,6 @@ withDefaults(
 defineEmits<{ 'update:modelValue': [value: string] }>()
 
 const id = useId()
-const tinta = brandConfig.dark
-const tintaBase = tinta.base
 </script>
 
 <template>
@@ -62,24 +59,24 @@ const tintaBase = tinta.base
   font-size: 12px;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: color-mix(in srgb, v-bind('tintaBase') 65%, transparent);
+  color: color-mix(in srgb, var(--brief-fg) 65%, transparent);
 }
 .b-req {
-  color: v-bind('tintaBase');
+  color: var(--brief-fg);
 }
 input {
   font: inherit;
   font-size: 16px;
-  color: v-bind('tintaBase');
+  color: var(--brief-fg);
   background: transparent;
   border: 0;
-  border-bottom: 1px solid color-mix(in srgb, v-bind('tintaBase') 24%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--brief-fg) 24%, transparent);
   padding: 8px 0;
   border-radius: 0;
   width: 100%;
 }
 input:focus {
   outline: none;
-  border-bottom-color: v-bind('tintaBase');
+  border-bottom-color: var(--brief-fg);
 }
 </style>

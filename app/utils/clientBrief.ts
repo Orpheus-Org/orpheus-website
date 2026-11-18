@@ -25,7 +25,12 @@ export function diasHabiles(): Date[] {
   const y = Number(parts.find((p) => p.type === 'year')!.value)
   const m = Number(parts.find((p) => p.type === 'month')!.value)
   const d = Number(parts.find((p) => p.type === 'day')!.value)
-  const today = new Date(Date.UTC(y, m - 1, d))
+  // Noon UTC, not midnight: midnight UTC for a given calendar date is already
+  // the *previous* calendar day in any negative-UTC-offset zone (Mexico City
+  // included), which silently shifts every date (and its weekday) back by
+  // one once formatted with `timeZone: BRIEF_ZONA` — noon UTC stays within
+  // the same calendar day for every real-world timezone offset.
+  const today = new Date(Date.UTC(y, m - 1, d, 12))
 
   const dias: Date[] = []
   const cursor = new Date(today)
@@ -51,19 +56,30 @@ function iso(d: Date): string {
   return `${d.getUTCFullYear()}${String(d.getUTCMonth() + 1).padStart(2, '0')}${String(d.getUTCDate()).padStart(2, '0')}`
 }
 
-/** `es-MX` short weekday + day + month, trailing periods stripped. */
+/** `es-MX` short weekday + day + month, trailing periods stripped.
+ * `diasHabiles()` builds each `Date` as UTC midnight representing a calendar
+ * day in `BRIEF_ZONA` — formatting must pin that same `timeZone`, or a
+ * negative-UTC-offset browser/system timezone renders the previous day (and,
+ * since weekday shifts too, can surface a weekend `diasHabiles()` already
+ * excluded). */
 export function fmtCorto(d: Date): string {
-  return new Intl.DateTimeFormat('es-MX', { weekday: 'short', day: 'numeric', month: 'short' })
+  return new Intl.DateTimeFormat('es-MX', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    timeZone: BRIEF_ZONA,
+  })
     .format(d)
     .replace(/\./g, '')
 }
 
-/** `es-MX` long weekday + day + month. */
+/** `es-MX` long weekday + day + month. See `fmtCorto` on why `timeZone` matters. */
 export function fmtLargo(d: Date): string {
   return new Intl.DateTimeFormat('es-MX', {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
+    timeZone: BRIEF_ZONA,
   }).format(d)
 }
 

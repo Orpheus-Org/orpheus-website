@@ -4,17 +4,7 @@
  * mock). `position` 0..titles.length-1 is a form step, `titles.length` is the
  * schedule step.
  */
-import { brandConfig, serviceLines } from '~/config/brand'
-
 defineProps<{ position: number; titles: string[] }>()
-
-// The brief modal is always the tinta (dark) composition regardless of the app's
-// light/dark toggle — same rationale as AppHeader/HeroPortada's flat consts.
-const tinta = brandConfig.dark
-const tintaBg = tinta.background
-const tintaBase = tinta.base
-const accent = tinta.accent
-const lineIa = serviceLines.ia
 </script>
 
 <template>
@@ -67,24 +57,24 @@ const lineIa = serviceLines.ia
   height: 14px;
   border-radius: 50%;
   border: 2px solid rgba(255, 255, 255, 0.24);
-  background: v-bind('tintaBg');
+  background: var(--brief-bg);
 }
 .b-est.hecha {
-  background: v-bind('tintaBase');
-  border-color: v-bind('tintaBase');
+  background: var(--brief-fg);
+  border-color: var(--brief-fg);
 }
 .b-est.actual {
-  background: v-bind('lineIa');
-  border-color: v-bind('lineIa');
+  background: var(--brief-ia);
+  border-color: var(--brief-ia);
 }
 .b-est--cita {
   width: 18px;
   height: 18px;
-  border-color: v-bind('accent');
+  border-color: var(--brief-accent);
 }
 .b-est--cita.actual {
-  background: v-bind('accent');
-  border-color: v-bind('accent');
+  background: var(--brief-accent);
+  border-color: var(--brief-accent);
 }
 .b-tramo {
   flex: 1 1 auto;
@@ -92,12 +82,12 @@ const lineIa = serviceLines.ia
   background: rgba(255, 255, 255, 0.24);
 }
 .b-tramo.hecho {
-  background: v-bind('tintaBase');
+  background: var(--brief-fg);
 }
 .b-ruta-txt {
   display: flex;
   justify-content: space-between;
-  color: color-mix(in srgb, v-bind('tintaBase') 65%, transparent);
+  color: color-mix(in srgb, var(--brief-fg) 65%, transparent);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }

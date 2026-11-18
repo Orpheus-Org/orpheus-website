@@ -1,11 +1,6 @@
 <script setup lang="ts">
-import { brandConfig } from '~/config/brand'
-
 const { t } = useLocale()
 const store = useBriefStore()
-
-const tintaBg = brandConfig.dark.background
-const tintaBase = brandConfig.dark.base
 </script>
 
 <template>
@@ -45,7 +40,7 @@ const tintaBase = brandConfig.dark.base
   margin: 28px 0 0;
 }
 .b-ayuda {
-  color: color-mix(in srgb, v-bind('tintaBase') 65%, transparent);
+  color: color-mix(in srgb, var(--brief-fg) 65%, transparent);
   font-size: 14px;
   margin: 10px 0 0;
 }
@@ -69,14 +64,14 @@ const tintaBase = brandConfig.dark.base
   align-items: center;
   gap: 12px;
   cursor: pointer;
-  border: 1.5px solid v-bind('tintaBase');
+  border: 1.5px solid var(--brief-fg);
   background: transparent;
-  color: v-bind('tintaBase');
+  color: var(--brief-fg);
   text-decoration: none;
 }
 .b-btn.prim {
-  background: v-bind('tintaBase');
-  color: v-bind('tintaBg');
+  background: var(--brief-fg);
+  color: var(--brief-bg);
 }
 .b-flecha {
   width: 28px;
@@ -88,7 +83,7 @@ const tintaBase = brandConfig.dark.base
   margin-right: -14px;
 }
 .b-btn.prim .b-flecha {
-  background: v-bind('tintaBg');
-  color: v-bind('tintaBase');
+  background: var(--brief-bg);
+  color: var(--brief-fg);
 }
 </style>

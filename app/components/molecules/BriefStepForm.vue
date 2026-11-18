@@ -1,15 +1,10 @@
 <script setup lang="ts">
-import { brandConfig } from '~/config/brand'
 import { BRIEF_STEP_FIELDS, BRIEF_STEP_ORDER } from '~/config/briefFields'
 import type { BriefStepId } from '~/types/brief'
 
 const props = defineProps<{ step: BriefStepId }>()
 const { t } = useLocale()
 const store = useBriefStore()
-
-const tintaBg = brandConfig.dark.background
-const tintaBase = brandConfig.dark.base
-const accent = brandConfig.dark.accent
 
 const fields = computed(() => BRIEF_STEP_FIELDS[props.step])
 const stepTitles = computed(() =>
@@ -125,7 +120,7 @@ function options(key: string) {
 <style scoped>
 .b-sec-head {
   padding-bottom: 12px;
-  border-bottom: 1px solid v-bind('tintaBase');
+  border-bottom: 1px solid var(--brief-fg);
   margin-top: 36px;
 }
 .b-sec-head h2 {
@@ -143,11 +138,11 @@ function options(key: string) {
   font-family: var(--font-primary);
   font-weight: 500;
   font-size: 13px;
-  color: color-mix(in srgb, v-bind('tintaBase') 65%, transparent);
+  color: color-mix(in srgb, var(--brief-fg) 65%, transparent);
   font-variant-numeric: tabular-nums;
 }
 .b-ayuda {
-  color: color-mix(in srgb, v-bind('tintaBase') 65%, transparent);
+  color: color-mix(in srgb, var(--brief-fg) 65%, transparent);
   font-size: 14px;
   margin: 10px 0 0;
 }
@@ -166,7 +161,7 @@ function options(key: string) {
   }
 }
 .b-error {
-  color: v-bind('accent');
+  color: var(--brief-accent);
   font-size: 14px;
   min-height: 1.2em;
   margin: 12px 0 0;
@@ -191,14 +186,14 @@ function options(key: string) {
   align-items: center;
   gap: 12px;
   cursor: pointer;
-  border: 1.5px solid v-bind('tintaBase');
+  border: 1.5px solid var(--brief-fg);
   background: transparent;
-  color: v-bind('tintaBase');
+  color: var(--brief-fg);
   text-decoration: none;
 }
 .b-btn.prim {
-  background: v-bind('tintaBase');
-  color: v-bind('tintaBg');
+  background: var(--brief-fg);
+  color: var(--brief-bg);
 }
 .b-btn.link {
   border-color: transparent;
@@ -214,7 +209,7 @@ function options(key: string) {
   margin-right: -14px;
 }
 .b-btn.prim .b-flecha {
-  background: v-bind('tintaBg');
-  color: v-bind('tintaBase');
+  background: var(--brief-bg);
+  color: var(--brief-fg);
 }
 </style>

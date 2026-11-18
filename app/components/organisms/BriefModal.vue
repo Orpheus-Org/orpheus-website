@@ -8,8 +8,16 @@
  * (Vue's <Transition>) instead of its separate backdrop-opacity / scroll-panel-
  * translateY timings — visually close enough not to be worth the extra
  * complexity of coordinating two nested transition timings through a Teleport.
+ *
+ * Colors are set as CSS custom properties via an explicit `:style` binding on
+ * the root element (`briefVars` below), not this codebase's usual scoped-CSS
+ * `v-bind()` — Vue's `useCssVars` (what `v-bind()` compiles to) doesn't reach
+ * elements under a `<Teleport>`, so every descendant in this modal (including
+ * BriefIntro/BriefStepForm/BriefSchedule/BriefThanks/BriefProgress and the
+ * shared BaseInput/BaseTextarea/PillGroup atoms) reads `var(--brief-*)`
+ * instead, relying on ordinary CSS inheritance from this root.
  */
-import { brandConfig } from '~/config/brand'
+import { brandConfig, serviceLines } from '~/config/brand'
 import type { BriefStepId } from '~/types/brief'
 
 const { t } = useLocale()
@@ -17,6 +25,13 @@ const store = useBriefStore()
 
 const tintaBg = brandConfig.dark.background
 const tintaBase = brandConfig.dark.base
+
+const briefVars = {
+  '--brief-bg': tintaBg,
+  '--brief-fg': tintaBase,
+  '--brief-accent': brandConfig.dark.accent,
+  '--brief-ia': serviceLines.ia,
+}
 
 const modalRef = ref<HTMLElement | null>(null)
 let lastFocused: HTMLElement | null = null
@@ -83,6 +98,7 @@ onUnmounted(() => {
         v-if="store.isOpen"
         ref="modalRef"
         class="brief"
+        :style="briefVars"
         role="dialog"
         aria-modal="true"
         aria-label="Client Brief"
@@ -130,7 +146,7 @@ onUnmounted(() => {
   position: fixed;
   inset: 0;
   z-index: 200;
-  background: v-bind('tintaBg');
+  background: var(--brief-bg);
 }
 .brief-fade-enter-active,
 .brief-fade-leave-active {
@@ -151,7 +167,7 @@ onUnmounted(() => {
   inset: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  color: v-bind('tintaBase');
+  color: var(--brief-fg);
   padding-top: env(safe-area-inset-top, 0px);
   padding-bottom: env(safe-area-inset-bottom, 0px);
   padding-left: max(16px, env(safe-area-inset-left, 0px));
@@ -168,12 +184,12 @@ onUnmounted(() => {
   position: sticky;
   top: 0;
   z-index: 2;
-  background: v-bind('tintaBg');
+  background: var(--brief-bg);
   display: flex;
   align-items: center;
   gap: 16px;
   padding-block: 24px 14px;
-  border-bottom: 1px solid color-mix(in srgb, v-bind('tintaBase') 24%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--brief-fg) 24%, transparent);
 }
 .brief-top .label {
   font-family: var(--font-headers);
@@ -184,16 +200,16 @@ onUnmounted(() => {
 }
 .b-suave {
   margin-left: auto;
-  color: color-mix(in srgb, v-bind('tintaBase') 65%, transparent);
+  color: color-mix(in srgb, var(--brief-fg) 65%, transparent);
   font-size: 13px;
 }
 .brief-cerrar {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  border: 1.5px solid v-bind('tintaBase');
+  border: 1.5px solid var(--brief-fg);
   background: transparent;
-  color: v-bind('tintaBase');
+  color: var(--brief-fg);
   display: grid;
   place-items: center;
   cursor: pointer;

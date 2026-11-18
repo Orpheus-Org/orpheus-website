@@ -4,14 +4,10 @@
  * `.brief textarea` override: boxed border instead of the input's underline). See
  * BaseInput for the sibling single-line field and the shared dark-modal rationale.
  */
-import { brandConfig } from '~/config/brand'
-
 defineProps<{ modelValue: string; label: string; required?: boolean }>()
 defineEmits<{ 'update:modelValue': [value: string] }>()
 
 const id = useId()
-const tinta = brandConfig.dark
-const tintaBase = tinta.base
 </script>
 
 <template>
@@ -46,17 +42,17 @@ const tintaBase = tinta.base
   font-size: 12px;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: color-mix(in srgb, v-bind('tintaBase') 65%, transparent);
+  color: color-mix(in srgb, var(--brief-fg) 65%, transparent);
 }
 .b-req {
-  color: v-bind('tintaBase');
+  color: var(--brief-fg);
 }
 textarea {
   font: inherit;
   font-size: 16px;
-  color: v-bind('tintaBase');
+  color: var(--brief-fg);
   background: rgba(255, 255, 255, 0.04);
-  border: 1px solid color-mix(in srgb, v-bind('tintaBase') 24%, transparent);
+  border: 1px solid color-mix(in srgb, var(--brief-fg) 24%, transparent);
   padding: 12px 14px;
   min-height: 112px;
   resize: vertical;
@@ -65,6 +61,6 @@ textarea {
 }
 textarea:focus {
   outline: none;
-  border-color: v-bind('tintaBase');
+  border-color: var(--brief-fg);
 }
 </style>
