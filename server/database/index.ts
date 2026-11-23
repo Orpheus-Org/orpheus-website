@@ -14,8 +14,10 @@ if (!connectionString) {
 // For query purposes
 const queryClient = connectionString ? postgres(connectionString) : null
 
-// Export the drizzle database instance
-export const db = queryClient ? drizzle(queryClient, { schema }) : null
+// Export the drizzle database instance. drizzle-orm v1 dropped the `schema`
+// config key (relational-query-builder wiring now goes through `relations()`,
+// unused here) — `schema` below is just our own re-export for convenience.
+export const db = queryClient ? drizzle({ client: queryClient }) : null
 
 // Export schema for convenience
 export { schema }

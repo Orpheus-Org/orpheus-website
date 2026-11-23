@@ -12,5 +12,6 @@ export default defineConfig({
   // tables so `auth.users` is never emitted as a CREATE TABLE.
   schemaFilter: ['public'],
   verbose: true,
-  strict: true,
+  // `strict` was removed in drizzle-kit v1 (push always asks for confirmation now,
+  // which was `strict`'s old behavior — nothing to opt into here anymore).
 })
