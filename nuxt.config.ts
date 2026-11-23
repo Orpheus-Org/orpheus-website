@@ -10,7 +10,7 @@ export default defineNuxtConfig({
 
   devtools: { enabled: true },
 
-  modules: ['@nuxt/eslint', '@pinia/nuxt', '@nuxt/devtools', 'nuxt-i18n-micro'],
+  modules: ['@nuxt/eslint', '@pinia/nuxt', '@nuxt/devtools', 'nuxt-i18n-micro', '@nuxtjs/supabase'],
 
   // Spanish-only for now (all real site copy is Spanish per orpheus-mocks); schema +
   // composable are already locale-ready (see app/types/locale.ts, useLocale.ts) so
@@ -80,6 +80,30 @@ export default defineNuxtConfig({
   nitro: {
     experimental: {
       asyncContext: true,
+    },
+  },
+
+  // @nuxtjs/supabase: owns auth.users + session cookies (see server/database/schema.ts
+  // for the public-schema side: profiles/clientes/team_members). `include`/`exclude`
+  // scope the module's automatic redirect to just /portal — the public marketing
+  // pages (index, about) stay untouched, so no separate route middleware is needed.
+  // `types: false` — no generated database.types.ts yet; the module expects one by
+  // default and this avoids a build error until `supabase gen types` is run.
+  supabase: {
+    url: process.env.SUPABASE_URL,
+    key: process.env.SUPABASE_KEY,
+    types: false,
+    redirectOptions: {
+      login: '/portal/login',
+      callback: '/portal/activar',
+      include: ['/portal', '/portal/**'],
+      exclude: ['/portal/login', '/portal/activar'],
+    },
+    cookieOptions: {
+      sameSite: 'lax',
+      // Secure cookies require HTTPS — only enforce it in production so local
+      // http://localhost dev sessions aren't silently dropped.
+      secure: process.env.NODE_ENV === 'production',
     },
   },
 

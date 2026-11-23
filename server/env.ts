@@ -23,6 +23,12 @@ const envSchema = z.object({
 
   // Optional (services degrade gracefully)
   DATABASE_URL: z.string().optional(),
+
+  // Supabase Auth — @nuxtjs/supabase (see nuxt.config.ts) reads SUPABASE_URL/KEY
+  // itself for the client-side session; these are only here for future server-side
+  // admin calls (e.g. inviting a client), not needed by login itself yet.
+  SUPABASE_URL: z.string().optional(),
+  SUPABASE_SECRET_KEY: z.string().optional(),
 })
 
 // =============================================================================
