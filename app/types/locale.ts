@@ -481,6 +481,42 @@ export const localeSchema = z.object({
       closeCta: z.string(),
     }),
   }),
+
+  // Platform login/activation — content pulled from orpheus-mocks' portal.html
+  // `.acceso` screen (renderAcceso), minus the prototype-only "la contraseña no
+  // se valida" note, which describes mock behavior, not the real app.
+  acceso: z.object({
+    arte: z.object({
+      headlineLine1: z.string(),
+      headlineLine2: z.string(),
+      body: z.string(),
+    }),
+    login: z.object({
+      eyebrow: z.string(),
+      title: z.string(),
+      correoLabel: z.string(),
+      correoPlaceholder: z.string(),
+      passwordLabel: z.string(),
+      submit: z.string(),
+      invitationLink: z.string(),
+      invalidCredentials: z.string(),
+    }),
+    activar: z.object({
+      eyebrow: z.string(),
+      title: z.string(),
+      body: z.string(),
+      password1Label: z.string(),
+      password1Placeholder: z.string(),
+      password2Label: z.string(),
+      submit: z.string(),
+      haveAccountLink: z.string(),
+    }),
+    errors: z.object({
+      emailInvalid: z.string(),
+      passwordTooShort: z.string(),
+      passwordMismatch: z.string(),
+    }),
+  }),
 })
 
 /** TypeScript type derived from the Zod schema — matches every `locales/*.json` shape. */

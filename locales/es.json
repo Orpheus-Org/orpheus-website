@@ -709,5 +709,37 @@
       "dateClause": " del {date} a las {time}",
       "closeCta": "volver al portafolio"
     }
+  },
+  "acceso": {
+    "arte": {
+      "headlineLine1": "Tu proyecto,",
+      "headlineLine2": "en una sola línea.",
+      "body": "Tu espacio privado para ver en qué estación va tu proyecto, qué sigue y qué necesitamos de ti."
+    },
+    "login": {
+      "eyebrow": "Acceso clientes",
+      "title": "Entra a tu espacio",
+      "correoLabel": "Correo",
+      "correoPlaceholder": "tu@empresa.com",
+      "passwordLabel": "Contraseña",
+      "submit": "entrar",
+      "invitationLink": "recibí una invitación",
+      "invalidCredentials": "Correo o contraseña incorrectos."
+    },
+    "activar": {
+      "eyebrow": "Invitación",
+      "title": "Te invitamos a tu espacio en Orpheus Studio",
+      "body": "Crea tu contraseña para entrar.",
+      "password1Label": "Contraseña",
+      "password1Placeholder": "Mínimo 8 caracteres",
+      "password2Label": "Confirma tu contraseña",
+      "submit": "crear contraseña y entrar",
+      "haveAccountLink": "ya tengo cuenta"
+    },
+    "errors": {
+      "emailInvalid": "Escribe un correo válido.",
+      "passwordTooShort": "La contraseña necesita al menos 8 caracteres.",
+      "passwordMismatch": "Las contraseñas no coinciden."
+    }
   }
 }
