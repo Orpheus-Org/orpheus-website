@@ -5004,6 +5004,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"dotenv@npm:^18.0.10":
+  version: 18.0.10
+  resolution: "dotenv@npm:18.0.10"
+  bin:
+    dotenv: dist/cli.cjs
+  checksum: 10c0/f07945aeb35f78fe54495025fb10c155cbefa15bdd04a4063aba8519d2756c647ce43f3e0cacbab1e5a7200376f740cbe3e4e7432571ecf4d99eeade7c1dd3a7
+  languageName: node
+  linkType: hard
+
 "drizzle-kit@npm:1.0.0-rc.6":
   version: 1.0.0-rc.6
   resolution: "drizzle-kit@npm:1.0.0-rc.6"
@@ -8153,6 +8162,7 @@ __metadata:
     "@vueuse/core": "npm:^12.8.2"
     autoprefixer: "npm:^10.4.22"
     cssnano: "npm:^7.1.2"
+    dotenv: "npm:^18.0.10"
     drizzle-kit: "npm:1.0.0-rc.6"
     drizzle-orm: "npm:1.0.0-rc.6"
     drizzle-zod: "npm:^0.7.1"

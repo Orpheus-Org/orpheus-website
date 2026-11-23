@@ -1,3 +1,7 @@
+// drizzle-kit's CLI doesn't auto-load .env itself (unlike `nuxt dev`) — without
+// this, every db:* script needs DATABASE_URL exported by hand.
+import 'dotenv/config'
+
 import { defineConfig } from 'drizzle-kit'
 
 export default defineConfig({
