@@ -3,7 +3,17 @@
 // Add tables here as features need them (`yarn db:generate` after editing, then
 // `yarn db:migrate`/`db:push`).
 
-import { integer, pgEnum, pgSchema, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core'
+import {
+  boolean,
+  integer,
+  jsonb,
+  pgEnum,
+  pgSchema,
+  pgTable,
+  text,
+  timestamp,
+  uuid,
+} from 'drizzle-orm/pg-core'
 
 /**
  * Supabase Auth owns `auth.users` (email, hashed password, invite/confirmation
@@ -33,6 +43,9 @@ export const clientes = pgTable('clientes', {
   iniciales: text('iniciales').notNull(),
   tipo: text('tipo').notNull(),
   linea: integer('linea').notNull(),
+  /** Set lazily on the client's first billing interaction (see `clientPlans`/
+   * `invoices`) — Stripe is the source of billing truth for phase 2. */
+  stripeCustomerId: text('stripe_customer_id').unique(),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
 })
 
@@ -58,4 +71,277 @@ export const profiles = pgTable('profiles', {
   role: userRole('role').notNull(),
   clienteId: uuid('cliente_id').references(() => clientes.id),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+})
+
+// =============================================================================
+// Phase 2 — client workspace core + billing
+// =============================================================================
+
+/** File-upload/request direction: the team requesting something from the
+ * client, or the team pushing something to the client (brand assets, raw/
+ * edited media, internal docs, deliverables). */
+export const documentDirection = pgEnum('document_direction', ['client_upload', 'team_upload'])
+
+/** Lifecycle of one `documents` row. `requested` rows are team-created
+ * placeholders with no file yet — the mock's `documentos` checklist. */
+export const documentStatus = pgEnum('document_status', [
+  'requested',
+  'uploaded',
+  'approved',
+  'changes_requested',
+])
+
+/**
+ * A file's metadata row — the actual bytes live in the Supabase Storage
+ * `client-files` bucket at `bucketPath`. Replaces the mock's three
+ * metadata-only shapes (`documentos`, `entregables`, `carpetas`), none of
+ * which ever stored a real file ("en el prototipo los archivos no se suben a
+ * ningún lado"). `category` is free text, not an enum, on purpose — it covers
+ * both the mock's 4 fixed team folders (marca/crudos/editados/docs) and the
+ * client's free-typed request types (marca/fotos/accesos/datos/legal/...),
+ * so the team adding a 5th category later never needs a migration.
+ */
+export const documents = pgTable('documents', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  clienteId: uuid('cliente_id')
+    .notNull()
+    .references(() => clientes.id, { onDelete: 'cascade' }),
+  direction: documentDirection('direction').notNull(),
+  category: text('category').notNull(),
+  status: documentStatus('status').notNull().default('uploaded'),
+  bucketPath: text('bucket_path'),
+  fileName: text('file_name'),
+  mimeType: text('mime_type'),
+  sizeBytes: integer('size_bytes'),
+  version: text('version'),
+  visibleToClient: boolean('visible_to_client').notNull().default(true),
+  uploadedBy: uuid('uploaded_by').references(() => authUsers.id),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+})
+
+/** Who owns a task — mirrors `tareas[].quien`. */
+export const taskOwner = pgEnum('task_owner', ['cliente', 'equipo'])
+
+/** Team task workflow — mirrors `tareas[].estado`. Client-owned tasks only
+ * ever move `todo` <-> `done` in the UI; the richer states are team-only. */
+export const taskStatus = pgEnum('task_status', [
+  'todo',
+  'in_progress',
+  'in_review',
+  'blocked',
+  'waiting_on_client',
+  'done',
+])
+
+export const taskPriority = pgEnum('task_priority', ['low', 'medium', 'high'])
+
+/** A project task — mirrors `S.clientes[id].tareas[]`. */
+export const tasks = pgTable('tasks', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  clienteId: uuid('cliente_id')
+    .notNull()
+    .references(() => clientes.id, { onDelete: 'cascade' }),
+  owner: taskOwner('owner').notNull(),
+  title: text('title').notNull(),
+  detail: text('detail'),
+  points: integer('points').notNull().default(0),
+  dueDate: timestamp('due_date', { withTimezone: true }),
+  linea: integer('linea'),
+  assignedTo: uuid('assigned_to').references(() => authUsers.id),
+  status: taskStatus('status').notNull().default('todo'),
+  priority: taskPriority('priority').notNull().default('medium'),
+  internalOnly: boolean('internal_only').notNull().default(false),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+})
+
+export const approvalStatus = pgEnum('approval_status', [
+  'pending',
+  'approved',
+  'changes_requested',
+])
+
+/** A client approval request — mirrors `S.clientes[id].aprobaciones[]`,
+ * optionally tied to the task it gates. */
+export const approvals = pgTable('approvals', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  clienteId: uuid('cliente_id')
+    .notNull()
+    .references(() => clientes.id, { onDelete: 'cascade' }),
+  title: text('title').notNull(),
+  detail: text('detail'),
+  taskId: uuid('task_id').references(() => tasks.id, { onDelete: 'set null' }),
+  status: approvalStatus('status').notNull().default('pending'),
+  comment: text('comment'),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+})
+
+export const briefStatus = pgEnum('brief_status', ['pending', 'submitted'])
+
+/**
+ * One row per cliente, mirrors `S.clientes[id].brief`. `answers` is JSONB
+ * keyed by whatever field ids `app/config/briefFields.ts` currently defines —
+ * the 25-field catalog can change (add/rename/remove a question) without ever
+ * touching this table, per the explicit requirement that the form stay
+ * flexible.
+ */
+export const clientBriefs = pgTable('client_briefs', {
+  clienteId: uuid('cliente_id')
+    .primaryKey()
+    .references(() => clientes.id, { onDelete: 'cascade' }),
+  status: briefStatus('status').notNull().default('pending'),
+  source: text('source'),
+  answers: jsonb('answers').notNull().default({}),
+  submittedAt: timestamp('submitted_at', { withTimezone: true }),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+})
+
+/**
+ * Structured activity feed, replacing the mock's `actividad[]` (which stored
+ * pre-rendered HTML + relative-time strings — e.g. `{t: "Orpheus subió <b>
+ * X</b>", f: "hace 1 día"}`). `eventType` is free text (a TS union in app
+ * code, e.g. `'document.uploaded'`), not an enum — same flexibility reasoning
+ * as `documents.category`. Display text is rendered from `payload` at read
+ * time; `createdAt` is a real timestamp, not a baked-in "hace 2 días" string.
+ */
+export const activityLog = pgTable('activity_log', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  clienteId: uuid('cliente_id')
+    .notNull()
+    .references(() => clientes.id, { onDelete: 'cascade' }),
+  eventType: text('event_type').notNull(),
+  payload: jsonb('payload').notNull().default({}),
+  actorId: uuid('actor_id').references(() => authUsers.id),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+})
+
+/** Individual vs business taxpayer — mirrors `fiscal.persona` ('fisica' |
+ * 'moral'), renamed to English since it drives billing math (IVA retención
+ * applies to `business` only), not UI copy. */
+export const personType = pgEnum('person_type', ['individual', 'business'])
+
+/**
+ * Tax/billing profile — mirrors `S.clientes[id].fiscal`. A separate table
+ * (not nullable columns on `clientes`) because it genuinely doesn't exist
+ * until the client's first invoice, same pattern as `profiles`/`teamMembers`.
+ */
+export const clientFiscalProfiles = pgTable('client_fiscal_profiles', {
+  clienteId: uuid('cliente_id')
+    .primaryKey()
+    .references(() => clientes.id, { onDelete: 'cascade' }),
+  legalName: text('legal_name').notNull(),
+  taxId: text('tax_id').notNull(),
+  taxRegime: text('tax_regime').notNull(),
+  cfdiUse: text('cfdi_use').notNull(),
+  billingEmail: text('billing_email').notNull(),
+  personType: personType('person_type').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+})
+
+export const planType = pgEnum('plan_type', ['membership', 'project'])
+
+/**
+ * Mirrors `S.clientes[id].plan`. History-capable — a client can have several
+ * rows over time; the active one is whichever has `endedAt IS NULL`.
+ */
+export const clientPlans = pgTable('client_plans', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  clienteId: uuid('cliente_id')
+    .notNull()
+    .references(() => clientes.id, { onDelete: 'cascade' }),
+  type: planType('type').notNull(),
+  name: text('name').notNull(),
+  detail: text('detail'),
+  stripeSubscriptionId: text('stripe_subscription_id').unique(),
+  startedAt: timestamp('started_at', { withTimezone: true }).notNull(),
+  renewsAt: timestamp('renews_at', { withTimezone: true }),
+  endedAt: timestamp('ended_at', { withTimezone: true }),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+})
+
+/**
+ * One row per cliente, merging the mock's `cobranza`/`suspension`/
+ * `cancelacion`/`offboarding` state into a single table — all of these are
+ * mutable client-level state, not append-only logs (unlike `changeRequests`
+ * below). `offboardingChecklist` is JSONB (the mock's fixed 5-item checklist)
+ * kept flexible for the same reason as `clientBriefs.answers`.
+ */
+export const clientBillingStatus = pgTable('client_billing_status', {
+  clienteId: uuid('cliente_id')
+    .primaryKey()
+    .references(() => clientes.id, { onDelete: 'cascade' }),
+  firstNoticeAt: timestamp('first_notice_at', { withTimezone: true }),
+  secondNoticeAt: timestamp('second_notice_at', { withTimezone: true }),
+  suspendedAt: timestamp('suspended_at', { withTimezone: true }),
+  canceledAt: timestamp('canceled_at', { withTimezone: true }),
+  cancelReason: text('cancel_reason'),
+  cancelDetail: text('cancel_detail'),
+  accessUntil: timestamp('access_until', { withTimezone: true }),
+  offboardingChecklist: jsonb('offboarding_checklist').notNull().default({}),
+  offboardedAt: timestamp('offboarded_at', { withTimezone: true }),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+})
+
+/** Mirrors Stripe's own invoice status strings directly, so syncing a
+ * webhook is a plain copy, never a translation table. */
+export const invoiceStatus = pgEnum('invoice_status', [
+  'draft',
+  'open',
+  'paid',
+  'uncollectible',
+  'void',
+])
+
+/**
+ * Mirrors `S.clientes[id].facturas[]`. Stripe is the actual billing system —
+ * this table is a synced read cache (kept in sync by the `billing/webhook`
+ * route), never what collects the money. IVA/retención (16% / 1.25%, business
+ * only) stay computed at render time from `subtotal` + the client's
+ * `personType`, exactly like the mock — never stored.
+ */
+export const invoices = pgTable('invoices', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  clienteId: uuid('cliente_id')
+    .notNull()
+    .references(() => clientes.id, { onDelete: 'cascade' }),
+  stripeInvoiceId: text('stripe_invoice_id').notNull().unique(),
+  folio: text('folio'),
+  concept: text('concept').notNull(),
+  subtotal: integer('subtotal').notNull(),
+  currency: text('currency').notNull().default('mxn'),
+  status: invoiceStatus('status').notNull(),
+  dueDate: timestamp('due_date', { withTimezone: true }),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+})
+
+export const changeRequestType = pgEnum('change_request_type', ['change', 'cancellation'])
+export const changeRequestStatus = pgEnum('change_request_status', [
+  'submitted',
+  'approved',
+  'rejected',
+])
+
+/** Mirrors `S.clientes[id].cambios[]` — membership change/cancellation
+ * requests. */
+export const changeRequests = pgTable('change_requests', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  clienteId: uuid('cliente_id')
+    .notNull()
+    .references(() => clientes.id, { onDelete: 'cascade' }),
+  type: changeRequestType('type').notNull(),
+  title: text('title').notNull(),
+  detail: text('detail'),
+  status: changeRequestStatus('status').notNull().default('submitted'),
+  response: text('response'),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+})
+
+/**
+ * Webhook idempotency — not from the mock. Stripe can redeliver the same
+ * event; `id` is Stripe's own event id (`evt_...`), so a retry is a harmless
+ * duplicate-key no-op instead of double-processing a payment.
+ */
+export const stripeEvents = pgTable('stripe_events', {
+  id: text('id').primaryKey(),
+  type: text('type').notNull(),
+  processedAt: timestamp('processed_at', { withTimezone: true }).defaultNow().notNull(),
 })
