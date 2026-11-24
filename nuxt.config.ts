@@ -74,6 +74,9 @@ export default defineNuxtConfig({
       briefWebhookUrl: process.env.NUXT_PUBLIC_BRIEF_WEBHOOK_URL || '',
       briefAgendaUrl: process.env.NUXT_PUBLIC_BRIEF_AGENDA_URL || '',
       briefCorreoOrpheus: process.env.NUXT_PUBLIC_BRIEF_CORREO_ORPHEUS || '',
+      // Stripe publishable key — safe to expose client-side by design. Empty
+      // means the billing UI can't collect card details yet (see server/lib/stripe.ts).
+      stripePublishableKey: process.env.STRIPE_PUBLISHABLE_KEY || '',
     },
   },
 

@@ -29,6 +29,12 @@ const envSchema = z.object({
   // admin calls (e.g. inviting a client), not needed by login itself yet.
   SUPABASE_URL: z.string().optional(),
   SUPABASE_SECRET_KEY: z.string().optional(),
+
+  // Stripe — billing (see server/lib/stripe.ts). Unset in dev/test on purpose:
+  // the `stripe` export there falls back to a mock client so billing endpoints
+  // run end-to-end without real credentials until these are configured.
+  STRIPE_SECRET_KEY: z.string().optional(),
+  STRIPE_WEBHOOK_SECRET: z.string().optional(),
 })
 
 // =============================================================================
