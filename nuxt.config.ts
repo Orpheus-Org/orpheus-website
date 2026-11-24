@@ -99,7 +99,7 @@ export default defineNuxtConfig({
     redirectOptions: {
       login: '/portal/login',
       callback: '/portal/activar',
-      include: ['/portal', '/portal/**'],
+      include: ['/portal', '/portal/**', '/preview', '/preview/**'],
       exclude: ['/portal/login', '/portal/activar'],
     },
     cookieOptions: {

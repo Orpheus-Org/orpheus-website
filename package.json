@@ -23,6 +23,7 @@
   "dependencies": {
     "@nuxtjs/supabase": "^2.1.0",
     "@pinia/nuxt": "^0.11.3",
+    "@supabase/supabase-js": "2.119.2",
     "@vueuse/core": "^12.8.2",
     "drizzle-orm": "1.0.0-rc.6",
     "drizzle-zod": "^0.7.1",

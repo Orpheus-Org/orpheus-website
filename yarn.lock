@@ -2738,7 +2738,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@supabase/supabase-js@npm:^2.117.3":
+"@supabase/supabase-js@npm:2.119.2, @supabase/supabase-js@npm:^2.117.3":
   version: 2.119.2
   resolution: "@supabase/supabase-js@npm:2.119.2"
   dependencies:
@@ -8154,6 +8154,7 @@ __metadata:
     "@nuxtjs/supabase": "npm:^2.1.0"
     "@pinia/nuxt": "npm:^0.11.3"
     "@prettier/plugin-xml": "npm:^3.4.2"
+    "@supabase/supabase-js": "npm:2.119.2"
     "@tailwindcss/postcss": "npm:^4.1.17"
     "@types/marked": "npm:^6.0.0"
     "@types/node": "npm:^24.10.1"

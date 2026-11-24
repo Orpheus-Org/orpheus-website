@@ -49,3 +49,6 @@ export {
 // Stripe billing client (mocked until STRIPE_SECRET_KEY is configured)
 export type { StripeClient } from './stripe'
 export { constructWebhookEvent, stripe } from './stripe'
+
+// Supabase Admin API (client invites — no-ops until SUPABASE_SECRET_KEY is configured)
+export { inviteClientContact } from './supabaseAdmin'
