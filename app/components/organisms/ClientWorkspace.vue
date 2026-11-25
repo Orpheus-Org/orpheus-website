@@ -1,15 +1,26 @@
 <script setup lang="ts">
 /**
- * The five-tab client workspace (tareas/documentos/aprobaciones/brief/
+ * The five-section client workspace (tareas/documentos/aprobaciones/brief/
  * facturación) — extracted from `/portal/index.vue` (phase 2) so it can be
  * reused both by a client's own `/portal` session and by `/preview/[id]`,
  * where `equipo` views any client's workspace under their own session.
- * `equipo` viewers additionally get small inline "create" controls per tab
- * (tasks/approvals/document-requests) — the same equipo-only endpoints
- * already used server-side, just newly wired to a form.
+ * `equipo` viewers additionally get small inline "create" controls per
+ * section (tasks/approvals/document-requests) — the same equipo-only
+ * endpoints already used server-side, just newly wired to a form.
+ *
+ * Six sections now (Inicio added in phase 4, with the illustrated desk).
+ * Navigation lives in `WorkspaceShell`'s sidebar, not an in-component tab
+ * bar — `activeTab`/`loadTab` are exposed so the parent page can drive
+ * section switching from the sidebar's `select` event; the nav item list
+ * itself is `CLIENT_TABS` in `~/config/workspaceNav`, read directly by the
+ * parent (not through this expose) so the sidebar renders on the first SSR
+ * pass without waiting for this component to mount.
  */
 const props = defineProps<{ clienteId: string }>()
 
+interface Brief {
+  status: 'pending' | 'submitted'
+}
 interface Me {
   userId: string
   role: 'cliente' | 'equipo'
@@ -47,27 +58,45 @@ interface Invoice {
   dueDate: string | null
 }
 
+import {
+  DESK_COL,
+  type DeskDatos,
+  type DeskObjectDef,
+  type DeskObjectId,
+} from '~/composables/useEscritorio'
+
 const supabase = useSupabaseClient()
+
+type Tab = 'inicio' | 'tareas' | 'documentos' | 'aprobaciones' | 'brief' | 'facturacion'
+const activeTab = ref<Tab>('inicio')
+
+// `defineExpose` must come before any top-level `await` — `loadTab` below is a hoisted
+// function declaration, so forward-referencing it here is safe. The nav item list itself
+// (`CLIENT_TABS`) is read by the parent directly from `~/config/workspaceNav` rather than
+// through this expose, so the sidebar renders correctly on the very first SSR pass.
+defineExpose({ activeTab, loadTab })
 
 const { data: meResponse } = await useFetch<{ data: Me }>('/api/me')
 const isEquipo = computed(() => meResponse.value?.data?.role === 'equipo')
 
-type Tab = 'tareas' | 'documentos' | 'aprobaciones' | 'brief' | 'facturacion'
-const TABS: { id: Tab; label: string }[] = [
-  { id: 'tareas', label: 'Tareas' },
-  { id: 'documentos', label: 'Documentos' },
-  { id: 'aprobaciones', label: 'Aprobaciones' },
-  { id: 'brief', label: 'Brief' },
-  { id: 'facturacion', label: 'Facturación' },
-]
-
-const activeTab = ref<Tab>('tareas')
 const loading = ref(false)
 const tasks = ref<Task[]>([])
 const documents = ref<DocumentRow[]>([])
 const approvals = ref<Approval[]>([])
 const invoices = ref<Invoice[]>([])
+const brief = ref<Brief | null>(null)
 const changeComment = ref<Record<string, string>>({})
+
+const clientTasks = computed(() => tasks.value.filter((t) => t.owner === 'cliente'))
+const teamTasks = computed(() => tasks.value.filter((t) => t.owner === 'equipo'))
+
+function taskIcon(task: Task): string {
+  const text = `${task.title} ${task.detail ?? ''}`.toLowerCase()
+  if (text.includes('sube') || text.includes('archivo') || text.includes('upload')) return 'subir'
+  if (text.includes('brief') || text.includes('formulario')) return 'form'
+  if (text.includes('aprob') || text.includes('revisa')) return 'sello'
+  return 'doc'
+}
 
 function withCliente(path: string) {
   return `${path}?clienteId=${props.clienteId}`
@@ -87,12 +116,30 @@ async function loadTab(tab: Tab) {
       invoices.value = (
         await $fetch<{ data: Invoice[] }>(withCliente('/api/billing/invoices'))
       ).data
+    if (tab === 'inicio') {
+      const [t, d, a, i, b] = await Promise.all([
+        $fetch<{ data: Task[] }>(withCliente('/api/tasks')),
+        $fetch<{ data: DocumentRow[] }>(withCliente('/api/documents')),
+        $fetch<{ data: Approval[] }>(withCliente('/api/approvals')),
+        $fetch<{ data: Invoice[] }>(withCliente('/api/billing/invoices')),
+        $fetch<{ data: Brief }>(withCliente('/api/brief')),
+      ])
+      tasks.value = t.data
+      documents.value = d.data
+      approvals.value = a.data
+      invoices.value = i.data
+      brief.value = b.data
+    }
   } finally {
     loading.value = false
   }
 }
 
-onMounted(() => loadTab('tareas'))
+onMounted(() => loadTab('inicio'))
+
+function onDeskNavigate(target: string) {
+  loadTab(target as Tab)
+}
 
 async function toggleTask(task: Task) {
   await $fetch(`/api/tasks/${task.id}`, {
@@ -116,6 +163,17 @@ async function requestChanges(approval: Approval) {
   })
   delete changeComment.value[approval.id]
   await loadTab('aprobaciones')
+}
+
+function approvalVariant(status: string): 'curso' | 'rojo' | 'prox' {
+  if (status === 'approved') return 'curso'
+  if (status === 'changes_requested') return 'rojo'
+  return 'prox'
+}
+function approvalLabel(status: string): string {
+  if (status === 'approved') return 'aprobado'
+  if (status === 'changes_requested') return 'cambios'
+  return 'pendiente'
 }
 
 // --- equipo-only: create controls, reusing the already-built equipo-only endpoints ---
@@ -162,14 +220,13 @@ async function requestDocument() {
   await loadTab('documentos')
 }
 
-// --- upload control (any role) — the one piece of phase 2 never wired to a form ---
+// --- upload control (any role), now wired to both the file input and real drag-and-drop ---
 
 const uploadCategory = ref('general')
 const uploading = ref(false)
-async function uploadFile(event: Event) {
-  const input = event.target as HTMLInputElement
-  const file = input.files?.[0]
-  if (!file) return
+const dragOver = ref(false)
+
+async function uploadOneFile(file: File) {
   uploading.value = true
   try {
     const category = uploadCategory.value.trim() || 'general'
@@ -191,26 +248,153 @@ async function uploadFile(event: Event) {
     await loadTab('documentos')
   } finally {
     uploading.value = false
-    input.value = ''
   }
 }
+
+async function uploadFile(event: Event) {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  if (!file) return
+  await uploadOneFile(file)
+  input.value = ''
+}
+
+async function onDrop(event: DragEvent) {
+  dragOver.value = false
+  const file = event.dataTransfer?.files?.[0]
+  if (file) await uploadOneFile(file)
+}
+
+function documentVariant(status: string): 'curso' | 'rojo' | 'pend' | 'prox' {
+  if (status === 'approved') return 'curso'
+  if (status === 'changes_requested') return 'rojo'
+  if (status === 'requested') return 'pend'
+  return 'prox'
+}
+
+// --- billing: IVA is computed client-side from the already-fetched subtotal, same as the
+// mock — there's no `personType`/retención data on this fetch shape, so that line is omitted ---
+
+const IVA_RATE = 0.16
+function invoiceBreakdown(invoice: Invoice) {
+  const iva = Math.round(invoice.subtotal * IVA_RATE)
+  return { iva, total: invoice.subtotal + iva }
+}
+function mxn(cents: number, currency: string) {
+  return `${(cents / 100).toFixed(2)} ${currency.toUpperCase()}`
+}
+function invoiceVariant(status: string): 'curso' | 'rojo' | 'pend' {
+  if (status === 'paid') return 'curso'
+  if (status === 'void' || status === 'uncollectible') return 'rojo'
+  return 'pend'
+}
+
+// --- Inicio: the illustrated desk (DeskScene) — adapts the mock's deskCliente() data
+// mapping to this app's 5 real sections (no roadmap/entregables/reportes/soporte schema
+// exists, so those mock-only objects are repointed to the nearest real section) ---
+
+const doneTasks = computed(() => tasks.value.filter((t) => t.status === 'done').length)
+const projectPercent = computed(() =>
+  tasks.value.length ? Math.round((doneTasks.value / tasks.value.length) * 100) : 0
+)
+const pendingTasks = computed(() => tasks.value.filter((t) => t.status !== 'done'))
+const pendingApprovals = computed(() => approvals.value.filter((a) => a.status === 'pending'))
+const pendingDocs = computed(() => documents.value.filter((d) => d.status === 'requested'))
+const nextInvoice = computed(() => invoices.value.find((i) => i.status !== 'paid'))
+
+const deskDatos = computed<DeskDatos>(() => ({
+  quien: 'tu proyecto',
+  pct: projectPercent.value,
+  proyecto: 'Tu proyecto con Orpheus Studio',
+  pantallaLabel: 'MI PROYECTO',
+  pie: pendingTasks.value[0] ? `Siguiente: ${pendingTasks.value[0].title}` : 'Sin pendientes',
+  lineaCol: DESK_COL[2]!,
+  notas: pendingApprovals.value.length,
+  bolsas: brief.value?.status === 'submitted' ? 4 : 1,
+  cuaderno: pendingTasks.value.length,
+  cuadernoLabel: 'PENDIENTES',
+  carpeta: pendingDocs.value.length,
+  carpetaLabel: 'DOCUMENTOS',
+  telefono: nextInvoice.value ? '!' : '',
+  tazaLabel: 'PLAN',
+  camara: 'DOCS',
+}))
+
+const deskObjects = computed<Partial<Record<DeskObjectId, DeskObjectDef>>>(() => ({
+  laptop: {
+    n: 1,
+    nombre: 'Mi proyecto',
+    dark: true,
+    body: `<span class="label suave">Mi proyecto</span><h3>${projectPercent.value}%</h3><p class="suave">${doneTasks.value} de ${tasks.value.length} tareas completadas.</p>`,
+    actions: [{ label: 'ver mis tareas', target: 'tareas', primary: true }],
+  },
+  corcho: {
+    n: 6,
+    nombre: 'Aprobaciones',
+    body: pendingApprovals.value.length
+      ? `<span class="label suave">Por aprobar</span><h3>${pendingApprovals.value.length} pendientes</h3><div class="dk-notas">${pendingApprovals.value
+          .map(
+            (a) =>
+              `<div class="dk-nota" style="--c:var(--ws-lima)"><span class="label">Aprobación</span><b>${a.title}</b></div>`
+          )
+          .join('')}</div>`
+      : `<span class="label suave">Por aprobar</span><h3>Todo aprobado</h3>`,
+    actions: [{ label: 'ir a aprobaciones', target: 'aprobaciones', primary: true }],
+  },
+  cuaderno: {
+    n: 1,
+    nombre: 'Mis pendientes',
+    body: pendingTasks.value.length
+      ? `<span class="label suave">Lo que te toca</span><h3>${pendingTasks.value.length} pendientes</h3><div class="dk-lista">${pendingTasks.value
+          .slice(0, 5)
+          .map((t) => `<div><div><b>${t.title}</b></div></div>`)
+          .join('')}</div>`
+      : `<span class="label suave">Lo que te toca</span><h3>Estás al día</h3>`,
+    actions: [{ label: 'ver mis tareas', target: 'tareas', primary: true }],
+  },
+  carpeta: {
+    n: 4,
+    nombre: 'Documentos',
+    body: pendingDocs.value.length
+      ? `<span class="label suave">Por enviar</span><h3>${pendingDocs.value.length} documentos</h3>`
+      : `<span class="label suave">Documentos</span><h3>Todo enviado</h3>`,
+    actions: [{ label: 'ir a documentos', target: 'documentos', primary: true }],
+  },
+  repisa: {
+    n: 3,
+    nombre: 'Brief',
+    body: `<span class="label suave">Brief del negocio</span><h3>${brief.value?.status === 'submitted' ? 'Enviado' : 'Pendiente'}</h3>`,
+    actions: [{ label: 'ir al brief', target: 'brief', primary: true }],
+  },
+  taza: {
+    n: 3,
+    nombre: 'Mi membresía',
+    body: nextInvoice.value
+      ? `<span class="label suave">Tu plan</span><h3>${nextInvoice.value.concept}</h3><p class="suave">${mxn(invoiceBreakdown(nextInvoice.value).total, nextInvoice.value.currency)}</p>`
+      : `<span class="label suave">Tu plan</span><h3>Al corriente</h3>`,
+    actions: [{ label: 'ver membresía y facturas', target: 'facturacion', primary: true }],
+  },
+  telefono: {
+    n: 5,
+    nombre: 'Facturación',
+    body: nextInvoice.value
+      ? `<span class="label suave">Pago pendiente</span><h3>${nextInvoice.value.concept}</h3>`
+      : `<span class="label suave">Facturación</span><h3>Sin pendientes</h3>`,
+    actions: [{ label: 'ver facturación', target: 'facturacion', primary: true }],
+  },
+  camara: {
+    n: 2,
+    nombre: 'Documentos recientes',
+    body: documents.value.length
+      ? `<span class="label suave">Lo último</span><h3>${documents.value.length} documentos</h3>`
+      : `<span class="label suave">Documentos</span><h3>Nada todavía</h3>`,
+    actions: [{ label: 'ir a documentos', target: 'documentos', primary: true }],
+  },
+}))
 </script>
 
 <template>
   <div class="workspace-body">
-    <nav class="tabs">
-      <button
-        v-for="t in TABS"
-        :key="t.id"
-        type="button"
-        class="tab"
-        :class="{ active: activeTab === t.id }"
-        @click="loadTab(t.id)"
-      >
-        {{ t.label }}
-      </button>
-    </nav>
-
     <section
       v-if="loading"
       class="estado"
@@ -219,228 +403,462 @@ async function uploadFile(event: Event) {
     </section>
 
     <section
+      v-else-if="activeTab === 'inicio'"
+      class="panel panel--ancho"
+    >
+      <div class="kpis">
+        <KpiTile
+          label="Tareas pendientes"
+          :value="pendingTasks.length"
+        />
+        <KpiTile
+          label="Aprobaciones"
+          :value="pendingApprovals.length"
+          detail="en espera"
+        />
+        <KpiTile
+          label="Avance"
+          :value="`${projectPercent}%`"
+          detail="de tus tareas"
+        />
+      </div>
+      <DeskScene
+        subtitle="Toca un objeto para acercarte y ver esa parte de tu proyecto."
+        :datos="deskDatos"
+        :objects="deskObjects"
+        @navigate="onDeskNavigate"
+      />
+    </section>
+
+    <section
       v-else-if="activeTab === 'tareas'"
       class="panel"
     >
-      <p
-        v-if="!tasks.length"
-        class="vacio"
-      >
-        Sin tareas por ahora.
-      </p>
-      <ul class="lista">
-        <li
-          v-for="task in tasks"
-          :key="task.id"
-          class="fila"
-        >
-          <label class="check">
-            <input
-              type="checkbox"
-              :checked="task.status === 'done'"
-              @change="toggleTask(task)"
-            />
-            <span>{{ task.title }}</span>
-          </label>
-          <span class="meta">{{ task.status }}</span>
-        </li>
-      </ul>
+      <PageHeader
+        title="Mis tareas"
+        description="Lo que necesitamos de ti y lo que estamos haciendo nosotros."
+      />
+      <div class="grid-2">
+        <BaseCard>
+          <div class="t-head">
+            <h2>Te toca a ti</h2>
+          </div>
+          <p
+            v-if="!clientTasks.length"
+            class="vacio"
+          >
+            Sin tareas por ahora.
+          </p>
+          <div
+            v-for="task in clientTasks"
+            :key="task.id"
+            class="accion"
+            :class="{ hecha: task.status === 'done' }"
+          >
+            <span class="ic"><BaseIcon :name="taskIcon(task)" /></span>
+            <div>
+              <b>{{ task.title }}</b>
+              <small v-if="task.detail">{{ task.detail }}</small>
+            </div>
+            <div class="der">
+              <StatusChip
+                v-if="task.status === 'done'"
+                variant="hecho"
+                >hecho
+              </StatusChip>
+              <button
+                v-else
+                type="button"
+                class="btn-mini"
+                @click="toggleTask(task)"
+              >
+                marcar hecho
+              </button>
+            </div>
+          </div>
+        </BaseCard>
 
-      <form
-        v-if="isEquipo"
-        class="mini-form"
-        @submit.prevent="createTask"
-      >
-        <input
-          v-model="newTask.title"
-          type="text"
-          placeholder="Nueva tarea"
-          class="input-mini"
-        />
-        <select
-          v-model="newTask.owner"
-          class="input-mini"
+        <BaseCard>
+          <div class="t-head">
+            <h2>Le toca a Orpheus</h2>
+          </div>
+          <p
+            v-if="!teamTasks.length"
+            class="vacio"
+          >
+            Nada de Orpheus por ahora.
+          </p>
+          <div
+            v-for="task in teamTasks"
+            :key="task.id"
+            class="accion"
+            :class="{ hecha: task.status === 'done' }"
+          >
+            <span class="ic"><BaseIcon :name="taskIcon(task)" /></span>
+            <div>
+              <b>{{ task.title }}</b>
+              <small v-if="task.detail">{{ task.detail }}</small>
+            </div>
+            <div class="der">
+              <StatusChip :variant="task.status === 'done' ? 'hecho' : 'prox'">
+                {{ task.status === 'done' ? 'entregado' : task.status }}
+              </StatusChip>
+            </div>
+          </div>
+        </BaseCard>
+      </div>
+
+      <BaseCard v-if="isEquipo">
+        <form
+          class="mini-form"
+          @submit.prevent="createTask"
         >
-          <option value="cliente">cliente</option>
-          <option value="equipo">equipo</option>
-        </select>
-        <button
-          type="submit"
-          class="btn-mini"
-        >
-          + tarea
-        </button>
-      </form>
+          <input
+            v-model="newTask.title"
+            type="text"
+            placeholder="Nueva tarea"
+            class="input-mini"
+          />
+          <select
+            v-model="newTask.owner"
+            class="input-mini"
+          >
+            <option value="cliente">cliente</option>
+            <option value="equipo">equipo</option>
+          </select>
+          <button
+            type="submit"
+            class="btn-mini"
+          >
+            + tarea
+          </button>
+        </form>
+      </BaseCard>
     </section>
 
     <section
       v-else-if="activeTab === 'documentos'"
       class="panel"
     >
-      <p
-        v-if="!documents.length"
-        class="vacio"
-      >
-        No hay documentos todavía.
-      </p>
-      <ul class="lista">
-        <li
-          v-for="doc in documents"
-          :key="doc.id"
-          class="fila"
-        >
-          <span>{{ doc.fileName ?? `(solicitado) ${doc.category}` }}</span>
-          <span class="meta">{{ doc.status }}</span>
-        </li>
-      </ul>
+      <PageHeader
+        title="Documentos"
+        description="Formularios y archivos que te pedimos."
+      />
 
-      <div class="mini-form">
+      <label
+        for="archivos"
+        class="drop"
+        :class="{ sobre: dragOver }"
+        @dragenter.prevent="dragOver = true"
+        @dragover.prevent="dragOver = true"
+        @dragleave.prevent="dragOver = false"
+        @drop.prevent="onDrop"
+      >
+        <span class="bigic">
+          <BaseIcon
+            name="subir"
+            :size="22"
+          />
+        </span>
+        <b>Arrastra tus archivos aquí</b>
+        <span class="suave">o haz clic para elegirlos</span>
+        <span class="formatos">
+          <span>PDF</span><span>AI</span><span>PNG</span><span>JPG</span><span>DOCX</span
+          ><span>XLSX</span><span>MP4</span>
+        </span>
         <input
-          v-model="uploadCategory"
-          type="text"
-          placeholder="Categoría"
-          class="input-mini"
-        />
-        <input
+          id="archivos"
           type="file"
+          class="sr"
           :disabled="uploading"
           @change="uploadFile"
         />
-      </div>
+      </label>
 
-      <form
-        v-if="isEquipo"
-        class="mini-form"
-        @submit.prevent="requestDocument"
-      >
+      <div class="mini-form">
+        <label for="cat-upload">Categoría</label>
         <input
-          v-model="newDocRequest.category"
+          id="cat-upload"
+          v-model="uploadCategory"
           type="text"
-          placeholder="Solicitar documento (categoría)"
           class="input-mini"
         />
-        <button
-          type="submit"
-          class="btn-mini"
+      </div>
+
+      <BaseCard>
+        <div class="t-head">
+          <h2>Tus documentos</h2>
+        </div>
+        <p
+          v-if="!documents.length"
+          class="vacio"
         >
-          solicitar
-        </button>
-      </form>
+          No hay documentos todavía.
+        </p>
+        <div
+          v-else
+          class="tabla-wrap"
+        >
+          <table>
+            <thead>
+              <tr>
+                <th>Archivo</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                v-for="doc in documents"
+                :key="doc.id"
+              >
+                <td>
+                  <span class="archivo-nombre">
+                    <BaseIcon
+                      name="doc"
+                      :size="16"
+                    />
+                    {{ doc.fileName ?? `(solicitado) ${doc.category}` }}
+                  </span>
+                </td>
+                <td>
+                  <StatusChip :variant="documentVariant(doc.status)">{{ doc.status }}</StatusChip>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </BaseCard>
+
+      <BaseCard v-if="isEquipo">
+        <form
+          class="mini-form"
+          @submit.prevent="requestDocument"
+        >
+          <input
+            v-model="newDocRequest.category"
+            type="text"
+            placeholder="Solicitar documento (categoría)"
+            class="input-mini"
+          />
+          <button
+            type="submit"
+            class="btn-mini"
+          >
+            solicitar
+          </button>
+        </form>
+      </BaseCard>
     </section>
 
     <section
       v-else-if="activeTab === 'aprobaciones'"
       class="panel"
     >
+      <PageHeader
+        title="Aprobaciones"
+        description="Revisa y aprueba, o pide cambios. Tu respuesta mueve el proyecto a la siguiente estación."
+      />
       <p
         v-if="!approvals.length"
         class="vacio"
       >
         No hay aprobaciones pendientes.
       </p>
-      <ul class="lista">
-        <li
+      <div class="cards">
+        <BaseCard
           v-for="approval in approvals"
           :key="approval.id"
-          class="fila fila--aprobacion"
         >
-          <div>
-            <p class="titulo">{{ approval.title }}</p>
-            <p
-              v-if="approval.detail"
-              class="detalle"
+          <div class="portada-doc">
+            <svg
+              viewBox="0 0 200 125"
+              preserveAspectRatio="xMidYMid slice"
+              aria-hidden="true"
             >
-              {{ approval.detail }}
-            </p>
-          </div>
-          <template v-if="approval.status === 'pending'">
-            <div class="acciones">
-              <button
-                type="button"
-                class="btn-mini"
-                @click="approve(approval)"
-              >
-                Aprobar
-              </button>
-              <input
-                v-model="changeComment[approval.id]"
-                type="text"
-                placeholder="Comentario para cambios"
-                class="input-mini"
+              <path
+                d="M-10 40 H120 L170 90 V140"
+                fill="none"
+                stroke="var(--ws-ink)"
+                stroke-width="9"
+                stroke-linecap="round"
               />
-              <button
-                type="button"
-                class="btn-mini"
-                @click="requestChanges(approval)"
-              >
-                Pedir cambios
-              </button>
-            </div>
-          </template>
-          <span
-            v-else
-            class="meta"
-            >{{ approval.status }}
-          </span>
-        </li>
-      </ul>
+              <circle
+                cx="120"
+                cy="40"
+                r="6"
+                fill="var(--ws-paper)"
+                stroke="var(--ws-ink)"
+                stroke-width="3"
+              />
+            </svg>
+            <span>revisión</span>
+          </div>
+          <div class="t-head">
+            <h2>{{ approval.title }}</h2>
+            <StatusChip :variant="approvalVariant(approval.status)">
+              {{ approvalLabel(approval.status) }}
+            </StatusChip>
+          </div>
+          <p
+            v-if="approval.detail"
+            class="suave"
+          >
+            {{ approval.detail }}
+          </p>
+          <div
+            v-if="approval.status === 'pending'"
+            class="acciones"
+          >
+            <button
+              type="button"
+              class="btn-mini"
+              @click="approve(approval)"
+            >
+              aprobar
+            </button>
+            <input
+              v-model="changeComment[approval.id]"
+              type="text"
+              placeholder="Comentario para cambios"
+              class="input-mini"
+            />
+            <button
+              type="button"
+              class="btn-mini"
+              @click="requestChanges(approval)"
+            >
+              pedir cambios
+            </button>
+          </div>
+          <p
+            v-else-if="approval.comment"
+            class="suave"
+          >
+            <b>Comentario:</b> {{ approval.comment }}
+          </p>
+        </BaseCard>
+      </div>
 
-      <form
-        v-if="isEquipo"
-        class="mini-form"
-        @submit.prevent="createApproval"
-      >
-        <input
-          v-model="newApproval.title"
-          type="text"
-          placeholder="Nueva aprobación"
-          class="input-mini"
-        />
-        <input
-          v-model="newApproval.detail"
-          type="text"
-          placeholder="Detalle (opcional)"
-          class="input-mini"
-        />
-        <button
-          type="submit"
-          class="btn-mini"
+      <BaseCard v-if="isEquipo">
+        <form
+          class="mini-form"
+          @submit.prevent="createApproval"
         >
-          + aprobación
-        </button>
-      </form>
+          <input
+            v-model="newApproval.title"
+            type="text"
+            placeholder="Nueva aprobación"
+            class="input-mini"
+          />
+          <input
+            v-model="newApproval.detail"
+            type="text"
+            placeholder="Detalle (opcional)"
+            class="input-mini"
+          />
+          <button
+            type="submit"
+            class="btn-mini"
+          >
+            + aprobación
+          </button>
+        </form>
+      </BaseCard>
     </section>
 
     <section
       v-else-if="activeTab === 'brief'"
       class="panel"
     >
-      <ClientBriefForm :cliente-id="clienteId" />
+      <BaseCard>
+        <ClientBriefForm :cliente-id="clienteId" />
+      </BaseCard>
     </section>
 
     <section
       v-else-if="activeTab === 'facturacion'"
       class="panel"
     >
-      <p
-        v-if="!invoices.length"
-        class="vacio"
-      >
-        Sin facturas todavía.
-      </p>
-      <ul class="lista">
-        <li
-          v-for="invoice in invoices"
-          :key="invoice.id"
-          class="fila"
-        >
-          <span>{{ invoice.concept }}</span>
-          <span class="meta">
-            {{ (invoice.subtotal / 100).toFixed(2) }} {{ invoice.currency.toUpperCase() }} ·
-            {{ invoice.status }}
-          </span>
-        </li>
-      </ul>
+      <PageHeader
+        title="Membresía y facturación"
+        description="Tu plan con Orpheus Studio, lo que incluye, tus pagos y tus facturas."
+      />
+      <div class="grid-2">
+        <div class="col">
+          <BaseCard
+            v-if="invoices[0]"
+            dark
+          >
+            <span class="label suave-osc">Próximo pago</span>
+            <span class="monto">{{
+              mxn(invoiceBreakdown(invoices[0]).total, invoices[0].currency)
+            }}</span>
+            <p class="suave-osc">{{ invoices[0].concept }}</p>
+            <div class="desglose">
+              <div>
+                <span>Subtotal</span
+                ><span>{{ mxn(invoices[0].subtotal, invoices[0].currency) }}</span>
+              </div>
+              <div>
+                <span>IVA 16%</span
+                ><span>{{ mxn(invoiceBreakdown(invoices[0]).iva, invoices[0].currency) }}</span>
+              </div>
+              <div class="tot">
+                <span>Total</span
+                ><span>{{ mxn(invoiceBreakdown(invoices[0]).total, invoices[0].currency) }}</span>
+              </div>
+            </div>
+          </BaseCard>
+          <BaseCard v-else>
+            <p class="vacio">Sin facturas todavía.</p>
+          </BaseCard>
+
+          <BaseCard>
+            <div class="t-head">
+              <h2>Facturas</h2>
+            </div>
+            <div
+              v-if="invoices.length"
+              class="tabla-wrap"
+            >
+              <table>
+                <thead>
+                  <tr>
+                    <th>Folio</th>
+                    <th>Concepto</th>
+                    <th class="num">Total</th>
+                    <th>Estado</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr
+                    v-for="invoice in invoices"
+                    :key="invoice.id"
+                  >
+                    <td class="dato">{{ invoice.folio ?? '—' }}</td>
+                    <td>{{ invoice.concept }}</td>
+                    <td class="num">
+                      {{ mxn(invoiceBreakdown(invoice).total, invoice.currency) }}
+                    </td>
+                    <td>
+                      <StatusChip :variant="invoiceVariant(invoice.status)">{{
+                        invoice.status
+                      }}</StatusChip>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </BaseCard>
+        </div>
+
+        <BaseCard>
+          <div class="t-head">
+            <h2>Datos de facturación</h2>
+          </div>
+          <p class="vacio">Aún no se han registrado tus datos fiscales.</p>
+        </BaseCard>
+      </div>
     </section>
   </div>
 </template>
@@ -449,111 +867,293 @@ async function uploadFile(event: Event) {
 .workspace-body {
   display: flex;
   flex-direction: column;
-  gap: 20px;
-}
-.tabs {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.tab {
-  border: 1.5px solid color-mix(in srgb, var(--color-brand-base) 30%, transparent);
-  border-radius: 999px;
-  height: 34px;
-  padding: 0 16px;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
-.tab.active {
-  border-color: var(--color-brand-base);
-  font-weight: 600;
+  gap: clamp(18px, 2.4vw, 28px);
 }
 .panel {
-  max-width: 720px;
+  display: grid;
+  gap: clamp(18px, 2.4vw, 28px);
+  max-width: 920px;
+}
+.panel--ancho {
+  max-width: 1200px;
+}
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: clamp(12px, 1.6vw, 20px);
+}
+.estado {
+  color: var(--ws-gray);
 }
 .vacio {
-  color: color-mix(in srgb, var(--color-brand-base) 60%, transparent);
+  color: var(--ws-gray);
 }
-.lista {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+.suave {
+  color: var(--ws-gray);
+  font-size: 14px;
 }
-.fila {
+.suave-osc {
+  color: color-mix(in srgb, var(--ws-paper) 70%, transparent);
+  font-size: 14px;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  gap: clamp(16px, 2vw, 24px);
+  align-items: start;
+}
+.col {
+  display: grid;
+  gap: clamp(16px, 2vw, 24px);
+}
+
+.t-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 10px 0;
-  border-bottom: 1px solid color-mix(in srgb, var(--color-brand-base) 15%, transparent);
+  flex-wrap: wrap;
 }
-.fila--aprobacion {
-  flex-direction: column;
-  align-items: stretch;
+.t-head h2 {
+  font: 700 17px/1.2 var(--font-primary);
+  letter-spacing: -0.02em;
+  margin: 0;
 }
-.check {
+
+/* .accion — tasks two-column row pattern */
+.accion {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+  padding: 14px 0;
+  border-top: 1px solid var(--ws-hairline);
+}
+.accion:first-of-type {
+  border-top: 0;
+  padding-top: 4px;
+}
+.accion .ic {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--ws-sheet);
+  display: grid;
+  place-items: center;
+  color: var(--ws-ink);
+}
+.accion b {
+  font-weight: 600;
+  font-size: 15px;
+  display: block;
+}
+.accion small {
+  color: var(--ws-gray);
+  font-size: 13px;
+}
+.accion .der {
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
 }
-.meta {
-  font-size: 13px;
-  color: color-mix(in srgb, var(--color-brand-base) 60%, transparent);
+.accion.hecha {
+  opacity: 0.55;
 }
-.titulo {
-  margin: 0;
-  font-weight: 600;
+.accion.hecha b {
+  text-decoration: line-through;
 }
-.detalle {
-  margin: 4px 0 0;
+
+/* .drop — the documents dropzone */
+.drop {
+  position: relative;
+  overflow: hidden;
+  border: 2px dashed var(--ws-ink);
+  border-radius: 12px;
+  background: var(--ws-paper);
+  padding: clamp(22px, 4vw, 40px);
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  text-align: center;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.drop.sobre {
+  background: var(--ws-lima);
+}
+.drop .bigic {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--ws-ink);
+  color: var(--ws-paper);
+  display: grid;
+  place-items: center;
+}
+.drop b {
+  font-size: 17px;
+}
+.formatos {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.formatos span {
+  font: 600 11px var(--font-primary);
+  border: 1px solid var(--ws-hairline);
+  border-radius: 999px;
+  padding: 3px 8px;
+  color: var(--ws-gray);
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* tables */
+.tabla-wrap {
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
   font-size: 14px;
-  color: color-mix(in srgb, var(--color-brand-base) 70%, transparent);
+  min-width: 420px;
+}
+th {
+  font: 700 10.5px var(--font-headers);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ws-gray);
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1.5px solid var(--ws-ink);
+}
+td {
+  padding: 12px 10px;
+  border-bottom: 1px solid var(--ws-hairline);
+  vertical-align: middle;
+}
+td.num,
+th.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+td.dato {
+  font: 400 12px var(--font-secondary);
+}
+.archivo-nombre {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* .cards — approvals grid */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: clamp(12px, 1.6vw, 20px);
+}
+.portada-doc {
+  aspect-ratio: 16/10;
+  border-radius: 8px;
+  background: var(--ws-sheet-2);
+  position: relative;
+  overflow: hidden;
+}
+.portada-doc svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.portada-doc span {
+  position: absolute;
+  left: 12px;
+  bottom: 10px;
+  font: 700 11px var(--font-headers);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: var(--ws-paper);
+  padding: 4px 8px;
+  border-radius: 999px;
 }
 .acciones {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-top: 8px;
   flex-wrap: wrap;
 }
+
+/* billing */
+.monto {
+  font: 400 clamp(32px, 4vw, 44px) / 0.9 var(--font-logo);
+}
+.desglose {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  border-top: 1px solid var(--ws-hairline-on-ink);
+  padding-top: 12px;
+}
+.desglose div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.desglose .tot {
+  font-weight: 700;
+  border-top: 1.5px solid var(--ws-paper);
+  padding-top: 8px;
+  margin-top: 2px;
+}
+
+/* forms */
 .mini-form {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-top: 16px;
-  padding-top: 16px;
-  border-top: 1px dashed color-mix(in srgb, var(--color-brand-base) 20%, transparent);
   flex-wrap: wrap;
 }
 .btn-mini {
-  border: 1.5px solid var(--color-brand-base);
+  border: 1.5px solid var(--ws-ink);
   border-radius: 999px;
-  height: 32px;
-  padding: 0 14px;
+  height: 34px;
+  padding: 0 16px;
   background: transparent;
-  color: inherit;
+  color: var(--ws-ink);
   font: inherit;
-  font-size: 13px;
+  font-size: 13.5px;
   cursor: pointer;
+}
+.btn-mini:hover {
+  background: var(--ws-ink);
+  color: var(--ws-paper);
 }
 .input-mini {
   flex: 1;
   min-width: 160px;
-  height: 32px;
+  height: 34px;
   border-radius: 999px;
-  border: 1.5px solid color-mix(in srgb, var(--color-brand-base) 30%, transparent);
-  background: transparent;
-  color: inherit;
+  border: 1.5px solid var(--ws-hairline);
+  background: var(--ws-paper);
+  color: var(--ws-ink);
   font: inherit;
-  font-size: 13px;
-  padding: 0 12px;
+  font-size: 13.5px;
+  padding: 0 14px;
 }
-.estado {
-  color: color-mix(in srgb, var(--color-brand-base) 60%, transparent);
+
+@media (max-width: 1100px) {
+  .grid-2 {
+    grid-template-columns: 1fr;
+  }
 }
 </style>

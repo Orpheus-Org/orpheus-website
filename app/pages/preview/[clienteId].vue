@@ -3,8 +3,11 @@
  * Admin preview of a client's own workspace — "Vista previa del portal de X.
  * Así lo ve Y", mirroring the mock's own preview banner. Equipo-only: reuses
  * `ClientWorkspace` (same component a client's own `/portal` renders), with
- * the equipo-only creation controls it already exposes for that role.
+ * the equipo-only creation controls it already exposes for that role, inside
+ * the same `WorkspaceShell` sidebar shell `/portal` uses.
  */
+import { CLIENT_TABS } from '~/config/workspaceNav'
+
 definePageMeta({ layout: 'portal' })
 
 interface Me {
@@ -15,9 +18,14 @@ interface Cliente {
   empresa: string
   contacto: string
 }
+interface ClientWorkspaceExposed {
+  activeTab: string
+  loadTab: (tab: string) => Promise<void>
+}
 
 const route = useRoute()
 const clienteId = route.params.clienteId as string
+const supabase = useSupabaseClient()
 
 const { data: meResponse } = await useFetch<{ data: Me }>('/api/me')
 if (meResponse.value?.data?.role !== 'equipo') {
@@ -29,16 +37,32 @@ const { data: clienteResponse, error } = await useFetch<{ data: Cliente }>(
   { immediate: meResponse.value?.data?.role === 'equipo' }
 )
 const cliente = computed(() => clienteResponse.value?.data ?? null)
+
+const clientWorkspaceRef = ref<ClientWorkspaceExposed | null>(null)
+
+async function onLogout() {
+  await supabase.auth.signOut()
+  await navigateTo('/portal/login')
+}
 </script>
 
 <template>
-  <div class="preview">
+  <WorkspaceShell
+    v-if="cliente"
+    :nav-items="CLIENT_TABS"
+    :active-id="clientWorkspaceRef?.activeTab ?? ''"
+    :workspace-name="cliente.empresa"
+    :workspace-description="`Vista previa · ${cliente.contacto}`"
+    user-label="Vista de equipo"
+    user-initials="EQ"
+    @select="(id: string) => clientWorkspaceRef?.loadTab(id)"
+    @logout="onLogout"
+  >
     <div class="banner">
-      <span v-if="cliente">
+      <span>
         Vista previa del portal de <b>{{ cliente.empresa }}</b
         >. Así lo ve {{ cliente.contacto }}.
       </span>
-      <span v-else-if="error">Cliente no encontrado.</span>
       <NuxtLink
         to="/portal"
         class="volver"
@@ -46,36 +70,35 @@ const cliente = computed(() => clienteResponse.value?.data ?? null)
         volver al panel
       </NuxtLink>
     </div>
-
-    <div class="workspace">
-      <ClientWorkspace
-        v-if="cliente"
-        :cliente-id="clienteId"
-      />
-    </div>
+    <ClientWorkspace
+      ref="clientWorkspaceRef"
+      :cliente-id="clienteId"
+    />
+  </WorkspaceShell>
+  <div
+    v-else-if="error"
+    class="no-encontrado"
+  >
+    <p>Cliente no encontrado.</p>
+    <NuxtLink to="/portal">volver al panel</NuxtLink>
   </div>
 </template>
 
 <style scoped>
-.preview {
-  min-height: 100vh;
-  background: var(--color-brand-background);
-  color: var(--color-brand-base);
-  font-family: var(--font-primary);
-}
 .banner {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 14px 24px;
-  background: color-mix(in srgb, var(--color-brand-base) 10%, transparent);
-  border-bottom: 1px solid color-mix(in srgb, var(--color-brand-base) 20%, transparent);
+  padding: 14px 20px;
+  background: var(--ws-sheet-2);
+  border: 1px solid var(--ws-hairline);
+  border-radius: 12px;
   font-size: 14px;
   flex-wrap: wrap;
 }
 .volver {
-  border: 1.5px solid var(--color-brand-base);
+  border: 1.5px solid var(--ws-ink);
   border-radius: 999px;
   height: 32px;
   padding: 0 14px;
@@ -86,7 +109,10 @@ const cliente = computed(() => clienteResponse.value?.data ?? null)
   font-size: 13px;
   white-space: nowrap;
 }
-.workspace {
-  padding: 24px;
+.no-encontrado {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  gap: 12px;
 }
 </style>

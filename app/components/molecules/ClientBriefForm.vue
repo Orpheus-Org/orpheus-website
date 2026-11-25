@@ -125,8 +125,12 @@ async function save(submit: boolean) {
 
 <style scoped>
 .client-brief {
-  --brief-fg: var(--color-brand-base);
-  --brief-bg: var(--color-brand-background);
+  /* Always rendered inside WorkspaceShell's fixed-light workspace now — uses its
+     --ws-* tokens, not --color-brand-* (which flips with the app's dark/light
+     toggle and would otherwise pair pale text with this component's own light
+     BaseCard background). */
+  --brief-fg: var(--ws-ink);
+  --brief-bg: var(--ws-paper);
   display: flex;
   flex-direction: column;
   gap: 24px;
@@ -134,14 +138,14 @@ async function save(submit: boolean) {
 }
 .meta {
   font-size: 13px;
-  color: color-mix(in srgb, var(--color-brand-base) 60%, transparent);
+  color: var(--ws-gray);
 }
 .paso h3 {
   margin: 0 0 12px;
   font-size: 14px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: color-mix(in srgb, var(--color-brand-base) 70%, transparent);
+  color: var(--ws-gray);
 }
 .campos {
   display: flex;
@@ -155,7 +159,7 @@ async function save(submit: boolean) {
   flex-wrap: wrap;
 }
 .btn-mini {
-  border: 1.5px solid var(--color-brand-base);
+  border: 1.5px solid var(--ws-ink);
   border-radius: 999px;
   height: 36px;
   padding: 0 16px;
@@ -166,8 +170,8 @@ async function save(submit: boolean) {
   cursor: pointer;
 }
 .btn-mini--prim {
-  background: var(--color-brand-base);
-  color: var(--color-brand-background);
+  background: var(--ws-ink);
+  color: var(--ws-paper);
 }
 .btn-mini:disabled {
   opacity: 0.6;
