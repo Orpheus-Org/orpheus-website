@@ -3,34 +3,22 @@
   "version": "10",
   "dialect": "postgres",
   "id": "b06c2d43-d1e4-4405-8f9d-cfb564a1efaf",
-  "prevIds": [
-    "00000000-0000-0000-0000-000000000000"
-  ],
+  "prevIds": ["00000000-0000-0000-0000-000000000000"],
   "footprints": [
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "public",
-        "user_role"
-      ],
+      "statementTarget": ["enum", "public", "user_role"],
       "writes": [
         "s|enum|public.user_role",
         "n|enum|public.user_role",
         "e|enum|public.user_role",
         "n|type|public.user_role"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "auth",
-        "users"
-      ],
+      "statementTarget": ["table", "auth", "users"],
       "writes": [
         "s|tbl|auth.users",
         "n|tbl|auth.users",
@@ -39,17 +27,11 @@
         "n|type|auth.users",
         "n|rel|auth.users_pkey"
       ],
-      "reads": [
-        "n|sch|auth"
-      ]
+      "reads": ["n|sch|auth"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "clientes"
-      ],
+      "statementTarget": ["table", "public", "clientes"],
       "writes": [
         "s|tbl|public.clientes",
         "n|tbl|public.clientes",
@@ -59,17 +41,11 @@
         "n|rel|public.clientes_pkey",
         "n|rel|public.clientes_correo_unique"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "profiles"
-      ],
+      "statementTarget": ["table", "public", "profiles"],
       "writes": [
         "s|tbl|public.profiles",
         "n|tbl|public.profiles",
@@ -78,18 +54,11 @@
         "n|type|public.profiles",
         "n|rel|public.profiles_pkey"
       ],
-      "reads": [
-        "n|sch|public",
-        "n|enum|public.user_role"
-      ]
+      "reads": ["n|sch|public", "n|enum|public.user_role"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "team_members"
-      ],
+      "statementTarget": ["table", "public", "team_members"],
       "writes": [
         "s|tbl|public.team_members",
         "n|tbl|public.team_members",
@@ -98,17 +67,11 @@
         "n|type|public.team_members",
         "n|rel|public.team_members_pkey"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "profiles"
-      ],
+      "statementTarget": ["table", "public", "profiles"],
       "writes": [
         "s|fk|public.profiles.profiles_id_users_id_fk",
         "n|fk|public.profiles.profiles_id_users_id_fk",
@@ -127,11 +90,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "profiles"
-      ],
+      "statementTarget": ["table", "public", "profiles"],
       "writes": [
         "s|fk|public.profiles.profiles_cliente_id_clientes_id_fk",
         "n|fk|public.profiles.profiles_cliente_id_clientes_id_fk",
@@ -150,11 +109,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "team_members"
-      ],
+      "statementTarget": ["table", "public", "team_members"],
       "writes": [
         "s|fk|public.team_members.team_members_id_users_id_fk",
         "n|fk|public.team_members.team_members_id_users_id_fk",
@@ -200,10 +155,7 @@
     {
       "schema": "public",
       "name": "user_role",
-      "values": [
-        "cliente",
-        "equipo"
-      ],
+      "values": ["cliente", "equipo"],
       "entityType": "enums"
     },
     {
@@ -445,14 +397,10 @@
       "table": "profiles",
       "name": "profiles_id_users_id_fk",
       "nameExplicit": false,
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "schemaTo": "auth",
       "tableTo": "users",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "entityType": "fks"
@@ -462,14 +410,10 @@
       "table": "profiles",
       "name": "profiles_cliente_id_clientes_id_fk",
       "nameExplicit": false,
-      "columns": [
-        "cliente_id"
-      ],
+      "columns": ["cliente_id"],
       "schemaTo": "public",
       "tableTo": "clientes",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "NO ACTION",
       "entityType": "fks"
@@ -479,14 +423,10 @@
       "table": "team_members",
       "name": "team_members_id_users_id_fk",
       "nameExplicit": false,
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "schemaTo": "auth",
       "tableTo": "users",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "entityType": "fks"
@@ -495,9 +435,7 @@
       "schema": "auth",
       "table": "users",
       "name": "users_pkey",
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
@@ -505,9 +443,7 @@
       "schema": "public",
       "table": "clientes",
       "name": "clientes_pkey",
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
@@ -515,9 +451,7 @@
       "schema": "public",
       "table": "profiles",
       "name": "profiles_pkey",
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
@@ -525,9 +459,7 @@
       "schema": "public",
       "table": "team_members",
       "name": "team_members_pkey",
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
@@ -536,9 +468,7 @@
       "table": "clientes",
       "name": "clientes_correo_unique",
       "nameExplicit": false,
-      "columns": [
-        "correo"
-      ],
+      "columns": ["correo"],
       "nullsNotDistinct": false,
       "entityType": "uniques"
     }

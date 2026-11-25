@@ -66,7 +66,7 @@ const { activeIndex, goTo, next, prev } = useScrollSnapCarousel(trackRef, count)
       </div>
       <div class="cv-ctrl">
         <span class="cv-cnt dato"
-        ><b>{{ String(activeIndex + 1).padStart(2, '0') }}</b> /
+          ><b>{{ String(activeIndex + 1).padStart(2, '0') }}</b> /
           {{ String(photos.length).padStart(2, '0') }}</span
         >
         <button

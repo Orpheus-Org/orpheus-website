@@ -96,7 +96,7 @@ function onGcalClick(e: MouseEvent) {
         :href="store.agendaUrl"
         target="_blank"
         rel="noopener"
-      >{{ t('brief.schedule.agendaLinkText') }}</a
+        >{{ t('brief.schedule.agendaLinkText') }}</a
       >
     </p>
   </div>

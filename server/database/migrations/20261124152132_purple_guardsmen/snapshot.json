@@ -3,221 +3,143 @@
   "version": "10",
   "dialect": "postgres",
   "id": "41ec61c6-454b-4fbf-a4f0-92611052d3b1",
-  "prevIds": [
-    "b06c2d43-d1e4-4405-8f9d-cfb564a1efaf"
-  ],
+  "prevIds": ["b06c2d43-d1e4-4405-8f9d-cfb564a1efaf"],
   "footprints": [
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "public",
-        "approval_status"
-      ],
+      "statementTarget": ["enum", "public", "approval_status"],
       "writes": [
         "s|enum|public.approval_status",
         "n|enum|public.approval_status",
         "e|enum|public.approval_status",
         "n|type|public.approval_status"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "public",
-        "brief_status"
-      ],
+      "statementTarget": ["enum", "public", "brief_status"],
       "writes": [
         "s|enum|public.brief_status",
         "n|enum|public.brief_status",
         "e|enum|public.brief_status",
         "n|type|public.brief_status"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "public",
-        "change_request_status"
-      ],
+      "statementTarget": ["enum", "public", "change_request_status"],
       "writes": [
         "s|enum|public.change_request_status",
         "n|enum|public.change_request_status",
         "e|enum|public.change_request_status",
         "n|type|public.change_request_status"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "public",
-        "change_request_type"
-      ],
+      "statementTarget": ["enum", "public", "change_request_type"],
       "writes": [
         "s|enum|public.change_request_type",
         "n|enum|public.change_request_type",
         "e|enum|public.change_request_type",
         "n|type|public.change_request_type"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "public",
-        "document_direction"
-      ],
+      "statementTarget": ["enum", "public", "document_direction"],
       "writes": [
         "s|enum|public.document_direction",
         "n|enum|public.document_direction",
         "e|enum|public.document_direction",
         "n|type|public.document_direction"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "public",
-        "document_status"
-      ],
+      "statementTarget": ["enum", "public", "document_status"],
       "writes": [
         "s|enum|public.document_status",
         "n|enum|public.document_status",
         "e|enum|public.document_status",
         "n|type|public.document_status"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "public",
-        "invoice_status"
-      ],
+      "statementTarget": ["enum", "public", "invoice_status"],
       "writes": [
         "s|enum|public.invoice_status",
         "n|enum|public.invoice_status",
         "e|enum|public.invoice_status",
         "n|type|public.invoice_status"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "public",
-        "person_type"
-      ],
+      "statementTarget": ["enum", "public", "person_type"],
       "writes": [
         "s|enum|public.person_type",
         "n|enum|public.person_type",
         "e|enum|public.person_type",
         "n|type|public.person_type"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "public",
-        "plan_type"
-      ],
+      "statementTarget": ["enum", "public", "plan_type"],
       "writes": [
         "s|enum|public.plan_type",
         "n|enum|public.plan_type",
         "e|enum|public.plan_type",
         "n|type|public.plan_type"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "public",
-        "task_owner"
-      ],
+      "statementTarget": ["enum", "public", "task_owner"],
       "writes": [
         "s|enum|public.task_owner",
         "n|enum|public.task_owner",
         "e|enum|public.task_owner",
         "n|type|public.task_owner"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "public",
-        "task_priority"
-      ],
+      "statementTarget": ["enum", "public", "task_priority"],
       "writes": [
         "s|enum|public.task_priority",
         "n|enum|public.task_priority",
         "e|enum|public.task_priority",
         "n|type|public.task_priority"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "public",
-        "task_status"
-      ],
+      "statementTarget": ["enum", "public", "task_status"],
       "writes": [
         "s|enum|public.task_status",
         "n|enum|public.task_status",
         "e|enum|public.task_status",
         "n|type|public.task_status"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "activity_log"
-      ],
+      "statementTarget": ["table", "public", "activity_log"],
       "writes": [
         "s|tbl|public.activity_log",
         "n|tbl|public.activity_log",
@@ -226,17 +148,11 @@
         "n|type|public.activity_log",
         "n|rel|public.activity_log_pkey"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "approvals"
-      ],
+      "statementTarget": ["table", "public", "approvals"],
       "writes": [
         "s|tbl|public.approvals",
         "n|tbl|public.approvals",
@@ -245,18 +161,11 @@
         "n|type|public.approvals",
         "n|rel|public.approvals_pkey"
       ],
-      "reads": [
-        "n|sch|public",
-        "n|enum|public.approval_status"
-      ]
+      "reads": ["n|sch|public", "n|enum|public.approval_status"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "change_requests"
-      ],
+      "statementTarget": ["table", "public", "change_requests"],
       "writes": [
         "s|tbl|public.change_requests",
         "n|tbl|public.change_requests",
@@ -273,11 +182,7 @@
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "client_billing_status"
-      ],
+      "statementTarget": ["table", "public", "client_billing_status"],
       "writes": [
         "s|tbl|public.client_billing_status",
         "n|tbl|public.client_billing_status",
@@ -286,17 +191,11 @@
         "n|type|public.client_billing_status",
         "n|rel|public.client_billing_status_pkey"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "client_briefs"
-      ],
+      "statementTarget": ["table", "public", "client_briefs"],
       "writes": [
         "s|tbl|public.client_briefs",
         "n|tbl|public.client_briefs",
@@ -305,18 +204,11 @@
         "n|type|public.client_briefs",
         "n|rel|public.client_briefs_pkey"
       ],
-      "reads": [
-        "n|sch|public",
-        "n|enum|public.brief_status"
-      ]
+      "reads": ["n|sch|public", "n|enum|public.brief_status"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "client_fiscal_profiles"
-      ],
+      "statementTarget": ["table", "public", "client_fiscal_profiles"],
       "writes": [
         "s|tbl|public.client_fiscal_profiles",
         "n|tbl|public.client_fiscal_profiles",
@@ -325,18 +217,11 @@
         "n|type|public.client_fiscal_profiles",
         "n|rel|public.client_fiscal_profiles_pkey"
       ],
-      "reads": [
-        "n|sch|public",
-        "n|enum|public.person_type"
-      ]
+      "reads": ["n|sch|public", "n|enum|public.person_type"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "client_plans"
-      ],
+      "statementTarget": ["table", "public", "client_plans"],
       "writes": [
         "s|tbl|public.client_plans",
         "n|tbl|public.client_plans",
@@ -346,18 +231,11 @@
         "n|rel|public.client_plans_pkey",
         "n|rel|public.client_plans_stripe_subscription_id_key"
       ],
-      "reads": [
-        "n|sch|public",
-        "n|enum|public.plan_type"
-      ]
+      "reads": ["n|sch|public", "n|enum|public.plan_type"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "documents"
-      ],
+      "statementTarget": ["table", "public", "documents"],
       "writes": [
         "s|tbl|public.documents",
         "n|tbl|public.documents",
@@ -366,19 +244,11 @@
         "n|type|public.documents",
         "n|rel|public.documents_pkey"
       ],
-      "reads": [
-        "n|sch|public",
-        "n|enum|public.document_direction",
-        "n|enum|public.document_status"
-      ]
+      "reads": ["n|sch|public", "n|enum|public.document_direction", "n|enum|public.document_status"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "invoices"
-      ],
+      "statementTarget": ["table", "public", "invoices"],
       "writes": [
         "s|tbl|public.invoices",
         "n|tbl|public.invoices",
@@ -388,18 +258,11 @@
         "n|rel|public.invoices_pkey",
         "n|rel|public.invoices_stripe_invoice_id_key"
       ],
-      "reads": [
-        "n|sch|public",
-        "n|enum|public.invoice_status"
-      ]
+      "reads": ["n|sch|public", "n|enum|public.invoice_status"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "stripe_events"
-      ],
+      "statementTarget": ["table", "public", "stripe_events"],
       "writes": [
         "s|tbl|public.stripe_events",
         "n|tbl|public.stripe_events",
@@ -408,17 +271,11 @@
         "n|type|public.stripe_events",
         "n|rel|public.stripe_events_pkey"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "tasks"
-      ],
+      "statementTarget": ["table", "public", "tasks"],
       "writes": [
         "s|tbl|public.tasks",
         "n|tbl|public.tasks",
@@ -436,29 +293,17 @@
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "clientes",
-        "stripe_customer_id"
-      ],
+      "statementTarget": ["column", "public", "clientes", "stripe_customer_id"],
       "writes": [
         "s|col|public.clientes.stripe_customer_id",
         "n|col|public.clientes.stripe_customer_id",
         "e|col|public.clientes.stripe_customer_id"
       ],
-      "reads": [
-        "n|tbl|public.clientes",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.clientes", "n|sch|public"]
     },
     {
       "statementType": "add_unique",
-      "statementTarget": [
-        "table",
-        "public",
-        "clientes"
-      ],
+      "statementTarget": ["table", "public", "clientes"],
       "writes": [
         "s|uq|public.clientes.clientes_stripe_customer_id_key",
         "n|uq|public.clientes.clientes_stripe_customer_id_key",
@@ -466,19 +311,11 @@
         "n|con|public.clientes.clientes_stripe_customer_id_key",
         "n|rel|public.clientes_stripe_customer_id_key"
       ],
-      "reads": [
-        "n|tbl|public.clientes",
-        "n|sch|public",
-        "n|col|public.clientes.stripe_customer_id"
-      ]
+      "reads": ["n|tbl|public.clientes", "n|sch|public", "n|col|public.clientes.stripe_customer_id"]
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "activity_log"
-      ],
+      "statementTarget": ["table", "public", "activity_log"],
       "writes": [
         "s|fk|public.activity_log.activity_log_cliente_id_clientes_id_fkey",
         "n|fk|public.activity_log.activity_log_cliente_id_clientes_id_fkey",
@@ -497,11 +334,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "activity_log"
-      ],
+      "statementTarget": ["table", "public", "activity_log"],
       "writes": [
         "s|fk|public.activity_log.activity_log_actor_id_users_id_fkey",
         "n|fk|public.activity_log.activity_log_actor_id_users_id_fkey",
@@ -520,11 +353,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "approvals"
-      ],
+      "statementTarget": ["table", "public", "approvals"],
       "writes": [
         "s|fk|public.approvals.approvals_cliente_id_clientes_id_fkey",
         "n|fk|public.approvals.approvals_cliente_id_clientes_id_fkey",
@@ -543,11 +372,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "approvals"
-      ],
+      "statementTarget": ["table", "public", "approvals"],
       "writes": [
         "s|fk|public.approvals.approvals_task_id_tasks_id_fkey",
         "n|fk|public.approvals.approvals_task_id_tasks_id_fkey",
@@ -566,11 +391,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "change_requests"
-      ],
+      "statementTarget": ["table", "public", "change_requests"],
       "writes": [
         "s|fk|public.change_requests.change_requests_cliente_id_clientes_id_fkey",
         "n|fk|public.change_requests.change_requests_cliente_id_clientes_id_fkey",
@@ -589,11 +410,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "client_billing_status"
-      ],
+      "statementTarget": ["table", "public", "client_billing_status"],
       "writes": [
         "s|fk|public.client_billing_status.client_billing_status_cliente_id_clientes_id_fkey",
         "n|fk|public.client_billing_status.client_billing_status_cliente_id_clientes_id_fkey",
@@ -612,11 +429,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "client_briefs"
-      ],
+      "statementTarget": ["table", "public", "client_briefs"],
       "writes": [
         "s|fk|public.client_briefs.client_briefs_cliente_id_clientes_id_fkey",
         "n|fk|public.client_briefs.client_briefs_cliente_id_clientes_id_fkey",
@@ -635,11 +448,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "client_fiscal_profiles"
-      ],
+      "statementTarget": ["table", "public", "client_fiscal_profiles"],
       "writes": [
         "s|fk|public.client_fiscal_profiles.client_fiscal_profiles_cliente_id_clientes_id_fkey",
         "n|fk|public.client_fiscal_profiles.client_fiscal_profiles_cliente_id_clientes_id_fkey",
@@ -658,11 +467,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "client_plans"
-      ],
+      "statementTarget": ["table", "public", "client_plans"],
       "writes": [
         "s|fk|public.client_plans.client_plans_cliente_id_clientes_id_fkey",
         "n|fk|public.client_plans.client_plans_cliente_id_clientes_id_fkey",
@@ -681,11 +486,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "documents"
-      ],
+      "statementTarget": ["table", "public", "documents"],
       "writes": [
         "s|fk|public.documents.documents_cliente_id_clientes_id_fkey",
         "n|fk|public.documents.documents_cliente_id_clientes_id_fkey",
@@ -704,11 +505,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "documents"
-      ],
+      "statementTarget": ["table", "public", "documents"],
       "writes": [
         "s|fk|public.documents.documents_uploaded_by_users_id_fkey",
         "n|fk|public.documents.documents_uploaded_by_users_id_fkey",
@@ -727,11 +524,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "invoices"
-      ],
+      "statementTarget": ["table", "public", "invoices"],
       "writes": [
         "s|fk|public.invoices.invoices_cliente_id_clientes_id_fkey",
         "n|fk|public.invoices.invoices_cliente_id_clientes_id_fkey",
@@ -750,11 +543,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "tasks"
-      ],
+      "statementTarget": ["table", "public", "tasks"],
       "writes": [
         "s|fk|public.tasks.tasks_cliente_id_clientes_id_fkey",
         "n|fk|public.tasks.tasks_cliente_id_clientes_id_fkey",
@@ -773,11 +562,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "tasks"
-      ],
+      "statementTarget": ["table", "public", "tasks"],
       "writes": [
         "s|fk|public.tasks.tasks_assigned_to_users_id_fkey",
         "n|fk|public.tasks.tasks_assigned_to_users_id_fkey",
@@ -900,11 +685,7 @@
       "row": {
         "schema": "public",
         "name": "approval_status",
-        "values": [
-          "pending",
-          "approved",
-          "changes_requested"
-        ],
+        "values": ["pending", "approved", "changes_requested"],
         "entityType": "enums"
       }
     },
@@ -913,10 +694,7 @@
       "row": {
         "schema": "public",
         "name": "brief_status",
-        "values": [
-          "pending",
-          "submitted"
-        ],
+        "values": ["pending", "submitted"],
         "entityType": "enums"
       }
     },
@@ -925,11 +703,7 @@
       "row": {
         "schema": "public",
         "name": "change_request_status",
-        "values": [
-          "submitted",
-          "approved",
-          "rejected"
-        ],
+        "values": ["submitted", "approved", "rejected"],
         "entityType": "enums"
       }
     },
@@ -938,10 +712,7 @@
       "row": {
         "schema": "public",
         "name": "change_request_type",
-        "values": [
-          "change",
-          "cancellation"
-        ],
+        "values": ["change", "cancellation"],
         "entityType": "enums"
       }
     },
@@ -950,10 +721,7 @@
       "row": {
         "schema": "public",
         "name": "document_direction",
-        "values": [
-          "client_upload",
-          "team_upload"
-        ],
+        "values": ["client_upload", "team_upload"],
         "entityType": "enums"
       }
     },
@@ -962,12 +730,7 @@
       "row": {
         "schema": "public",
         "name": "document_status",
-        "values": [
-          "requested",
-          "uploaded",
-          "approved",
-          "changes_requested"
-        ],
+        "values": ["requested", "uploaded", "approved", "changes_requested"],
         "entityType": "enums"
       }
     },
@@ -976,13 +739,7 @@
       "row": {
         "schema": "public",
         "name": "invoice_status",
-        "values": [
-          "draft",
-          "open",
-          "paid",
-          "uncollectible",
-          "void"
-        ],
+        "values": ["draft", "open", "paid", "uncollectible", "void"],
         "entityType": "enums"
       }
     },
@@ -991,10 +748,7 @@
       "row": {
         "schema": "public",
         "name": "person_type",
-        "values": [
-          "individual",
-          "business"
-        ],
+        "values": ["individual", "business"],
         "entityType": "enums"
       }
     },
@@ -1003,10 +757,7 @@
       "row": {
         "schema": "public",
         "name": "plan_type",
-        "values": [
-          "membership",
-          "project"
-        ],
+        "values": ["membership", "project"],
         "entityType": "enums"
       }
     },
@@ -1015,10 +766,7 @@
       "row": {
         "schema": "public",
         "name": "task_owner",
-        "values": [
-          "cliente",
-          "equipo"
-        ],
+        "values": ["cliente", "equipo"],
         "entityType": "enums"
       }
     },
@@ -1027,11 +775,7 @@
       "row": {
         "schema": "public",
         "name": "task_priority",
-        "values": [
-          "low",
-          "medium",
-          "high"
-        ],
+        "values": ["low", "medium", "high"],
         "entityType": "enums"
       }
     },
@@ -1040,14 +784,7 @@
       "row": {
         "schema": "public",
         "name": "task_status",
-        "values": [
-          "todo",
-          "in_progress",
-          "in_review",
-          "blocked",
-          "waiting_on_client",
-          "done"
-        ],
+        "values": ["todo", "in_progress", "in_review", "blocked", "waiting_on_client", "done"],
         "entityType": "enums"
       }
     },
@@ -2610,14 +2347,10 @@
         "table": "activity_log",
         "name": "activity_log_cliente_id_clientes_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "cliente_id"
-        ],
+        "columns": ["cliente_id"],
         "schemaTo": "public",
         "tableTo": "clientes",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -2630,14 +2363,10 @@
         "table": "activity_log",
         "name": "activity_log_actor_id_users_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "actor_id"
-        ],
+        "columns": ["actor_id"],
         "schemaTo": "auth",
         "tableTo": "users",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -2650,14 +2379,10 @@
         "table": "approvals",
         "name": "approvals_cliente_id_clientes_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "cliente_id"
-        ],
+        "columns": ["cliente_id"],
         "schemaTo": "public",
         "tableTo": "clientes",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -2670,14 +2395,10 @@
         "table": "approvals",
         "name": "approvals_task_id_tasks_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "task_id"
-        ],
+        "columns": ["task_id"],
         "schemaTo": "public",
         "tableTo": "tasks",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "SET NULL",
         "entityType": "fks"
@@ -2690,14 +2411,10 @@
         "table": "change_requests",
         "name": "change_requests_cliente_id_clientes_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "cliente_id"
-        ],
+        "columns": ["cliente_id"],
         "schemaTo": "public",
         "tableTo": "clientes",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -2710,14 +2427,10 @@
         "table": "client_billing_status",
         "name": "client_billing_status_cliente_id_clientes_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "cliente_id"
-        ],
+        "columns": ["cliente_id"],
         "schemaTo": "public",
         "tableTo": "clientes",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -2730,14 +2443,10 @@
         "table": "client_briefs",
         "name": "client_briefs_cliente_id_clientes_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "cliente_id"
-        ],
+        "columns": ["cliente_id"],
         "schemaTo": "public",
         "tableTo": "clientes",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -2750,14 +2459,10 @@
         "table": "client_fiscal_profiles",
         "name": "client_fiscal_profiles_cliente_id_clientes_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "cliente_id"
-        ],
+        "columns": ["cliente_id"],
         "schemaTo": "public",
         "tableTo": "clientes",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -2770,14 +2475,10 @@
         "table": "client_plans",
         "name": "client_plans_cliente_id_clientes_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "cliente_id"
-        ],
+        "columns": ["cliente_id"],
         "schemaTo": "public",
         "tableTo": "clientes",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -2790,14 +2491,10 @@
         "table": "documents",
         "name": "documents_cliente_id_clientes_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "cliente_id"
-        ],
+        "columns": ["cliente_id"],
         "schemaTo": "public",
         "tableTo": "clientes",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -2810,14 +2507,10 @@
         "table": "documents",
         "name": "documents_uploaded_by_users_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "uploaded_by"
-        ],
+        "columns": ["uploaded_by"],
         "schemaTo": "auth",
         "tableTo": "users",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -2830,14 +2523,10 @@
         "table": "invoices",
         "name": "invoices_cliente_id_clientes_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "cliente_id"
-        ],
+        "columns": ["cliente_id"],
         "schemaTo": "public",
         "tableTo": "clientes",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -2850,14 +2539,10 @@
         "table": "tasks",
         "name": "tasks_cliente_id_clientes_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "cliente_id"
-        ],
+        "columns": ["cliente_id"],
         "schemaTo": "public",
         "tableTo": "clientes",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -2870,14 +2555,10 @@
         "table": "tasks",
         "name": "tasks_assigned_to_users_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "assigned_to"
-        ],
+        "columns": ["assigned_to"],
         "schemaTo": "auth",
         "tableTo": "users",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -2889,9 +2570,7 @@
         "schema": "public",
         "table": "activity_log",
         "name": "activity_log_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -2902,9 +2581,7 @@
         "schema": "public",
         "table": "approvals",
         "name": "approvals_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -2915,9 +2592,7 @@
         "schema": "public",
         "table": "change_requests",
         "name": "change_requests_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -2928,9 +2603,7 @@
         "schema": "public",
         "table": "client_billing_status",
         "name": "client_billing_status_pkey",
-        "columns": [
-          "cliente_id"
-        ],
+        "columns": ["cliente_id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -2941,9 +2614,7 @@
         "schema": "public",
         "table": "client_briefs",
         "name": "client_briefs_pkey",
-        "columns": [
-          "cliente_id"
-        ],
+        "columns": ["cliente_id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -2954,9 +2625,7 @@
         "schema": "public",
         "table": "client_fiscal_profiles",
         "name": "client_fiscal_profiles_pkey",
-        "columns": [
-          "cliente_id"
-        ],
+        "columns": ["cliente_id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -2967,9 +2636,7 @@
         "schema": "public",
         "table": "client_plans",
         "name": "client_plans_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -2980,9 +2647,7 @@
         "schema": "public",
         "table": "documents",
         "name": "documents_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -2993,9 +2658,7 @@
         "schema": "public",
         "table": "invoices",
         "name": "invoices_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -3006,9 +2669,7 @@
         "schema": "public",
         "table": "stripe_events",
         "name": "stripe_events_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -3019,9 +2680,7 @@
         "schema": "public",
         "table": "tasks",
         "name": "tasks_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -3033,9 +2692,7 @@
         "table": "client_plans",
         "name": "client_plans_stripe_subscription_id_key",
         "nameExplicit": false,
-        "columns": [
-          "stripe_subscription_id"
-        ],
+        "columns": ["stripe_subscription_id"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }
@@ -3047,9 +2704,7 @@
         "table": "clientes",
         "name": "clientes_stripe_customer_id_key",
         "nameExplicit": false,
-        "columns": [
-          "stripe_customer_id"
-        ],
+        "columns": ["stripe_customer_id"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }
@@ -3061,9 +2716,7 @@
         "table": "invoices",
         "name": "invoices_stripe_invoice_id_key",
         "nameExplicit": false,
-        "columns": [
-          "stripe_invoice_id"
-        ],
+        "columns": ["stripe_invoice_id"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }

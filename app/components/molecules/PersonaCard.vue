@@ -94,13 +94,13 @@ const O_PATH =
         class="poster-sticker"
         :class="{ 'poster-sticker--nombre': variant === 'nombre' }"
         :style="{ background: stickerColor }"
-      >{{ sticker }}</span
+        >{{ sticker }}</span
       >
 
       <span
         v-if="variant === 'nombre'"
         class="poster-props nota-mano"
-      >{{ propsLabel }}</span
+        >{{ propsLabel }}</span
       >
 
       <p

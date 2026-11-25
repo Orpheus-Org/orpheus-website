@@ -106,7 +106,7 @@ const tipoColorVar: Record<Frame['tipo'], string> = {
           <span
             class="sc-chip"
             :style="{ background: tipoColorVar[frame.tipo] }"
-          >{{ tipos.find((t) => t.tipo === frame.tipo)?.label }}</span
+            >{{ tipos.find((t) => t.tipo === frame.tipo)?.label }}</span
           >
           <TbdChip label="POR DEFINIR: proyecto de producción" />
         </div>

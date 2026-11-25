@@ -327,10 +327,34 @@
     "headline": "Trabajo reciente",
     "caption": "Cuatro líneas de trabajo. Estrategia, marketing y contenido, IA y automatización, software e integraciones.",
     "indice": [
-      { "n": 1, "line": "estrategia", "label": "Estrategia e innovación", "sublabel": "3 casos", "href": "#cat-estrategia" },
-      { "n": 2, "line": "contenido", "label": "Marketing y contenido", "sublabel": "9 disciplinas", "href": "#cat-marketing" },
-      { "n": 3, "line": "ia", "label": "IA y automatización", "sublabel": "5 proyectos", "href": "#cat-ia" },
-      { "n": 4, "line": "desarrollo", "label": "Software e integraciones", "sublabel": "8 proyectos", "href": "#cat-desarrollo" }
+      {
+        "n": 1,
+        "line": "estrategia",
+        "label": "Estrategia e innovación",
+        "sublabel": "3 casos",
+        "href": "#cat-estrategia"
+      },
+      {
+        "n": 2,
+        "line": "contenido",
+        "label": "Marketing y contenido",
+        "sublabel": "9 disciplinas",
+        "href": "#cat-marketing"
+      },
+      {
+        "n": 3,
+        "line": "ia",
+        "label": "IA y automatización",
+        "sublabel": "5 proyectos",
+        "href": "#cat-ia"
+      },
+      {
+        "n": 4,
+        "line": "desarrollo",
+        "label": "Software e integraciones",
+        "sublabel": "8 proyectos",
+        "href": "#cat-desarrollo"
+      }
     ],
     "estrategia": {
       "label": "Línea 1 · 3 casos",
@@ -350,7 +374,12 @@
           "reto": "Muchos clientes se quejaban del precio y pocos terminaban comprando.",
           "solucion": "Consumidor final: WhatsApp con catálogo que filtra a los clientes con más interés y se los pasa al dueño. Hoteles y arquitectos: posicionamiento como piezas de diseñador, sitio tipo portafolio y campañas en Google Ads y LinkedIn.",
           "resultadoPending": "POR DEFINIR: cifra o testimonio",
-          "photos": ["showroom y catálogo", "atención por whatsapp", "pieza instalada en hotel", "render para arquitectos"]
+          "photos": [
+            "showroom y catálogo",
+            "atención por whatsapp",
+            "pieza instalada en hotel",
+            "render para arquitectos"
+          ]
         },
         {
           "id": "caso-lazona",
@@ -366,7 +395,11 @@
           "reto": "Mostrar casas vacías de forma que el comprador se imagine viviendo ahí.",
           "solucion": "Serie mensual de reels con recorrido narrado. Medimos vistas y conversaciones, ajustamos el guion y sumamos una respuesta automática por palabra clave en Make.",
           "resultadoPending": "POR DEFINIR: cifra o testimonio",
-          "photos": ["casa vacía, toma original", "mismo cuarto con muebles por IA", "grabación del recorrido"]
+          "photos": [
+            "casa vacía, toma original",
+            "mismo cuarto con muebles por IA",
+            "grabación del recorrido"
+          ]
         },
         {
           "id": "caso-eurocantos",
@@ -398,7 +431,11 @@
         { "n": "06", "title": "Edición y postproducción" },
         { "n": "07", "title": "Creación de contenido para redes sociales" },
         { "n": "08", "title": "Contenido publicitario y comercial" },
-        { "n": "09", "title": "Animación y recursos visuales", "pending": "POR CONFIRMAR: si forma parte de los servicios del equipo" }
+        {
+          "n": "09",
+          "title": "Animación y recursos visuales",
+          "pending": "POR CONFIRMAR: si forma parte de los servicios del equipo"
+        }
       ],
       "showcase": {
         "label": "Equipo de producción",
@@ -410,9 +447,21 @@
           "externa": "Coordinación externa"
         },
         "tipos": [
-          { "tipo": "propia", "label": "Producción propia", "desc": "Grabamos, editamos y entregamos con nuestro equipo." },
-          { "tipo": "direccion", "label": "Dirección creativa", "desc": "Definimos el concepto y dirigimos. Produce otro equipo." },
-          { "tipo": "externa", "label": "Coordinación externa", "desc": "Coordinamos proveedores externos de principio a fin." }
+          {
+            "tipo": "propia",
+            "label": "Producción propia",
+            "desc": "Grabamos, editamos y entregamos con nuestro equipo."
+          },
+          {
+            "tipo": "direccion",
+            "label": "Dirección creativa",
+            "desc": "Definimos el concepto y dirigimos. Produce otro equipo."
+          },
+          {
+            "tipo": "externa",
+            "label": "Coordinación externa",
+            "desc": "Coordinamos proveedores externos de principio a fin."
+          }
         ],
         "frames": [
           { "tipo": "propia", "caption": "Producción propia · 01" },
