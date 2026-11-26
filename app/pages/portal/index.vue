@@ -33,6 +33,7 @@ interface AdminConsoleExposed {
 
 const supabase = useSupabaseClient()
 const user = useSupabaseUser()
+const { t } = useLocale()
 
 const { data: meResponse } = await useFetch<{ data: Me }>('/api/me')
 const me = computed(() => meResponse.value?.data ?? null)
@@ -67,13 +68,15 @@ async function onLogout() {
     v-if="me"
     :nav-items="navItems"
     :active-id="activeId"
-    :workspace-name="me.role === 'equipo' ? 'Agency Admin' : (user?.email ?? '')"
+    :workspace-name="
+      me.role === 'equipo' ? (t('workspace.shell.agencyAdmin') as string) : (user?.email ?? '')
+    "
     :workspace-description="
       me.role === 'equipo'
         ? me.teamMember
           ? `${me.teamMember.rol}`
-          : 'Panel de equipo'
-        : 'Tu espacio de trabajo'
+          : (t('workspace.shell.teamPanel') as string)
+        : (t('workspace.shell.clientWorkspace') as string)
     "
     :user-label="user?.email ?? ''"
     :user-role="me.teamMember?.corto"

@@ -790,5 +790,286 @@
       "passwordTooShort": "La contraseña necesita al menos 8 caracteres.",
       "passwordMismatch": "Las contraseñas no coinciden."
     }
+  },
+
+  "workspace": {
+    "common": {
+      "loading": "Cargando…"
+    },
+    "nav": {
+      "inicio": "Inicio",
+      "tareas": "Mis tareas",
+      "documentos": "Documentos",
+      "aprobaciones": "Aprobaciones",
+      "brief": "Brief",
+      "facturacion": "Membresía y facturación",
+      "espacio": "Mi espacio",
+      "clientes": "Clientes y proyectos",
+      "invitar": "Invitar cliente"
+    },
+    "shell": {
+      "openMenu": "Abrir menú",
+      "closeSession": "Cerrar sesión",
+      "homeAlt": "{name}, inicio",
+      "agencyAdmin": "Agency Admin",
+      "teamPanel": "Panel de equipo",
+      "clientWorkspace": "Tu espacio de trabajo"
+    },
+    "desk": {
+      "title": "Tu escritorio",
+      "show": "mostrar escritorio",
+      "hide": "ocultar escritorio",
+      "windowsNav": "Ventanas del escritorio",
+      "backToDesk": "Volver al escritorio",
+      "goTo": "Ir directo a",
+      "approach": "{nombre}. Acércate para verlo",
+      "sceneLabel": "Escritorio de {quien}",
+      "backButton": "escritorio"
+    },
+    "client": {
+      "quien": "tu proyecto",
+      "proyecto": "Tu proyecto con Orpheus Studio",
+      "pantallaLabel": "MI PROYECTO",
+      "pieNext": "Siguiente: {title}",
+      "pieNone": "Sin pendientes",
+      "cuadernoLabel": "PENDIENTES",
+      "carpetaLabel": "DOCUMENTOS",
+      "tazaLabel": "PLAN",
+      "camara": "DOCS",
+      "inicio": {
+        "kpiTareasPendientes": "Tareas pendientes",
+        "kpiAprobaciones": "Aprobaciones",
+        "kpiAprobacionesDetail": "en espera",
+        "kpiAvance": "Avance",
+        "kpiAvanceDetail": "de tus tareas",
+        "deskSubtitle": "Toca un objeto para acercarte y ver esa parte de tu proyecto."
+      },
+      "deskObjects": {
+        "laptop": {
+          "nombre": "Mi proyecto",
+          "label": "Mi proyecto",
+          "stats": "{done} de {total} tareas completadas.",
+          "action": "ver mis tareas"
+        },
+        "corcho": {
+          "nombre": "Aprobaciones",
+          "label": "Por aprobar",
+          "pending": "{n} pendientes",
+          "notaLabel": "Aprobación",
+          "allDone": "Todo aprobado",
+          "action": "ir a aprobaciones"
+        },
+        "cuaderno": {
+          "nombre": "Mis pendientes",
+          "label": "Lo que te toca",
+          "pending": "{n} pendientes",
+          "allDone": "Estás al día",
+          "action": "ver mis tareas"
+        },
+        "carpeta": {
+          "nombre": "Documentos",
+          "labelPending": "Por enviar",
+          "labelDefault": "Documentos",
+          "pending": "{n} documentos",
+          "allSent": "Todo enviado",
+          "action": "ir a documentos"
+        },
+        "repisa": {
+          "nombre": "Brief",
+          "label": "Brief del negocio",
+          "submitted": "Enviado",
+          "pending": "Pendiente",
+          "action": "ir al brief"
+        },
+        "taza": {
+          "nombre": "Mi membresía",
+          "label": "Tu plan",
+          "current": "Al corriente",
+          "action": "ver membresía y facturas"
+        },
+        "telefono": {
+          "nombre": "Facturación",
+          "labelPending": "Pago pendiente",
+          "labelDefault": "Facturación",
+          "noPending": "Sin pendientes",
+          "action": "ver facturación"
+        },
+        "camara": {
+          "nombre": "Documentos recientes",
+          "label": "Lo último",
+          "labelDefault": "Documentos",
+          "count": "{n} documentos",
+          "none": "Nada todavía",
+          "action": "ir a documentos"
+        }
+      },
+      "tareas": {
+        "title": "Mis tareas",
+        "description": "Lo que necesitamos de ti y lo que estamos haciendo nosotros.",
+        "yourTurn": "Te toca a ti",
+        "orpheusTurn": "Le toca a Orpheus",
+        "noneYours": "Sin tareas por ahora.",
+        "noneOrpheus": "Nada de Orpheus por ahora.",
+        "markDone": "marcar hecho",
+        "done": "hecho",
+        "delivered": "entregado",
+        "newTaskPlaceholder": "Nueva tarea",
+        "optionCliente": "cliente",
+        "optionEquipo": "equipo",
+        "addTask": "+ tarea"
+      },
+      "documentos": {
+        "title": "Documentos",
+        "description": "Formularios y archivos que te pedimos.",
+        "dropTitle": "Arrastra tus archivos aquí",
+        "dropHelp": "o haz clic para elegirlos",
+        "categoryLabel": "Categoría",
+        "yourDocs": "Tus documentos",
+        "noneYet": "No hay documentos todavía.",
+        "colFile": "Archivo",
+        "colStatus": "Estado",
+        "requestedPrefix": "(solicitado)",
+        "requestPlaceholder": "Solicitar documento (categoría)",
+        "requestButton": "solicitar"
+      },
+      "aprobaciones": {
+        "title": "Aprobaciones",
+        "description": "Revisa y aprueba, o pide cambios. Tu respuesta mueve el proyecto a la siguiente estación.",
+        "noneYet": "No hay aprobaciones pendientes.",
+        "cover": "revisión",
+        "approve": "aprobar",
+        "changeCommentPlaceholder": "Comentario para cambios",
+        "requestChanges": "pedir cambios",
+        "commentLabel": "Comentario:",
+        "newTitlePlaceholder": "Nueva aprobación",
+        "newDetailPlaceholder": "Detalle (opcional)",
+        "addButton": "+ aprobación",
+        "statusApproved": "aprobado",
+        "statusChanges": "cambios",
+        "statusPending": "pendiente"
+      },
+      "facturacion": {
+        "title": "Membresía y facturación",
+        "description": "Tu plan con Orpheus Studio, lo que incluye, tus pagos y tus facturas.",
+        "nextPayment": "Próximo pago",
+        "subtotal": "Subtotal",
+        "iva": "IVA 16%",
+        "total": "Total",
+        "noneYet": "Sin facturas todavía.",
+        "invoices": "Facturas",
+        "colFolio": "Folio",
+        "colConcept": "Concepto",
+        "colTotal": "Total",
+        "colStatus": "Estado",
+        "fiscalTitle": "Datos de facturación",
+        "fiscalNone": "Aún no se han registrado tus datos fiscales."
+      }
+    },
+    "admin": {
+      "pantallaLabel": "AGENCY ADMIN",
+      "deskProyecto": "Avance promedio de {n} proyectos",
+      "pieTemplate": "{open} tareas abiertas a tu nombre · {waiting} en espera del cliente",
+      "cuadernoLabel": "MIS TAREAS",
+      "carpetaLabel": "CLIENTES",
+      "tazaLabel": "SEMANA",
+      "camara": "DEMO",
+      "espacio": {
+        "title": "Mi espacio",
+        "description": "Toca un objeto para acercarte a esa parte del trabajo.",
+        "kpiMisTareas": "Mis tareas abiertas",
+        "kpiMisTareasDetail": "asignadas a ti",
+        "kpiAtrasadas": "Atrasadas",
+        "kpiAtrasadasDetail": "de tus tareas abiertas",
+        "kpiEsperando": "Esperando al cliente",
+        "kpiEsperandoDetail": "acciones y aprobaciones",
+        "kpiAvance": "Avance promedio",
+        "kpiAvanceDetail": "de {n} proyectos",
+        "deskSubtitle": "Hola, equipo. Toca un objeto para acercarte a esa parte del trabajo."
+      },
+      "deskObjects": {
+        "laptop": {
+          "nombre": "Avance general",
+          "label": "Todo el equipo",
+          "stats": "avance promedio de {n} proyectos",
+          "action": "ver clientes"
+        },
+        "corcho": {
+          "nombre": "Esperando al cliente",
+          "label": "Acciones y aprobaciones",
+          "waiting": "{n} en espera",
+          "action": "ver clientes"
+        },
+        "cuaderno": {
+          "nombre": "Mis tareas",
+          "label": "A tu nombre",
+          "open": "{n} abiertas",
+          "none": "No tienes tareas abiertas"
+        },
+        "telefono": {
+          "nombre": "Invitar cliente",
+          "label": "Cliente nuevo",
+          "title": "Invita a un cliente",
+          "count": "{n} clientes activos",
+          "action": "invitar cliente"
+        },
+        "taza": {
+          "nombre": "Mi semana",
+          "label": "Próximos 7 días",
+          "count": "{n} entregas",
+          "none": "Nada con fecha esta semana"
+        },
+        "carpeta": {
+          "nombre": "Clientes",
+          "label": "Cuenta activos",
+          "count": "{n} clientes",
+          "action": "ver clientes y proyectos"
+        },
+        "repisa": {
+          "nombre": "Proyectos activos",
+          "label": "Líneas de servicio",
+          "count": "{n} proyectos",
+          "action": "ver clientes y proyectos"
+        },
+        "camara": {
+          "nombre": "Cliente demo",
+          "label": "Sandbox de pruebas",
+          "title": "Cliente Demo",
+          "body": "Prueba el formulario y la subida de archivos sin tocar datos reales.",
+          "action": "ver cliente demo"
+        }
+      },
+      "clientes": {
+        "title": "Clientes y proyectos",
+        "noneYet": "Sin clientes todavía.",
+        "colCliente": "Cliente",
+        "colProyecto": "Proyecto",
+        "colAvance": "Avance",
+        "colPendientes": "Pendientes",
+        "demoBadge": "Demo",
+        "viewPortal": "ver portal",
+        "activityTitle": "Actividad de clientes",
+        "noActivity": "Sin actividad reciente todavía."
+      },
+      "invitar": {
+        "title": "Invitar cliente",
+        "empresaPlaceholder": "Empresa",
+        "contactoPlaceholder": "Contacto",
+        "correoPlaceholder": "Correo",
+        "inicialesPlaceholder": "Iniciales",
+        "tipoPlaceholder": "Tipo",
+        "lineaPlaceholder": "Línea",
+        "submitButton": "invitar cliente",
+        "createdWithInvite": "Cliente creado. Invitación enviada a {correo}.",
+        "createdNoInvite": "Cliente creado. Falta configurar la invitación automática — invita manualmente."
+      }
+    },
+    "preview": {
+      "descriptionPrefix": "Vista previa · {contacto}",
+      "userLabel": "Vista de equipo",
+      "userInitials": "EQ",
+      "banner": "Vista previa del portal de {empresa}. Así lo ve {contacto}.",
+      "backLink": "volver al panel",
+      "notFound": "Cliente no encontrado."
+    }
   }
 }

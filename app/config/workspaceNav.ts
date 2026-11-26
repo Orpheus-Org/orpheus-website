@@ -4,24 +4,27 @@
  * the parent page's `WorkspaceShell` sidebar can render the nav list on the
  * very first SSR pass, without waiting on a child-component template ref
  * (which stays null until client-side hydration).
+ *
+ * `label` is deliberately not data here — it's a `workspace.nav.<id>` i18n
+ * key, resolved via `t()` where it's actually rendered (`WorkspaceShell.vue`),
+ * not stored as a hardcoded string.
  */
 export interface WorkspaceNavItemDef {
   id: string
-  label: string
   icon?: string
 }
 
 export const CLIENT_TABS: WorkspaceNavItemDef[] = [
-  { id: 'inicio', label: 'Inicio', icon: 'ojo' },
-  { id: 'tareas', label: 'Mis tareas', icon: 'sello' },
-  { id: 'documentos', label: 'Documentos', icon: 'doc' },
-  { id: 'aprobaciones', label: 'Aprobaciones', icon: 'sello' },
-  { id: 'brief', label: 'Brief', icon: 'form' },
-  { id: 'facturacion', label: 'Membresía y facturación', icon: 'libro' },
+  { id: 'inicio', icon: 'ojo' },
+  { id: 'tareas', icon: 'sello' },
+  { id: 'documentos', icon: 'doc' },
+  { id: 'aprobaciones', icon: 'sello' },
+  { id: 'brief', icon: 'form' },
+  { id: 'facturacion', icon: 'libro' },
 ]
 
 export const ADMIN_SECTIONS: WorkspaceNavItemDef[] = [
-  { id: 'espacio', label: 'Mi espacio' },
-  { id: 'clientes', label: 'Clientes y proyectos' },
-  { id: 'invitar', label: 'Invitar cliente' },
+  { id: 'espacio' },
+  { id: 'clientes' },
+  { id: 'invitar' },
 ]

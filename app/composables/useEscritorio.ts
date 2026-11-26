@@ -97,8 +97,9 @@ export function useEscritorio(opts: {
   panelEl: Ref<HTMLElement | null>
   objects: Partial<Record<DeskObjectId, DeskObjectDef>>
   onNavigate: (target: string) => void
+  backButtonLabel: string
 }) {
-  const { rootEl, stageEl, camEl, panelEl, objects, onNavigate } = opts
+  const { rootEl, stageEl, camEl, panelEl, objects, onNavigate, backButtonLabel } = opts
   const abierto = ref<DeskObjectId | null>(null)
   const BASE = 'translate(0px,0px) scale(1)'
   let ocupado = false
@@ -219,7 +220,7 @@ export function useEscritorio(opts: {
     panel.innerHTML = `<div class="dk-barra"><span class="dk-carga"></span>
         <div class="dk-tabs"><span class="dk-luces" aria-hidden="true"><i></i><i></i><i></i></span>
           <span class="dk-tab on nueva"><span class="bala" style="--c:${DESK_COL[o.n]};--t:${textRole}">${o.n}</span><span>${escDesk(o.nombre)}</span></span>
-          <span style="flex:1"></span><button type="button" class="btn-chico" data-desk-cerrar style="margin-bottom:6px">&larr; escritorio</button></div>
+          <span style="flex:1"></span><button type="button" class="btn-chico" data-desk-cerrar style="margin-bottom:6px">&larr; ${escDesk(backButtonLabel)}</button></div>
         <div class="dk-dir"><span class="dk-flechas" aria-hidden="true"><span>&larr;</span><span>&rarr;</span><span>&#8635;</span></span><span class="dk-url" aria-label="${escDesk(ruta)}"></span></div></div>
       <div class="dk-cuerpo"><h2 class="sr">${escDesk(o.nombre)}</h2>${o.body}<div class="dk-acc">${o.actions
         .map(

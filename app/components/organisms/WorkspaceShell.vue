@@ -16,10 +16,11 @@ import { brandConfig, serviceLines } from '~/config/brand'
 
 export interface WorkspaceNavItem {
   id: string
-  label: string
   icon?: string
   badge?: number
 }
+
+const { t } = useLocale()
 
 const props = defineProps<{
   navItems: WorkspaceNavItem[]
@@ -63,7 +64,7 @@ const wsVars = computed(() => ({
     <button
       type="button"
       class="menu-movil"
-      aria-label="Abrir menú"
+      :aria-label="t('workspace.shell.openMenu') as string"
       @click="drawerOpen = true"
     >
       <BaseIcon name="menu" />
@@ -80,7 +81,7 @@ const wsVars = computed(() => ({
       <div class="riel-marca">
         <img
           :src="logoUrl"
-          :alt="`${brandConfig.name}, inicio`"
+          :alt="t('workspace.shell.homeAlt', { name: brandConfig.name }) as string"
           height="22"
         />
       </div>
@@ -102,7 +103,7 @@ const wsVars = computed(() => ({
             :name="item.icon"
             :size="18"
           />
-          <span>{{ item.label }}</span>
+          <span>{{ t(`workspace.nav.${item.id}`) }}</span>
           <span
             v-if="item.badge"
             class="cuenta"
@@ -118,7 +119,7 @@ const wsVars = computed(() => ({
         </div>
         <a
           href="#"
-          aria-label="Cerrar sesión"
+          :aria-label="t('workspace.shell.closeSession') as string"
           @click.prevent="emit('logout')"
         >
           <BaseIcon

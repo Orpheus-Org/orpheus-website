@@ -15,6 +15,8 @@ import {
 } from '~/composables/useEscritorio'
 import { DEMO_CLIENTE_ID } from '~/config/demoClient'
 
+const { t } = useLocale()
+
 interface Cliente {
   id: string
   empresa: string
@@ -94,79 +96,88 @@ const proximaSemana = computed(() => {
 const deskDatos = computed<DeskDatos>(() => ({
   quien: 'equipo',
   pct: avancePromedio.value,
-  proyecto: `Avance promedio de ${clientes.value.length} proyectos`,
-  pantallaLabel: 'AGENCY ADMIN',
-  pie: `${misTareasAbiertas.value} tareas abiertas a tu nombre · ${esperandoCliente.value} en espera del cliente`,
+  proyecto: t('workspace.admin.deskProyecto', { n: clientes.value.length }) as string,
+  pantallaLabel: t('workspace.admin.pantallaLabel') as string,
+  pie: t('workspace.admin.pieTemplate', {
+    open: misTareasAbiertas.value,
+    waiting: esperandoCliente.value,
+  }) as string,
   lineaCol: DESK_COL[3]!,
   notas: esperandoCliente.value,
   bolsas: Math.min(4, clientes.value.length),
   cuaderno: misTareasAbiertas.value,
-  cuadernoLabel: 'MIS TAREAS',
+  cuadernoLabel: t('workspace.admin.cuadernoLabel') as string,
   carpeta: clientes.value.length,
-  carpetaLabel: 'CLIENTES',
+  carpetaLabel: t('workspace.admin.carpetaLabel') as string,
   telefono: '+',
-  tazaLabel: 'SEMANA',
-  camara: 'DEMO',
+  tazaLabel: t('workspace.admin.tazaLabel') as string,
+  camara: t('workspace.admin.camara') as string,
 }))
 
-const deskObjects = computed<Partial<Record<DeskObjectId, DeskObjectDef>>>(() => ({
-  laptop: {
-    n: 1,
-    nombre: 'Avance general',
-    dark: true,
-    body: `<span class="label suave">Todo el equipo</span><h3>${avancePromedio.value}%</h3><p class="suave">avance promedio de ${clientes.value.length} proyectos</p>`,
-    actions: [{ label: 'ver clientes', target: 'clientes', primary: true }],
-  },
-  corcho: {
-    n: 6,
-    nombre: 'Esperando al cliente',
-    body: `<span class="label suave">Acciones y aprobaciones</span><h3>${esperandoCliente.value} en espera</h3>`,
-    actions: [{ label: 'ver clientes', target: 'clientes', primary: true }],
-  },
-  cuaderno: {
-    n: 1,
-    nombre: 'Mis tareas',
-    body: misTareas.value.length
-      ? `<span class="label suave">A tu nombre</span><h3>${misTareasAbiertas.value} abiertas</h3><div class="dk-lista">${misTareas.value
-          .slice(0, 5)
-          .map((t) => `<div><div><b>${t.title}</b></div></div>`)
-          .join('')}</div>`
-      : `<span class="label suave">A tu nombre</span><h3>No tienes tareas abiertas</h3>`,
-    actions: [],
-  },
-  telefono: {
-    n: 5,
-    nombre: 'Invitar cliente',
-    body: `<span class="label suave">Cliente nuevo</span><h3>Invita a un cliente</h3><p class="suave">${clientes.value.length} clientes activos</p>`,
-    actions: [{ label: 'invitar cliente', target: 'invitar', primary: true }],
-  },
-  taza: {
-    n: 3,
-    nombre: 'Mi semana',
-    body: proximaSemana.value.length
-      ? `<span class="label suave">Próximos 7 días</span><h3>${proximaSemana.value.length} entregas</h3>`
-      : `<span class="label suave">Próximos 7 días</span><h3>Nada con fecha esta semana</h3>`,
-    actions: [],
-  },
-  carpeta: {
-    n: 4,
-    nombre: 'Clientes',
-    body: `<span class="label suave">Cuenta activos</span><h3>${clientes.value.length} clientes</h3>`,
-    actions: [{ label: 'ver clientes y proyectos', target: 'clientes', primary: true }],
-  },
-  repisa: {
-    n: 2,
-    nombre: 'Proyectos activos',
-    body: `<span class="label suave">Líneas de servicio</span><h3>${clientes.value.length} proyectos</h3>`,
-    actions: [{ label: 'ver clientes y proyectos', target: 'clientes', primary: true }],
-  },
-  camara: {
-    n: 2,
-    nombre: 'Cliente demo',
-    body: `<span class="label suave">Sandbox de pruebas</span><h3>Cliente Demo</h3><p class="suave">Prueba el formulario y la subida de archivos sin tocar datos reales.</p>`,
-    actions: [{ label: 'ver cliente demo', target: `/preview/${DEMO_CLIENTE_ID}`, primary: true }],
-  },
-}))
+const deskObjects = computed<Partial<Record<DeskObjectId, DeskObjectDef>>>(() => {
+  const dk = (path: string, params?: Record<string, string | number>) =>
+    t(`workspace.admin.deskObjects.${path}`, params) as string
+  return {
+    laptop: {
+      n: 1,
+      nombre: dk('laptop.nombre'),
+      dark: true,
+      body: `<span class="label suave">${dk('laptop.label')}</span><h3>${avancePromedio.value}%</h3><p class="suave">${dk('laptop.stats', { n: clientes.value.length })}</p>`,
+      actions: [{ label: dk('laptop.action'), target: 'clientes', primary: true }],
+    },
+    corcho: {
+      n: 6,
+      nombre: dk('corcho.nombre'),
+      body: `<span class="label suave">${dk('corcho.label')}</span><h3>${dk('corcho.waiting', { n: esperandoCliente.value })}</h3>`,
+      actions: [{ label: dk('corcho.action'), target: 'clientes', primary: true }],
+    },
+    cuaderno: {
+      n: 1,
+      nombre: dk('cuaderno.nombre'),
+      body: misTareas.value.length
+        ? `<span class="label suave">${dk('cuaderno.label')}</span><h3>${dk('cuaderno.open', { n: misTareasAbiertas.value })}</h3><div class="dk-lista">${misTareas.value
+            .slice(0, 5)
+            .map((task) => `<div><div><b>${task.title}</b></div></div>`)
+            .join('')}</div>`
+        : `<span class="label suave">${dk('cuaderno.label')}</span><h3>${dk('cuaderno.none')}</h3>`,
+      actions: [],
+    },
+    telefono: {
+      n: 5,
+      nombre: dk('telefono.nombre'),
+      body: `<span class="label suave">${dk('telefono.label')}</span><h3>${dk('telefono.title')}</h3><p class="suave">${dk('telefono.count', { n: clientes.value.length })}</p>`,
+      actions: [{ label: dk('telefono.action'), target: 'invitar', primary: true }],
+    },
+    taza: {
+      n: 3,
+      nombre: dk('taza.nombre'),
+      body: proximaSemana.value.length
+        ? `<span class="label suave">${dk('taza.label')}</span><h3>${dk('taza.count', { n: proximaSemana.value.length })}</h3>`
+        : `<span class="label suave">${dk('taza.label')}</span><h3>${dk('taza.none')}</h3>`,
+      actions: [],
+    },
+    carpeta: {
+      n: 4,
+      nombre: dk('carpeta.nombre'),
+      body: `<span class="label suave">${dk('carpeta.label')}</span><h3>${dk('carpeta.count', { n: clientes.value.length })}</h3>`,
+      actions: [{ label: dk('carpeta.action'), target: 'clientes', primary: true }],
+    },
+    repisa: {
+      n: 2,
+      nombre: dk('repisa.nombre'),
+      body: `<span class="label suave">${dk('repisa.label')}</span><h3>${dk('repisa.count', { n: clientes.value.length })}</h3>`,
+      actions: [{ label: dk('repisa.action'), target: 'clientes', primary: true }],
+    },
+    camara: {
+      n: 2,
+      nombre: dk('camara.nombre'),
+      body: `<span class="label suave">${dk('camara.label')}</span><h3>${dk('camara.title')}</h3><p class="suave">${dk('camara.body')}</p>`,
+      actions: [
+        { label: dk('camara.action'), target: `/preview/${DEMO_CLIENTE_ID}`, primary: true },
+      ],
+    },
+  }
+})
 
 const newCliente = reactive({
   empresa: '',
@@ -187,8 +198,8 @@ async function createCliente() {
       body: { ...newCliente },
     })
     createMessage.value = res.data.inviteSent
-      ? `Cliente creado. Invitación enviada a ${res.data.cliente.correo}.`
-      : 'Cliente creado. Falta configurar la invitación automática — invita manualmente.'
+      ? (t('workspace.admin.invitar.createdWithInvite', { correo: res.data.cliente.correo }) as string)
+      : (t('workspace.admin.invitar.createdNoInvite') as string)
     Object.assign(newCliente, {
       empresa: '',
       contacto: '',
@@ -211,34 +222,34 @@ async function createCliente() {
       class="seccion seccion--ancha"
     >
       <PageHeader
-        title="Mi espacio"
-        description="Toca un objeto para acercarte a esa parte del trabajo."
+        :title="t('workspace.admin.espacio.title') as string"
+        :description="t('workspace.admin.espacio.description') as string"
       />
       <div class="kpis">
         <KpiTile
-          label="Mis tareas abiertas"
+          :label="t('workspace.admin.espacio.kpiMisTareas') as string"
           :value="misTareasAbiertas"
-          detail="asignadas a ti"
+          :detail="t('workspace.admin.espacio.kpiMisTareasDetail') as string"
         />
         <KpiTile
-          label="Atrasadas"
+          :label="t('workspace.admin.espacio.kpiAtrasadas') as string"
           :value="atrasadas"
-          detail="de tus tareas abiertas"
+          :detail="t('workspace.admin.espacio.kpiAtrasadasDetail') as string"
           :tone="atrasadas ? 'danger' : undefined"
         />
         <KpiTile
-          label="Esperando al cliente"
+          :label="t('workspace.admin.espacio.kpiEsperando') as string"
           :value="esperandoCliente"
-          detail="acciones y aprobaciones"
+          :detail="t('workspace.admin.espacio.kpiEsperandoDetail') as string"
         />
         <KpiTile
-          label="Avance promedio"
+          :label="t('workspace.admin.espacio.kpiAvance') as string"
           :value="`${avancePromedio}%`"
-          :detail="`de ${clientes.length} proyectos`"
+          :detail="t('workspace.admin.espacio.kpiAvanceDetail', { n: clientes.length }) as string"
         />
       </div>
       <DeskScene
-        subtitle="Hola, equipo. Toca un objeto para acercarte a esa parte del trabajo."
+        :subtitle="t('workspace.admin.espacio.deskSubtitle') as string"
         :datos="deskDatos"
         :objects="deskObjects"
         @navigate="onDeskNavigate"
@@ -249,19 +260,19 @@ async function createCliente() {
       v-else-if="activeSection === 'clientes'"
       class="seccion"
     >
-      <PageHeader title="Clientes y proyectos" />
+      <PageHeader :title="t('workspace.admin.clientes.title') as string" />
       <BaseCard>
         <p
           v-if="loadingClientes"
           class="vacio"
         >
-          Cargando…
+          {{ t('workspace.common.loading') }}
         </p>
         <p
           v-else-if="!clientes.length"
           class="vacio"
         >
-          Sin clientes todavía.
+          {{ t('workspace.admin.clientes.noneYet') }}
         </p>
         <div
           v-else
@@ -270,10 +281,10 @@ async function createCliente() {
           <table>
             <thead>
               <tr>
-                <th>Cliente</th>
-                <th>Proyecto</th>
-                <th>Avance</th>
-                <th class="num">Pendientes</th>
+                <th>{{ t('workspace.admin.clientes.colCliente') }}</th>
+                <th>{{ t('workspace.admin.clientes.colProyecto') }}</th>
+                <th>{{ t('workspace.admin.clientes.colAvance') }}</th>
+                <th class="num">{{ t('workspace.admin.clientes.colPendientes') }}</th>
                 <th />
               </tr>
             </thead>
@@ -287,8 +298,7 @@ async function createCliente() {
                   <StatusChip
                     v-if="c.id === DEMO_CLIENTE_ID"
                     variant="lima"
-                  >
-                    Demo
+                    >{{ t('workspace.admin.clientes.demoBadge') }}
                   </StatusChip>
                   <br />
                   <span class="suave">{{ c.contacto }}</span>
@@ -306,7 +316,7 @@ async function createCliente() {
                     :to="`/preview/${c.id}`"
                     class="btn-chico"
                   >
-                    ver portal
+                    {{ t('workspace.admin.clientes.viewPortal') }}
                   </NuxtLink>
                 </td>
               </tr>
@@ -316,8 +326,8 @@ async function createCliente() {
       </BaseCard>
 
       <BaseCard>
-        <h2>Actividad de clientes</h2>
-        <p class="vacio">Sin actividad reciente todavía.</p>
+        <h2>{{ t('workspace.admin.clientes.activityTitle') }}</h2>
+        <p class="vacio">{{ t('workspace.admin.clientes.noActivity') }}</p>
       </BaseCard>
     </section>
 
@@ -325,7 +335,7 @@ async function createCliente() {
       v-else-if="activeSection === 'invitar'"
       class="seccion"
     >
-      <PageHeader title="Invitar cliente" />
+      <PageHeader :title="t('workspace.admin.invitar.title') as string" />
       <BaseCard>
         <form
           class="form-cliente"
@@ -333,33 +343,33 @@ async function createCliente() {
         >
           <input
             v-model="newCliente.empresa"
-            placeholder="Empresa"
+            :placeholder="t('workspace.admin.invitar.empresaPlaceholder') as string"
             class="campo"
             required
           />
           <input
             v-model="newCliente.contacto"
-            placeholder="Contacto"
+            :placeholder="t('workspace.admin.invitar.contactoPlaceholder') as string"
             class="campo"
             required
           />
           <input
             v-model="newCliente.correo"
             type="email"
-            placeholder="Correo"
+            :placeholder="t('workspace.admin.invitar.correoPlaceholder') as string"
             class="campo"
             required
           />
           <input
             v-model="newCliente.iniciales"
-            placeholder="Iniciales"
+            :placeholder="t('workspace.admin.invitar.inicialesPlaceholder') as string"
             class="campo"
             maxlength="3"
             required
           />
           <input
             v-model="newCliente.tipo"
-            placeholder="Tipo"
+            :placeholder="t('workspace.admin.invitar.tipoPlaceholder') as string"
             class="campo"
             required
           />
@@ -367,7 +377,7 @@ async function createCliente() {
             v-model.number="newCliente.linea"
             type="number"
             min="1"
-            placeholder="Línea"
+            :placeholder="t('workspace.admin.invitar.lineaPlaceholder') as string"
             class="campo"
             required
           />
@@ -376,7 +386,7 @@ async function createCliente() {
             class="btn-chico btn-prim"
             :disabled="creating"
           >
-            invitar cliente
+            {{ t('workspace.admin.invitar.submitButton') }}
           </button>
           <p
             v-if="createMessage"

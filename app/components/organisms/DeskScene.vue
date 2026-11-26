@@ -24,6 +24,8 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ navigate: [target: string] }>()
 
+const { t } = useLocale()
+
 const DK_OCULTO_KEY = 'orpheus-escritorio-oculto'
 const oculto = ref(false)
 onMounted(() => {
@@ -177,7 +179,7 @@ function dkObj(id: DeskObjectId, i: number): string {
   if (!o) return ''
   const [tx, ty] = DESK_TAG[id]
   const tw = Math.round(o.nombre.length * 8.6 + 54)
-  return `<g class="obj" data-o="${id}" tabindex="0" role="button" aria-label="${escDesk(o.nombre)}. Acércate para verlo" style="--i:${i}">
+  return `<g class="obj" data-o="${id}" tabindex="0" role="button" aria-label="${escDesk(t('workspace.desk.approach', { nombre: o.nombre }) as string)}" style="--i:${i}">
       <g class="obj-in">${dkDibujo(id, props.datos)}</g>
       <g class="dk-hot" transform="translate(${tx} ${ty + 22})"><circle class="anillo" r="9" fill="none" stroke="#fff" stroke-width="3"/><circle r="9" fill="#fff" stroke="#111" stroke-width="4"/></g>
       <g transform="translate(${tx} ${ty})"><g class="dk-tag"><rect x="${-tw / 2}" y="-38" width="${tw}" height="32" rx="16" fill="#111"/>
@@ -187,7 +189,7 @@ function dkObj(id: DeskObjectId, i: number): string {
 
 const sceneHtml = computed(() => {
   const d = props.datos
-  return `<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" role="group" aria-label="Escritorio de ${escDesk(d.quien)}">
+  return `<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" role="group" aria-label="${escDesk(t('workspace.desk.sceneLabel', { quien: d.quien }) as string)}">
     <defs><linearGradient id="dk-pared" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f0eb"/><stop offset="1" stop-color="#e2ddd4"/></linearGradient>
       <linearGradient id="dk-madera" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9824e"/><stop offset="1" stop-color="#8a5830"/></linearGradient>
       <linearGradient id="dk-alu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dcdcdc"/><stop offset="1" stop-color="#b5b5b5"/></linearGradient>
@@ -214,6 +216,7 @@ const { abrir, cerrar } = useEscritorio({
   panelEl,
   objects: props.objects,
   onNavigate: (target) => emit('navigate', target),
+  backButtonLabel: t('workspace.desk.backButton') as string,
 })
 
 const objectEntries = computed(
@@ -229,7 +232,7 @@ const objectEntries = computed(
   >
     <div class="desk-cab">
       <div>
-        <span class="label">Tu escritorio</span>
+        <span class="label">{{ t('workspace.desk.title') }}</span>
         <p>{{ subtitle }}</p>
       </div>
       <button
@@ -238,7 +241,7 @@ const objectEntries = computed(
         :aria-expanded="!oculto"
         @click="toggleOculto"
       >
-        {{ oculto ? 'mostrar escritorio' : 'ocultar escritorio' }}
+        {{ oculto ? t('workspace.desk.show') : t('workspace.desk.hide') }}
       </button>
     </div>
 
@@ -260,7 +263,7 @@ const objectEntries = computed(
       />
       <nav
         class="dk-dock"
-        aria-label="Ventanas del escritorio"
+        :aria-label="t('workspace.desk.windowsNav') as string"
       >
         <button
           v-for="[id, o] in objectEntries"
@@ -278,7 +281,7 @@ const objectEntries = computed(
           type="button"
           class="dk-dock-cerrar"
           data-desk-cerrar-dock
-          aria-label="Volver al escritorio"
+          :aria-label="t('workspace.desk.backToDesk') as string"
         >
           ×
         </button>
@@ -288,7 +291,7 @@ const objectEntries = computed(
     <div
       class="desk-atajos"
       role="group"
-      aria-label="Ir directo a"
+      :aria-label="t('workspace.desk.goTo') as string"
     >
       <button
         v-for="[id, o] in objectEntries"

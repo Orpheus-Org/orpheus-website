@@ -26,6 +26,7 @@ interface ClientWorkspaceExposed {
 const route = useRoute()
 const clienteId = route.params.clienteId as string
 const supabase = useSupabaseClient()
+const { t } = useLocale()
 
 const { data: meResponse } = await useFetch<{ data: Me }>('/api/me')
 if (meResponse.value?.data?.role !== 'equipo') {
@@ -52,22 +53,23 @@ async function onLogout() {
     :nav-items="CLIENT_TABS"
     :active-id="clientWorkspaceRef?.activeTab ?? ''"
     :workspace-name="cliente.empresa"
-    :workspace-description="`Vista previa · ${cliente.contacto}`"
-    user-label="Vista de equipo"
-    user-initials="EQ"
+    :workspace-description="
+      t('workspace.preview.descriptionPrefix', { contacto: cliente.contacto }) as string
+    "
+    :user-label="t('workspace.preview.userLabel') as string"
+    :user-initials="t('workspace.preview.userInitials') as string"
     @select="(id: string) => clientWorkspaceRef?.loadTab(id)"
     @logout="onLogout"
   >
     <div class="banner">
-      <span>
-        Vista previa del portal de <b>{{ cliente.empresa }}</b
-        >. Así lo ve {{ cliente.contacto }}.
-      </span>
+      <span>{{
+        t('workspace.preview.banner', { empresa: cliente.empresa, contacto: cliente.contacto })
+      }}</span>
       <NuxtLink
         to="/portal"
         class="volver"
       >
-        volver al panel
+        {{ t('workspace.preview.backLink') }}
       </NuxtLink>
     </div>
     <ClientWorkspace
@@ -79,8 +81,8 @@ async function onLogout() {
     v-else-if="error"
     class="no-encontrado"
   >
-    <p>Cliente no encontrado.</p>
-    <NuxtLink to="/portal">volver al panel</NuxtLink>
+    <p>{{ t('workspace.preview.notFound') }}</p>
+    <NuxtLink to="/portal">{{ t('workspace.preview.backLink') }}</NuxtLink>
   </div>
 </template>
 

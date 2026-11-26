@@ -66,6 +66,7 @@ import {
 } from '~/composables/useEscritorio'
 
 const supabase = useSupabaseClient()
+const { t } = useLocale()
 
 type Tab = 'inicio' | 'tareas' | 'documentos' | 'aprobaciones' | 'brief' | 'facturacion'
 const activeTab = ref<Tab>('inicio')
@@ -171,9 +172,10 @@ function approvalVariant(status: string): 'curso' | 'rojo' | 'prox' {
   return 'prox'
 }
 function approvalLabel(status: string): string {
-  if (status === 'approved') return 'aprobado'
-  if (status === 'changes_requested') return 'cambios'
-  return 'pendiente'
+  if (status === 'approved') return t('workspace.client.aprobaciones.statusApproved') as string
+  if (status === 'changes_requested')
+    return t('workspace.client.aprobaciones.statusChanges') as string
+  return t('workspace.client.aprobaciones.statusPending') as string
 }
 
 // --- equipo-only: create controls, reusing the already-built equipo-only endpoints ---
@@ -303,94 +305,100 @@ const pendingDocs = computed(() => documents.value.filter((d) => d.status === 'r
 const nextInvoice = computed(() => invoices.value.find((i) => i.status !== 'paid'))
 
 const deskDatos = computed<DeskDatos>(() => ({
-  quien: 'tu proyecto',
+  quien: t('workspace.client.quien') as string,
   pct: projectPercent.value,
-  proyecto: 'Tu proyecto con Orpheus Studio',
-  pantallaLabel: 'MI PROYECTO',
-  pie: pendingTasks.value[0] ? `Siguiente: ${pendingTasks.value[0].title}` : 'Sin pendientes',
+  proyecto: t('workspace.client.proyecto') as string,
+  pantallaLabel: t('workspace.client.pantallaLabel') as string,
+  pie: pendingTasks.value[0]
+    ? (t('workspace.client.pieNext', { title: pendingTasks.value[0].title }) as string)
+    : (t('workspace.client.pieNone') as string),
   lineaCol: DESK_COL[2]!,
   notas: pendingApprovals.value.length,
   bolsas: brief.value?.status === 'submitted' ? 4 : 1,
   cuaderno: pendingTasks.value.length,
-  cuadernoLabel: 'PENDIENTES',
+  cuadernoLabel: t('workspace.client.cuadernoLabel') as string,
   carpeta: pendingDocs.value.length,
-  carpetaLabel: 'DOCUMENTOS',
+  carpetaLabel: t('workspace.client.carpetaLabel') as string,
   telefono: nextInvoice.value ? '!' : '',
-  tazaLabel: 'PLAN',
-  camara: 'DOCS',
+  tazaLabel: t('workspace.client.tazaLabel') as string,
+  camara: t('workspace.client.camara') as string,
 }))
 
-const deskObjects = computed<Partial<Record<DeskObjectId, DeskObjectDef>>>(() => ({
-  laptop: {
-    n: 1,
-    nombre: 'Mi proyecto',
-    dark: true,
-    body: `<span class="label suave">Mi proyecto</span><h3>${projectPercent.value}%</h3><p class="suave">${doneTasks.value} de ${tasks.value.length} tareas completadas.</p>`,
-    actions: [{ label: 'ver mis tareas', target: 'tareas', primary: true }],
-  },
-  corcho: {
-    n: 6,
-    nombre: 'Aprobaciones',
-    body: pendingApprovals.value.length
-      ? `<span class="label suave">Por aprobar</span><h3>${pendingApprovals.value.length} pendientes</h3><div class="dk-notas">${pendingApprovals.value
-          .map(
-            (a) =>
-              `<div class="dk-nota" style="--c:var(--ws-lima)"><span class="label">Aprobación</span><b>${a.title}</b></div>`
-          )
-          .join('')}</div>`
-      : `<span class="label suave">Por aprobar</span><h3>Todo aprobado</h3>`,
-    actions: [{ label: 'ir a aprobaciones', target: 'aprobaciones', primary: true }],
-  },
-  cuaderno: {
-    n: 1,
-    nombre: 'Mis pendientes',
-    body: pendingTasks.value.length
-      ? `<span class="label suave">Lo que te toca</span><h3>${pendingTasks.value.length} pendientes</h3><div class="dk-lista">${pendingTasks.value
-          .slice(0, 5)
-          .map((t) => `<div><div><b>${t.title}</b></div></div>`)
-          .join('')}</div>`
-      : `<span class="label suave">Lo que te toca</span><h3>Estás al día</h3>`,
-    actions: [{ label: 'ver mis tareas', target: 'tareas', primary: true }],
-  },
-  carpeta: {
-    n: 4,
-    nombre: 'Documentos',
-    body: pendingDocs.value.length
-      ? `<span class="label suave">Por enviar</span><h3>${pendingDocs.value.length} documentos</h3>`
-      : `<span class="label suave">Documentos</span><h3>Todo enviado</h3>`,
-    actions: [{ label: 'ir a documentos', target: 'documentos', primary: true }],
-  },
-  repisa: {
-    n: 3,
-    nombre: 'Brief',
-    body: `<span class="label suave">Brief del negocio</span><h3>${brief.value?.status === 'submitted' ? 'Enviado' : 'Pendiente'}</h3>`,
-    actions: [{ label: 'ir al brief', target: 'brief', primary: true }],
-  },
-  taza: {
-    n: 3,
-    nombre: 'Mi membresía',
-    body: nextInvoice.value
-      ? `<span class="label suave">Tu plan</span><h3>${nextInvoice.value.concept}</h3><p class="suave">${mxn(invoiceBreakdown(nextInvoice.value).total, nextInvoice.value.currency)}</p>`
-      : `<span class="label suave">Tu plan</span><h3>Al corriente</h3>`,
-    actions: [{ label: 'ver membresía y facturas', target: 'facturacion', primary: true }],
-  },
-  telefono: {
-    n: 5,
-    nombre: 'Facturación',
-    body: nextInvoice.value
-      ? `<span class="label suave">Pago pendiente</span><h3>${nextInvoice.value.concept}</h3>`
-      : `<span class="label suave">Facturación</span><h3>Sin pendientes</h3>`,
-    actions: [{ label: 'ver facturación', target: 'facturacion', primary: true }],
-  },
-  camara: {
-    n: 2,
-    nombre: 'Documentos recientes',
-    body: documents.value.length
-      ? `<span class="label suave">Lo último</span><h3>${documents.value.length} documentos</h3>`
-      : `<span class="label suave">Documentos</span><h3>Nada todavía</h3>`,
-    actions: [{ label: 'ir a documentos', target: 'documentos', primary: true }],
-  },
-}))
+const deskObjects = computed<Partial<Record<DeskObjectId, DeskObjectDef>>>(() => {
+  const dk = (path: string, params?: Record<string, string | number>) =>
+    t(`workspace.client.deskObjects.${path}`, params) as string
+  return {
+    laptop: {
+      n: 1,
+      nombre: dk('laptop.nombre'),
+      dark: true,
+      body: `<span class="label suave">${dk('laptop.label')}</span><h3>${projectPercent.value}%</h3><p class="suave">${dk('laptop.stats', { done: doneTasks.value, total: tasks.value.length })}</p>`,
+      actions: [{ label: dk('laptop.action'), target: 'tareas', primary: true }],
+    },
+    corcho: {
+      n: 6,
+      nombre: dk('corcho.nombre'),
+      body: pendingApprovals.value.length
+        ? `<span class="label suave">${dk('corcho.label')}</span><h3>${dk('corcho.pending', { n: pendingApprovals.value.length })}</h3><div class="dk-notas">${pendingApprovals.value
+            .map(
+              (a) =>
+                `<div class="dk-nota" style="--c:var(--ws-lima)"><span class="label">${dk('corcho.notaLabel')}</span><b>${a.title}</b></div>`
+            )
+            .join('')}</div>`
+        : `<span class="label suave">${dk('corcho.label')}</span><h3>${dk('corcho.allDone')}</h3>`,
+      actions: [{ label: dk('corcho.action'), target: 'aprobaciones', primary: true }],
+    },
+    cuaderno: {
+      n: 1,
+      nombre: dk('cuaderno.nombre'),
+      body: pendingTasks.value.length
+        ? `<span class="label suave">${dk('cuaderno.label')}</span><h3>${dk('cuaderno.pending', { n: pendingTasks.value.length })}</h3><div class="dk-lista">${pendingTasks.value
+            .slice(0, 5)
+            .map((task) => `<div><div><b>${task.title}</b></div></div>`)
+            .join('')}</div>`
+        : `<span class="label suave">${dk('cuaderno.label')}</span><h3>${dk('cuaderno.allDone')}</h3>`,
+      actions: [{ label: dk('cuaderno.action'), target: 'tareas', primary: true }],
+    },
+    carpeta: {
+      n: 4,
+      nombre: dk('carpeta.nombre'),
+      body: pendingDocs.value.length
+        ? `<span class="label suave">${dk('carpeta.labelPending')}</span><h3>${dk('carpeta.pending', { n: pendingDocs.value.length })}</h3>`
+        : `<span class="label suave">${dk('carpeta.labelDefault')}</span><h3>${dk('carpeta.allSent')}</h3>`,
+      actions: [{ label: dk('carpeta.action'), target: 'documentos', primary: true }],
+    },
+    repisa: {
+      n: 3,
+      nombre: dk('repisa.nombre'),
+      body: `<span class="label suave">${dk('repisa.label')}</span><h3>${brief.value?.status === 'submitted' ? dk('repisa.submitted') : dk('repisa.pending')}</h3>`,
+      actions: [{ label: dk('repisa.action'), target: 'brief', primary: true }],
+    },
+    taza: {
+      n: 3,
+      nombre: dk('taza.nombre'),
+      body: nextInvoice.value
+        ? `<span class="label suave">${dk('taza.label')}</span><h3>${nextInvoice.value.concept}</h3><p class="suave">${mxn(invoiceBreakdown(nextInvoice.value).total, nextInvoice.value.currency)}</p>`
+        : `<span class="label suave">${dk('taza.label')}</span><h3>${dk('taza.current')}</h3>`,
+      actions: [{ label: dk('taza.action'), target: 'facturacion', primary: true }],
+    },
+    telefono: {
+      n: 5,
+      nombre: dk('telefono.nombre'),
+      body: nextInvoice.value
+        ? `<span class="label suave">${dk('telefono.labelPending')}</span><h3>${nextInvoice.value.concept}</h3>`
+        : `<span class="label suave">${dk('telefono.labelDefault')}</span><h3>${dk('telefono.noPending')}</h3>`,
+      actions: [{ label: dk('telefono.action'), target: 'facturacion', primary: true }],
+    },
+    camara: {
+      n: 2,
+      nombre: dk('camara.nombre'),
+      body: documents.value.length
+        ? `<span class="label suave">${dk('camara.label')}</span><h3>${dk('camara.count', { n: documents.value.length })}</h3>`
+        : `<span class="label suave">${dk('camara.labelDefault')}</span><h3>${dk('camara.none')}</h3>`,
+      actions: [{ label: dk('camara.action'), target: 'documentos', primary: true }],
+    },
+  }
+})
 </script>
 
 <template>
@@ -399,7 +407,7 @@ const deskObjects = computed<Partial<Record<DeskObjectId, DeskObjectDef>>>(() =>
       v-if="loading"
       class="estado"
     >
-      Cargando…
+      {{ t('workspace.common.loading') }}
     </section>
 
     <section
@@ -408,22 +416,22 @@ const deskObjects = computed<Partial<Record<DeskObjectId, DeskObjectDef>>>(() =>
     >
       <div class="kpis">
         <KpiTile
-          label="Tareas pendientes"
+          :label="t('workspace.client.inicio.kpiTareasPendientes') as string"
           :value="pendingTasks.length"
         />
         <KpiTile
-          label="Aprobaciones"
+          :label="t('workspace.client.inicio.kpiAprobaciones') as string"
           :value="pendingApprovals.length"
-          detail="en espera"
+          :detail="t('workspace.client.inicio.kpiAprobacionesDetail') as string"
         />
         <KpiTile
-          label="Avance"
+          :label="t('workspace.client.inicio.kpiAvance') as string"
           :value="`${projectPercent}%`"
-          detail="de tus tareas"
+          :detail="t('workspace.client.inicio.kpiAvanceDetail') as string"
         />
       </div>
       <DeskScene
-        subtitle="Toca un objeto para acercarte y ver esa parte de tu proyecto."
+        :subtitle="t('workspace.client.inicio.deskSubtitle') as string"
         :datos="deskDatos"
         :objects="deskObjects"
         @navigate="onDeskNavigate"
@@ -435,19 +443,19 @@ const deskObjects = computed<Partial<Record<DeskObjectId, DeskObjectDef>>>(() =>
       class="panel"
     >
       <PageHeader
-        title="Mis tareas"
-        description="Lo que necesitamos de ti y lo que estamos haciendo nosotros."
+        :title="t('workspace.client.tareas.title') as string"
+        :description="t('workspace.client.tareas.description') as string"
       />
       <div class="grid-2">
         <BaseCard>
           <div class="t-head">
-            <h2>Te toca a ti</h2>
+            <h2>{{ t('workspace.client.tareas.yourTurn') }}</h2>
           </div>
           <p
             v-if="!clientTasks.length"
             class="vacio"
           >
-            Sin tareas por ahora.
+            {{ t('workspace.client.tareas.noneYours') }}
           </p>
           <div
             v-for="task in clientTasks"
@@ -464,7 +472,7 @@ const deskObjects = computed<Partial<Record<DeskObjectId, DeskObjectDef>>>(() =>
               <StatusChip
                 v-if="task.status === 'done'"
                 variant="hecho"
-                >hecho
+                >{{ t('workspace.client.tareas.done') }}
               </StatusChip>
               <button
                 v-else
@@ -472,7 +480,7 @@ const deskObjects = computed<Partial<Record<DeskObjectId, DeskObjectDef>>>(() =>
                 class="btn-mini"
                 @click="toggleTask(task)"
               >
-                marcar hecho
+                {{ t('workspace.client.tareas.markDone') }}
               </button>
             </div>
           </div>
@@ -480,13 +488,13 @@ const deskObjects = computed<Partial<Record<DeskObjectId, DeskObjectDef>>>(() =>
 
         <BaseCard>
           <div class="t-head">
-            <h2>Le toca a Orpheus</h2>
+            <h2>{{ t('workspace.client.tareas.orpheusTurn') }}</h2>
           </div>
           <p
             v-if="!teamTasks.length"
             class="vacio"
           >
-            Nada de Orpheus por ahora.
+            {{ t('workspace.client.tareas.noneOrpheus') }}
           </p>
           <div
             v-for="task in teamTasks"
@@ -501,7 +509,7 @@ const deskObjects = computed<Partial<Record<DeskObjectId, DeskObjectDef>>>(() =>
             </div>
             <div class="der">
               <StatusChip :variant="task.status === 'done' ? 'hecho' : 'prox'">
-                {{ task.status === 'done' ? 'entregado' : task.status }}
+                {{ task.status === 'done' ? t('workspace.client.tareas.delivered') : task.status }}
               </StatusChip>
             </div>
           </div>
@@ -516,21 +524,21 @@ const deskObjects = computed<Partial<Record<DeskObjectId, DeskObjectDef>>>(() =>
           <input
             v-model="newTask.title"
             type="text"
-            placeholder="Nueva tarea"
+            :placeholder="t('workspace.client.tareas.newTaskPlaceholder') as string"
             class="input-mini"
           />
           <select
             v-model="newTask.owner"
             class="input-mini"
           >
-            <option value="cliente">cliente</option>
-            <option value="equipo">equipo</option>
+            <option value="cliente">{{ t('workspace.client.tareas.optionCliente') }}</option>
+            <option value="equipo">{{ t('workspace.client.tareas.optionEquipo') }}</option>
           </select>
           <button
             type="submit"
             class="btn-mini"
           >
-            + tarea
+            {{ t('workspace.client.tareas.addTask') }}
           </button>
         </form>
       </BaseCard>
@@ -541,8 +549,8 @@ const deskObjects = computed<Partial<Record<DeskObjectId, DeskObjectDef>>>(() =>
       class="panel"
     >
       <PageHeader
-        title="Documentos"
-        description="Formularios y archivos que te pedimos."
+        :title="t('workspace.client.documentos.title') as string"
+        :description="t('workspace.client.documentos.description') as string"
       />
 
       <label
@@ -560,8 +568,8 @@ const deskObjects = computed<Partial<Record<DeskObjectId, DeskObjectDef>>>(() =>
             :size="22"
           />
         </span>
-        <b>Arrastra tus archivos aquí</b>
-        <span class="suave">o haz clic para elegirlos</span>
+        <b>{{ t('workspace.client.documentos.dropTitle') }}</b>
+        <span class="suave">{{ t('workspace.client.documentos.dropHelp') }}</span>
         <span class="formatos">
           <span>PDF</span><span>AI</span><span>PNG</span><span>JPG</span><span>DOCX</span
           ><span>XLSX</span><span>MP4</span>
@@ -576,7 +584,7 @@ const deskObjects = computed<Partial<Record<DeskObjectId, DeskObjectDef>>>(() =>
       </label>
 
       <div class="mini-form">
-        <label for="cat-upload">Categoría</label>
+        <label for="cat-upload">{{ t('workspace.client.documentos.categoryLabel') }}</label>
         <input
           id="cat-upload"
           v-model="uploadCategory"
@@ -587,13 +595,13 @@ const deskObjects = computed<Partial<Record<DeskObjectId, DeskObjectDef>>>(() =>
 
       <BaseCard>
         <div class="t-head">
-          <h2>Tus documentos</h2>
+          <h2>{{ t('workspace.client.documentos.yourDocs') }}</h2>
         </div>
         <p
           v-if="!documents.length"
           class="vacio"
         >
-          No hay documentos todavía.
+          {{ t('workspace.client.documentos.noneYet') }}
         </p>
         <div
           v-else
@@ -602,8 +610,8 @@ const deskObjects = computed<Partial<Record<DeskObjectId, DeskObjectDef>>>(() =>
           <table>
             <thead>
               <tr>
-                <th>Archivo</th>
-                <th>Estado</th>
+                <th>{{ t('workspace.client.documentos.colFile') }}</th>
+                <th>{{ t('workspace.client.documentos.colStatus') }}</th>
               </tr>
             </thead>
             <tbody>
@@ -617,7 +625,10 @@ const deskObjects = computed<Partial<Record<DeskObjectId, DeskObjectDef>>>(() =>
                       name="doc"
                       :size="16"
                     />
-                    {{ doc.fileName ?? `(solicitado) ${doc.category}` }}
+                    {{
+                      doc.fileName ??
+                        `${t('workspace.client.documentos.requestedPrefix')} ${doc.category}`
+                    }}
                   </span>
                 </td>
                 <td>
@@ -637,14 +648,14 @@ const deskObjects = computed<Partial<Record<DeskObjectId, DeskObjectDef>>>(() =>
           <input
             v-model="newDocRequest.category"
             type="text"
-            placeholder="Solicitar documento (categoría)"
+            :placeholder="t('workspace.client.documentos.requestPlaceholder') as string"
             class="input-mini"
           />
           <button
             type="submit"
             class="btn-mini"
           >
-            solicitar
+            {{ t('workspace.client.documentos.requestButton') }}
           </button>
         </form>
       </BaseCard>
@@ -655,14 +666,14 @@ const deskObjects = computed<Partial<Record<DeskObjectId, DeskObjectDef>>>(() =>
       class="panel"
     >
       <PageHeader
-        title="Aprobaciones"
-        description="Revisa y aprueba, o pide cambios. Tu respuesta mueve el proyecto a la siguiente estación."
+        :title="t('workspace.client.aprobaciones.title') as string"
+        :description="t('workspace.client.aprobaciones.description') as string"
       />
       <p
         v-if="!approvals.length"
         class="vacio"
       >
-        No hay aprobaciones pendientes.
+        {{ t('workspace.client.aprobaciones.noneYet') }}
       </p>
       <div class="cards">
         <BaseCard
@@ -691,7 +702,7 @@ const deskObjects = computed<Partial<Record<DeskObjectId, DeskObjectDef>>>(() =>
                 stroke-width="3"
               />
             </svg>
-            <span>revisión</span>
+            <span>{{ t('workspace.client.aprobaciones.cover') }}</span>
           </div>
           <div class="t-head">
             <h2>{{ approval.title }}</h2>
@@ -714,12 +725,12 @@ const deskObjects = computed<Partial<Record<DeskObjectId, DeskObjectDef>>>(() =>
               class="btn-mini"
               @click="approve(approval)"
             >
-              aprobar
+              {{ t('workspace.client.aprobaciones.approve') }}
             </button>
             <input
               v-model="changeComment[approval.id]"
               type="text"
-              placeholder="Comentario para cambios"
+              :placeholder="t('workspace.client.aprobaciones.changeCommentPlaceholder') as string"
               class="input-mini"
             />
             <button
@@ -727,14 +738,14 @@ const deskObjects = computed<Partial<Record<DeskObjectId, DeskObjectDef>>>(() =>
               class="btn-mini"
               @click="requestChanges(approval)"
             >
-              pedir cambios
+              {{ t('workspace.client.aprobaciones.requestChanges') }}
             </button>
           </div>
           <p
             v-else-if="approval.comment"
             class="suave"
           >
-            <b>Comentario:</b> {{ approval.comment }}
+            <b>{{ t('workspace.client.aprobaciones.commentLabel') }}</b> {{ approval.comment }}
           </p>
         </BaseCard>
       </div>
@@ -747,20 +758,20 @@ const deskObjects = computed<Partial<Record<DeskObjectId, DeskObjectDef>>>(() =>
           <input
             v-model="newApproval.title"
             type="text"
-            placeholder="Nueva aprobación"
+            :placeholder="t('workspace.client.aprobaciones.newTitlePlaceholder') as string"
             class="input-mini"
           />
           <input
             v-model="newApproval.detail"
             type="text"
-            placeholder="Detalle (opcional)"
+            :placeholder="t('workspace.client.aprobaciones.newDetailPlaceholder') as string"
             class="input-mini"
           />
           <button
             type="submit"
             class="btn-mini"
           >
-            + aprobación
+            {{ t('workspace.client.aprobaciones.addButton') }}
           </button>
         </form>
       </BaseCard>
@@ -780,8 +791,8 @@ const deskObjects = computed<Partial<Record<DeskObjectId, DeskObjectDef>>>(() =>
       class="panel"
     >
       <PageHeader
-        title="Membresía y facturación"
-        description="Tu plan con Orpheus Studio, lo que incluye, tus pagos y tus facturas."
+        :title="t('workspace.client.facturacion.title') as string"
+        :description="t('workspace.client.facturacion.description') as string"
       />
       <div class="grid-2">
         <div class="col">
@@ -789,33 +800,33 @@ const deskObjects = computed<Partial<Record<DeskObjectId, DeskObjectDef>>>(() =>
             v-if="invoices[0]"
             dark
           >
-            <span class="label suave-osc">Próximo pago</span>
+            <span class="label suave-osc">{{ t('workspace.client.facturacion.nextPayment') }}</span>
             <span class="monto">{{
               mxn(invoiceBreakdown(invoices[0]).total, invoices[0].currency)
             }}</span>
             <p class="suave-osc">{{ invoices[0].concept }}</p>
             <div class="desglose">
               <div>
-                <span>Subtotal</span
+                <span>{{ t('workspace.client.facturacion.subtotal') }}</span
                 ><span>{{ mxn(invoices[0].subtotal, invoices[0].currency) }}</span>
               </div>
               <div>
-                <span>IVA 16%</span
+                <span>{{ t('workspace.client.facturacion.iva') }}</span
                 ><span>{{ mxn(invoiceBreakdown(invoices[0]).iva, invoices[0].currency) }}</span>
               </div>
               <div class="tot">
-                <span>Total</span
+                <span>{{ t('workspace.client.facturacion.total') }}</span
                 ><span>{{ mxn(invoiceBreakdown(invoices[0]).total, invoices[0].currency) }}</span>
               </div>
             </div>
           </BaseCard>
           <BaseCard v-else>
-            <p class="vacio">Sin facturas todavía.</p>
+            <p class="vacio">{{ t('workspace.client.facturacion.noneYet') }}</p>
           </BaseCard>
 
           <BaseCard>
             <div class="t-head">
-              <h2>Facturas</h2>
+              <h2>{{ t('workspace.client.facturacion.invoices') }}</h2>
             </div>
             <div
               v-if="invoices.length"
@@ -824,10 +835,10 @@ const deskObjects = computed<Partial<Record<DeskObjectId, DeskObjectDef>>>(() =>
               <table>
                 <thead>
                   <tr>
-                    <th>Folio</th>
-                    <th>Concepto</th>
-                    <th class="num">Total</th>
-                    <th>Estado</th>
+                    <th>{{ t('workspace.client.facturacion.colFolio') }}</th>
+                    <th>{{ t('workspace.client.facturacion.colConcept') }}</th>
+                    <th class="num">{{ t('workspace.client.facturacion.colTotal') }}</th>
+                    <th>{{ t('workspace.client.facturacion.colStatus') }}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -854,9 +865,9 @@ const deskObjects = computed<Partial<Record<DeskObjectId, DeskObjectDef>>>(() =>
 
         <BaseCard>
           <div class="t-head">
-            <h2>Datos de facturación</h2>
+            <h2>{{ t('workspace.client.facturacion.fiscalTitle') }}</h2>
           </div>
-          <p class="vacio">Aún no se han registrado tus datos fiscales.</p>
+          <p class="vacio">{{ t('workspace.client.facturacion.fiscalNone') }}</p>
         </BaseCard>
       </div>
     </section>
