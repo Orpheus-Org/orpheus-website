@@ -17,9 +17,19 @@ import { z } from 'zod'
 // Schema Definition
 // =============================================================================
 
+// Vercel sets VERCEL_ENV ('production' | 'preview' | 'development') on every
+// deployment automatically. Used only as APP_ENV's fallback below, so a
+// project that hasn't had APP_ENV configured yet still boots — e.g. the
+// public landing page shouldn't 500 just because nobody's set up billing/DB
+// credentials yet. An explicit APP_ENV always wins.
+function defaultAppEnv(): 'development' | 'staging' | 'production' {
+  if (process.env.VERCEL_ENV === 'production') return 'production'
+  if (process.env.VERCEL_ENV) return 'staging'
+  return 'development'
+}
+
 const envSchema = z.object({
-  // Required
-  APP_ENV: z.enum(['development', 'staging', 'production']),
+  APP_ENV: z.enum(['development', 'staging', 'production']).default(defaultAppEnv),
 
   // Optional (services degrade gracefully)
   DATABASE_URL: z.string().optional(),
