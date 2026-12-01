@@ -627,7 +627,7 @@ const deskObjects = computed<Partial<Record<DeskObjectId, DeskObjectDef>>>(() =>
                     />
                     {{
                       doc.fileName ??
-                        `${t('workspace.client.documentos.requestedPrefix')} ${doc.category}`
+                      `${t('workspace.client.documentos.requestedPrefix')} ${doc.category}`
                     }}
                   </span>
                 </td>

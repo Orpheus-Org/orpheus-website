@@ -198,7 +198,9 @@ async function createCliente() {
       body: { ...newCliente },
     })
     createMessage.value = res.data.inviteSent
-      ? (t('workspace.admin.invitar.createdWithInvite', { correo: res.data.cliente.correo }) as string)
+      ? (t('workspace.admin.invitar.createdWithInvite', {
+          correo: res.data.cliente.correo,
+        }) as string)
       : (t('workspace.admin.invitar.createdNoInvite') as string)
     Object.assign(newCliente, {
       empresa: '',
