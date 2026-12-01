@@ -24,6 +24,9 @@ logs
 .env.*
 !.env.example
 
+# direnv (per-machine; e.g. scopes a gh account's token to this directory)
+.envrc
+
 # VS Code
 .vscode/*
 !.vscode/settings.json

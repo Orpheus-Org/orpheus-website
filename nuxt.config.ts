@@ -93,8 +93,15 @@ export default defineNuxtConfig({
   // `types: false` — no generated database.types.ts yet; the module expects one by
   // default and this avoids a build error until `supabase gen types` is run.
   supabase: {
-    url: process.env.SUPABASE_URL,
-    key: process.env.SUPABASE_KEY,
+    // @supabase/ssr throws synchronously if url/key are falsy, and this
+    // module's plugin runs with `enforce: "pre"` — before Pinia's own plugin
+    // — so an unconfigured project crashes every single route, not just the
+    // auth ones. Falling back to an inert placeholder host means the client
+    // still constructs; any real auth call against it simply fails (network
+    // error), caught by the calling page/composable like any other failed
+    // request, instead of taking down the whole app at boot.
+    url: process.env.SUPABASE_URL || 'https://placeholder.supabase.co',
+    key: process.env.SUPABASE_KEY || 'placeholder-anon-key',
     types: false,
     redirectOptions: {
       login: '/portal/login',
