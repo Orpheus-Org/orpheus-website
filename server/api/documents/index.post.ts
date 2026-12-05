@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { useDatabase } from '../../database'
 import { documentDirection, documents } from '../../database/schema'
 import { defineApiHandler, Errors } from '../../lib'
+import { logActivity } from '../../utils/activity'
 import { requireClienteAccess, requireEquipo, requireProfile } from '../../utils/auth'
 import { validateBody } from '../../utils/validation'
 
@@ -62,6 +63,15 @@ export default defineApiHandler(async (event) => {
       })
       .where(eq(documents.id, body.documentId))
       .returning()
+    if (!updated) throw Errors.notFound('Document not found')
+
+    await logActivity(db, {
+      clienteId: updated.clienteId,
+      actorId: profile.userId,
+      eventType: 'document.uploaded',
+      payload: { fileName: updated.fileName ?? '' },
+    })
+
     return updated
   }
 
@@ -80,5 +90,16 @@ export default defineApiHandler(async (event) => {
       uploadedBy: hasFile ? profile.userId : null,
     })
     .returning()
+  if (!created) throw Errors.internal('Failed to create document')
+
+  if (hasFile) {
+    await logActivity(db, {
+      clienteId: created.clienteId,
+      actorId: profile.userId,
+      eventType: 'document.uploaded',
+      payload: { fileName: created.fileName ?? '' },
+    })
+  }
+
   return created
 })

@@ -13,6 +13,7 @@ import {
   type DeskObjectDef,
   type DeskObjectId,
 } from '~/composables/useEscritorio'
+import { serviceLines } from '~/config/brand'
 import { DEMO_CLIENTE_ID } from '~/config/demoClient'
 
 const { t } = useLocale()
@@ -36,6 +37,28 @@ interface MyTask {
   status: string
   priority: string
 }
+type ActivityRow =
+  | {
+      id: string
+      empresa: string
+      createdAt: string
+      eventType: 'task.completed'
+      payload: { title: string }
+    }
+  | {
+      id: string
+      empresa: string
+      createdAt: string
+      eventType: 'document.uploaded'
+      payload: { fileName: string }
+    }
+  | {
+      id: string
+      empresa: string
+      createdAt: string
+      eventType: 'approval.resolved'
+      payload: { title: string; status: 'approved' | 'changes_requested' }
+    }
 
 type Section = 'espacio' | 'clientes' | 'invitar'
 const activeSection = ref<Section>('espacio')
@@ -50,6 +73,7 @@ defineExpose({ activeSection })
 const clientes = ref<Cliente[]>([])
 const loadingClientes = ref(false)
 const misTareas = ref<MyTask[]>([])
+const activity = ref<ActivityRow[]>([])
 
 async function loadClientes() {
   loadingClientes.value = true
@@ -62,11 +86,66 @@ async function loadClientes() {
 async function loadMisTareas() {
   misTareas.value = (await $fetch<{ data: MyTask[] }>('/api/tasks/mine')).data
 }
+async function loadActivity() {
+  activity.value = (await $fetch<{ data: ActivityRow[] }>('/api/activity')).data
+}
 
 onMounted(() => {
   loadClientes()
   loadMisTareas()
+  loadActivity()
 })
+
+// --- Clientes y proyectos: cross-client activity feed, rendered from the
+// `activityLog` rows the task/approval/document endpoints now write. ---
+
+const activityColor: Record<ActivityRow['eventType'], (row: ActivityRow) => string> = {
+  'task.completed': () => serviceLines.ia,
+  'document.uploaded': () => serviceLines.desarrollo,
+  'approval.resolved': (row) =>
+    row.eventType === 'approval.resolved' && row.payload.status === 'approved'
+      ? serviceLines.automatizacion
+      : serviceLines.estrategia,
+}
+
+function activityText(row: ActivityRow): string {
+  switch (row.eventType) {
+    case 'task.completed':
+      return t('workspace.admin.clientes.activity.taskCompleted', {
+        empresa: row.empresa,
+        title: row.payload.title,
+      }) as string
+    case 'document.uploaded':
+      return t('workspace.admin.clientes.activity.documentUploaded', {
+        empresa: row.empresa,
+        fileName: row.payload.fileName,
+      }) as string
+    case 'approval.resolved':
+      return t(
+        row.payload.status === 'approved'
+          ? 'workspace.admin.clientes.activity.approvalApproved'
+          : 'workspace.admin.clientes.activity.approvalChanges',
+        { empresa: row.empresa, title: row.payload.title }
+      ) as string
+  }
+}
+
+const timeAgoFormat = new Intl.RelativeTimeFormat('es', { numeric: 'auto' })
+function timeAgo(iso: string): string {
+  const diffMin = Math.round((Date.now() - new Date(iso).getTime()) / 60_000)
+  if (diffMin < 60) return timeAgoFormat.format(-diffMin, 'minute')
+  const diffHr = Math.round(diffMin / 60)
+  if (diffHr < 24) return timeAgoFormat.format(-diffHr, 'hour')
+  return timeAgoFormat.format(-Math.round(diffHr / 24), 'day')
+}
+
+const activityItems = computed(() =>
+  activity.value.map((row) => ({
+    color: activityColor[row.eventType](row),
+    text: activityText(row),
+    time: timeAgo(row.createdAt),
+  }))
+)
 
 const misTareasAbiertas = computed(() => misTareas.value.length)
 const atrasadas = computed(
@@ -329,7 +408,16 @@ async function createCliente() {
 
       <BaseCard>
         <h2>{{ t('workspace.admin.clientes.activityTitle') }}</h2>
-        <p class="vacio">{{ t('workspace.admin.clientes.noActivity') }}</p>
+        <p
+          v-if="!activityItems.length"
+          class="vacio"
+        >
+          {{ t('workspace.admin.clientes.noActivity') }}
+        </p>
+        <ActivityFeed
+          v-else
+          :items="activityItems"
+        />
       </BaseCard>
     </section>
 

@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { useDatabase } from '../../database'
 import { approvals } from '../../database/schema'
 import { defineApiHandler, Errors } from '../../lib'
+import { logActivity } from '../../utils/activity'
 import { requireClienteAccess, requireProfile } from '../../utils/auth'
 import { validateBody } from '../../utils/validation'
 
@@ -33,5 +34,14 @@ export default defineApiHandler(async (event) => {
     .set({ status: body.status, comment: body.comment })
     .where(eq(approvals.id, id))
     .returning()
+  if (!updated) throw Errors.notFound('Approval not found')
+
+  await logActivity(db, {
+    clienteId: updated.clienteId,
+    actorId: profile.userId,
+    eventType: 'approval.resolved',
+    payload: { title: updated.title, status: body.status },
+  })
+
   return updated
 })

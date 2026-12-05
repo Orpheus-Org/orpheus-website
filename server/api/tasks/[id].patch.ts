@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { useDatabase } from '../../database'
 import { taskStatus, tasks } from '../../database/schema'
 import { defineApiHandler, Errors } from '../../lib'
+import { logActivity } from '../../utils/activity'
 import { requireClienteAccess, requireProfile } from '../../utils/auth'
 import { validateBody } from '../../utils/validation'
 
@@ -29,5 +30,16 @@ export default defineApiHandler(async (event) => {
   }
 
   const [updated] = await db.update(tasks).set({ status }).where(eq(tasks.id, id)).returning()
+  if (!updated) throw Errors.notFound('Task not found')
+
+  if (updated.status === 'done' && task.status !== 'done') {
+    await logActivity(db, {
+      clienteId: updated.clienteId,
+      actorId: profile.userId,
+      eventType: 'task.completed',
+      payload: { title: updated.title },
+    })
+  }
+
   return updated
 })

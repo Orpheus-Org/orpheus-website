@@ -1048,7 +1048,13 @@
         "demoBadge": "Demo",
         "viewPortal": "ver portal",
         "activityTitle": "Actividad de clientes",
-        "noActivity": "Sin actividad reciente todavía."
+        "noActivity": "Sin actividad reciente todavía.",
+        "activity": {
+          "taskCompleted": "<b>{empresa}</b> completó la tarea <b>{title}</b>",
+          "approvalApproved": "<b>{empresa}</b> aprobó <b>{title}</b>",
+          "approvalChanges": "<b>{empresa}</b> pidió cambios en <b>{title}</b>",
+          "documentUploaded": "<b>{empresa}</b> subió <b>{fileName}</b>"
+        }
       },
       "invitar": {
         "title": "Invitar cliente",
