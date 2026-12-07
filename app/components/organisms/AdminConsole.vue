@@ -9,6 +9,7 @@
  */
 import {
   DESK_COL,
+  escDesk,
   type DeskDatos,
   type DeskObjectDef,
   type DeskObjectId,
@@ -112,20 +113,20 @@ function activityText(row: ActivityRow): string {
   switch (row.eventType) {
     case 'task.completed':
       return t('workspace.admin.clientes.activity.taskCompleted', {
-        empresa: row.empresa,
-        title: row.payload.title,
+        empresa: escDesk(row.empresa),
+        title: escDesk(row.payload.title),
       }) as string
     case 'document.uploaded':
       return t('workspace.admin.clientes.activity.documentUploaded', {
-        empresa: row.empresa,
-        fileName: row.payload.fileName,
+        empresa: escDesk(row.empresa),
+        fileName: escDesk(row.payload.fileName),
       }) as string
     case 'approval.resolved':
       return t(
         row.payload.status === 'approved'
           ? 'workspace.admin.clientes.activity.approvalApproved'
           : 'workspace.admin.clientes.activity.approvalChanges',
-        { empresa: row.empresa, title: row.payload.title }
+        { empresa: escDesk(row.empresa), title: escDesk(row.payload.title) }
       ) as string
   }
 }

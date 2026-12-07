@@ -14,11 +14,14 @@ export interface WorkspaceNavItemDef {
   icon?: string
 }
 
+/** Client portal (redesign, Dec 2026): three main sections answer how the project is going,
+ * what we need from the client and what it can see; Brief and billing stay as account
+ * sections. Former ids `tareas`/`documentos`/`aprobaciones` now resolve to `solicitudes`
+ * inside `ClientWorkspace`. */
 export const CLIENT_TABS: WorkspaceNavItemDef[] = [
   { id: 'inicio', icon: 'ojo' },
-  { id: 'tareas', icon: 'sello' },
-  { id: 'documentos', icon: 'doc' },
-  { id: 'aprobaciones', icon: 'sello' },
+  { id: 'entregables', icon: 'doc' },
+  { id: 'solicitudes', icon: 'sello' },
   { id: 'brief', icon: 'form' },
   { id: 'facturacion', icon: 'libro' },
 ]

@@ -69,7 +69,7 @@ export default defineApiHandler(async (event) => {
       clienteId: updated.clienteId,
       actorId: profile.userId,
       eventType: 'document.uploaded',
-      payload: { fileName: updated.fileName ?? '' },
+      payload: { fileName: updated.fileName ?? '', visibleToClient: updated.visibleToClient },
     })
 
     return updated
@@ -97,7 +97,7 @@ export default defineApiHandler(async (event) => {
       clienteId: created.clienteId,
       actorId: profile.userId,
       eventType: 'document.uploaded',
-      payload: { fileName: created.fileName ?? '' },
+      payload: { fileName: created.fileName ?? '', visibleToClient: created.visibleToClient },
     })
   }
 

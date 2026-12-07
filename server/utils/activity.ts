@@ -8,9 +8,12 @@
 import { useDatabase } from '../database'
 import { activityLog } from '../database/schema'
 
+/** `visibleToClient` marks whether the event may appear in the client's own portal feed
+ * (`GET /api/activity/cliente`). Rows written before this flag existed have no value and are
+ * treated as team-only — the safe default. */
 export type ActivityEvent =
-  | { eventType: 'task.completed'; payload: { title: string } }
-  | { eventType: 'document.uploaded'; payload: { fileName: string } }
+  | { eventType: 'task.completed'; payload: { title: string; visibleToClient: boolean } }
+  | { eventType: 'document.uploaded'; payload: { fileName: string; visibleToClient: boolean } }
   | {
       eventType: 'approval.resolved'
       payload: { title: string; status: 'approved' | 'changes_requested' }
@@ -21,4 +24,13 @@ export async function logActivity(
   params: { clienteId: string; actorId: string | null } & ActivityEvent
 ) {
   await db.insert(activityLog).values(params)
+}
+
+/** Whether an `activityLog` row may appear in the client's own portal feed. Approvals are
+ * always the client's own decision; task/document events need `visibleToClient === true`
+ * (rows written before the flag existed are treated as team-only). */
+export function isClientVisibleEvent(row: { eventType: string; payload: unknown }): boolean {
+  if (row.eventType === 'approval.resolved') return true
+  const payload = row.payload as { visibleToClient?: unknown } | null
+  return payload?.visibleToClient === true
 }

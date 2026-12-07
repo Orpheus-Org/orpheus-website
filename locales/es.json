@@ -803,6 +803,8 @@
       "aprobaciones": "Aprobaciones",
       "brief": "Brief",
       "facturacion": "Membresía y facturación",
+      "entregables": "Entregables",
+      "solicitudes": "Solicitudes y aprobaciones",
       "espacio": "Mi espacio",
       "clientes": "Clientes y proyectos",
       "invitar": "Invitar cliente"
@@ -842,7 +844,16 @@
         "kpiAprobacionesDetail": "en espera",
         "kpiAvance": "Avance",
         "kpiAvanceDetail": "de tus tareas",
-        "deskSubtitle": "Toca un objeto para acercarte y ver esa parte de tu proyecto."
+        "deskSubtitle": "Toca un objeto para acercarte y ver esa parte de tu proyecto.",
+        "title": "Tu proyecto",
+        "summaryPending": "Tu proyecto va en {pct}%. Hay {n} cosas que necesitamos de ti.",
+        "summaryClear": "Tu proyecto va en {pct}%. No tienes pendientes: nosotros seguimos trabajando.",
+        "statusLabel": "Estado del proyecto",
+        "progressLabel": "de avance",
+        "nextLabel": "Lo siguiente de tu lado",
+        "nextNone": "Nada por ahora",
+        "deliveredLabel": "Entregables",
+        "deliveredCount": "{n} compartidos contigo"
       },
       "deskObjects": {
         "laptop": {
@@ -903,6 +914,85 @@
           "action": "ir a documentos"
         }
       },
+      "solicitudes": {
+        "title": "Solicitudes y aprobaciones",
+        "descriptionPending": "Lo que necesitamos de ti para avanzar: {n} por hacer.",
+        "descriptionClear": "Estás al día. Aquí queda el registro de lo que nos compartiste y aprobaste.",
+        "needTitle": "Lo que necesitamos de ti",
+        "toDo": "{n} por hacer",
+        "upToDate": "al día",
+        "emptyOpen": "Estás al día. Te avisaremos aquí cuando necesitemos algo.",
+        "doneCount": "{n} completadas",
+        "seeAll": "ver todas las solicitudes",
+        "whatLabel": "Qué necesitamos",
+        "dueBy": "antes del {date}",
+        "dueOverdue": "venció el {date}",
+        "markDone": "marcar como hecho",
+        "approvePrefix": "Aprueba: {title}",
+        "briefTitle": "Completa el brief de tu negocio",
+        "briefDetail": "Tu negocio, objetivos e inversión",
+        "filterLabel": "Filtrar solicitudes",
+        "filter": {
+          "abiertas": "Por hacer",
+          "vencida": "Vencidas",
+          "completada": "Completadas",
+          "todas": "Todas"
+        },
+        "empty": {
+          "abiertas": "No tienes nada pendiente. Nosotros seguimos trabajando.",
+          "vencida": "No tienes solicitudes vencidas.",
+          "completada": "Todavía no hay solicitudes completadas.",
+          "todas": "Todavía no te hemos pedido nada."
+        },
+        "state": {
+          "pendiente": "pendiente",
+          "vencida": "vencida",
+          "completada": "completada"
+        },
+        "kind": {
+          "archivo": "Subir archivos",
+          "informacion": "Compartir información",
+          "aprobacion": "Revisar y aprobar",
+          "confirmar": "Confirmar"
+        },
+        "action": {
+          "archivo": "subir archivos",
+          "informacion": "responder",
+          "aprobacion": "revisar",
+          "confirmar": "marcar como hecho"
+        }
+      },
+      "entregables": {
+        "title": "Entregables",
+        "description": "Documentos, reportes, propuestas y entregas de tu proyecto.",
+        "seeAll": "ver todos ({n})",
+        "empty": "Aquí aparecerán tus entregables en cuanto los compartamos contigo.",
+        "all": "Todos",
+        "filterLabel": "Filtrar entregables por estado",
+        "state": {
+          "preparacion": "En preparación",
+          "revision": "En revisión",
+          "aprobacion": "Pendiente de aprobación",
+          "aprobado": "Aprobado",
+          "entregado": "Entregado"
+        },
+        "updated": "actualizado el {date}",
+        "inPreparation": "Lo verás aquí en cuanto esté listo",
+        "open": "abrir",
+        "review": "revisar y aprobar",
+        "openError": "No pudimos abrir el archivo. Inténtalo de nuevo o escríbenos.",
+        "teamUploadTitle": "Compartir un entregable (equipo)",
+        "teamUploadHelp": "El archivo se comparte con el cliente y aparece en sus Entregables.",
+        "teamUploadButton": "subir entregable"
+      },
+      "actividad": {
+        "title": "Actividad reciente",
+        "empty": "Aquí verás los avances importantes de tu proyecto.",
+        "taskCompleted": "Completaste <b>{title}</b>",
+        "documentUploaded": "Se compartió <b>{fileName}</b>",
+        "approvalApproved": "Aprobaste <b>{title}</b>",
+        "approvalChanges": "Pediste cambios en <b>{title}</b>"
+      },
       "tareas": {
         "title": "Mis tareas",
         "description": "Lo que necesitamos de ti y lo que estamos haciendo nosotros.",
@@ -916,25 +1006,34 @@
         "newTaskPlaceholder": "Nueva tarea",
         "optionCliente": "cliente",
         "optionEquipo": "equipo",
-        "addTask": "+ tarea"
+        "addTask": "+ tarea",
+        "teamCreateTitle": "Nueva solicitud o tarea (equipo)"
       },
       "documentos": {
-        "title": "Documentos",
+        "title": "Archivos",
         "description": "Formularios y archivos que te pedimos.",
         "dropTitle": "Arrastra tus archivos aquí",
         "dropHelp": "o haz clic para elegirlos",
         "categoryLabel": "Categoría",
-        "yourDocs": "Tus documentos",
+        "yourDocs": "Lo que te pedimos y nos compartiste",
         "noneYet": "No hay documentos todavía.",
         "colFile": "Archivo",
         "colStatus": "Estado",
         "requestedPrefix": "(solicitado)",
         "requestPlaceholder": "Solicitar documento (categoría)",
-        "requestButton": "solicitar"
+        "requestButton": "solicitar",
+        "notReceived": "Aún no lo recibimos",
+        "receivedOn": "recibido el {date}",
+        "state": {
+          "requested": "por enviar",
+          "uploaded": "recibido",
+          "approved": "revisado",
+          "changes_requested": "falta algo"
+        }
       },
       "aprobaciones": {
         "title": "Aprobaciones",
-        "description": "Revisa y aprueba, o pide cambios. Tu respuesta mueve el proyecto a la siguiente estación.",
+        "description": "Revisa y aprueba, o pide cambios. Tu respuesta mueve el proyecto a la siguiente etapa.",
         "noneYet": "No hay aprobaciones pendientes.",
         "cover": "revisión",
         "approve": "aprobar",
@@ -946,7 +1045,11 @@
         "addButton": "+ aprobación",
         "statusApproved": "aprobado",
         "statusChanges": "cambios",
-        "statusPending": "pendiente"
+        "statusPending": "pendiente",
+        "toReview": "{n} por revisar",
+        "noneToReview": "nada por aprobar",
+        "decisions": "Decisiones tomadas",
+        "changesRequested": "cambios pedidos"
       },
       "facturacion": {
         "title": "Membresía y facturación",
