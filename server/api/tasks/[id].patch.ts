@@ -37,7 +37,8 @@ export default defineApiHandler(async (event) => {
       clienteId: updated.clienteId,
       actorId: profile.userId,
       eventType: 'task.completed',
-      payload: { title: updated.title },
+      // Only the client's own tasks show in its feed; team work stays in the team console.
+      payload: { title: updated.title, visibleToClient: updated.owner === 'cliente' },
     })
   }
 

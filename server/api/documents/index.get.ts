@@ -17,5 +17,11 @@ export default defineApiHandler(async (event) => {
   if (!clienteId) throw Errors.badRequest('clienteId is required')
   requireClienteAccess(profile, clienteId)
 
-  return useDatabase().select().from(documents).where(eq(documents.clienteId, clienteId))
+  const rows = await useDatabase()
+    .select()
+    .from(documents)
+    .where(eq(documents.clienteId, clienteId))
+  // Team-only files (visibleToClient = false) never reach a client session — hiding them in
+  // the UI alone would still ship their names and bucket paths to the browser.
+  return profile.role === 'equipo' ? rows : rows.filter((doc) => doc.visibleToClient)
 })
