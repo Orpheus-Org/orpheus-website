@@ -85,9 +85,17 @@ export interface BriefCita {
  * This type exists now per the landing-page plan ("typing interface for an API if
  * needed") — no route or DB table is implemented yet.
  */
+/** `brief_enviado`: the brief is done (no date yet). `cita_agendada`: the client
+ * picked a day/hour and opened the Google Calendar event. */
+export type BriefEvento = 'brief_enviado' | 'cita_agendada'
+
 export interface BriefSubmissionPayload {
   formulario: 'client_brief'
+  evento: BriefEvento
   enviado: string
+  zona: string
+  /** Orpheus's address, added as a guest on the client's calendar event. */
+  invitado_orpheus: string
   nombre: string
   puesto: string
   empresa: string
@@ -113,5 +121,11 @@ export interface BriefSubmissionPayload {
   inversion: string
   arranque: string
   decision: string
+  /** "YYYYMMDD HH:MM", plus ISO-like local start/end for Make's calendar module. */
   cita?: string
+  cita_inicio?: string
+  cita_fin?: string
+  duracion_min?: number
+  /** Readable summary of every answer — the calendar event's description. */
+  resumen: string
 }

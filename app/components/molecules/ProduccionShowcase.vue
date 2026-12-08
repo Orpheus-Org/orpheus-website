@@ -1,27 +1,49 @@
 <script setup lang="ts">
 /**
- * ProduccionShowcase - the mock's `#produccion` filterable reel inside cat-marketing.
- * Filter buttons toggle which frames are visible; useScrollSnapCarousel drives the
- * horizontal scroll/drag/dot-sync over whatever's currently visible.
+ * ProduccionShowcase - the `#produccion` filterable reel inside cat-marketing: Renzu
+ * Media's photo work, grouped by kind of shoot (retratos, empresarial, …). Filter
+ * buttons toggle which frames are visible; useScrollSnapCarousel drives the
+ * horizontal scroll/drag/dot-sync over whatever's currently visible. Each photo opens
+ * full size in a new tab.
  *
  * Drops the mock's purely-decorative `.sc-band` number/mirrored-tagline strip
  * (no content, not worth the effort relative to the functional parts).
  */
+import { brandConfig, serviceLines } from '~/config/brand'
+
+type LineKey = keyof typeof serviceLines
+
+// #casos is a fixed papel composition (not the app-wide theme toggle).
+const papelBase = brandConfig.light.base
+const papelBg = brandConfig.light.background
+
+interface Tipo {
+  tipo: string
+  label: string
+  desc: string
+  /** Chip color: a service line, or `papel` for the plain light chip. */
+  line: LineKey | 'papel'
+}
 interface Frame {
-  tipo: 'propia' | 'direccion' | 'externa'
+  tipo: string
   caption: string
+  src: string
+  alt: string
+  width: number
+  height: number
+  /** Landscape photo: wider frame, 4:3. */
+  wide?: boolean
 }
 
 const props = defineProps<{
   label: string
   title: string
-  filtros: { todo: string; propia: string; direccion: string; externa: string }
-  tipos: Array<{ label: string; desc: string; tipo: 'propia' | 'direccion' | 'externa' }>
+  todo: string
+  tipos: Tipo[]
   frames: Frame[]
 }>()
 
-type FilterKey = 'todo' | 'propia' | 'direccion' | 'externa'
-const activeFilter = ref<FilterKey>('todo')
+const activeFilter = ref<string>('todo')
 
 const visibleFrames = computed(() =>
   activeFilter.value === 'todo'
@@ -33,14 +55,18 @@ const trackRef = ref<HTMLElement | null>(null)
 const count = computed(() => visibleFrames.value.length)
 const { activeIndex, goTo } = useScrollSnapCarousel(trackRef, count)
 
-function setFilter(key: FilterKey) {
+function setFilter(key: string) {
   activeFilter.value = key
+  goTo(0)
 }
 
-const tipoColorVar: Record<Frame['tipo'], string> = {
-  propia: 'var(--color-line-contenido)',
-  direccion: 'var(--color-line-marca)',
-  externa: 'var(--color-brand-base)',
+function tipoColor(tipo: string) {
+  const line = props.tipos.find((t) => t.tipo === tipo)?.line
+  if (!line || line === 'papel') return papelBg
+  return serviceLines[line]
+}
+function tipoLabel(tipo: string) {
+  return props.tipos.find((t) => t.tipo === tipo)?.label
 }
 </script>
 
@@ -57,7 +83,7 @@ const tipoColorVar: Record<Frame['tipo'], string> = {
       <div
         class="sc-filtros"
         role="group"
-        aria-label="Filtrar por tipo de participación"
+        aria-label="Filtrar por tipo de trabajo"
       >
         <button
           type="button"
@@ -65,7 +91,7 @@ const tipoColorVar: Record<Frame['tipo'], string> = {
           :aria-pressed="activeFilter === 'todo'"
           @click="setFilter('todo')"
         >
-          {{ filtros.todo }}
+          {{ todo }}
         </button>
         <button
           v-for="tipo in tipos"
@@ -75,7 +101,7 @@ const tipoColorVar: Record<Frame['tipo'], string> = {
           :aria-pressed="activeFilter === tipo.tipo"
           @click="setFilter(tipo.tipo)"
         >
-          <i :style="{ background: tipoColorVar[tipo.tipo] }" />
+          <i :style="{ background: tipoColor(tipo.tipo) }" />
           {{ tipo.label }}
         </button>
       </div>
@@ -86,7 +112,7 @@ const tipoColorVar: Record<Frame['tipo'], string> = {
         v-for="tipo in tipos"
         :key="tipo.tipo"
       >
-        <dt><i :style="{ background: tipoColorVar[tipo.tipo] }" />{{ tipo.label }}</dt>
+        <dt><i :style="{ background: tipoColor(tipo.tipo) }" />{{ tipo.label }}</dt>
         <dd>{{ tipo.desc }}</dd>
       </div>
     </dl>
@@ -98,18 +124,32 @@ const tipoColorVar: Record<Frame['tipo'], string> = {
       aria-label="Trabajos de producción"
     >
       <figure
-        v-for="(frame, i) in visibleFrames"
-        :key="i"
+        v-for="frame in visibleFrames"
+        :key="frame.src"
         class="sc-frame"
+        :class="{ 'sc-frame--h': frame.wide }"
       >
-        <div class="sc-foto">
+        <a
+          class="sc-foto"
+          :href="frame.src"
+          target="_blank"
+          rel="noopener"
+          :aria-label="`Ver foto completa: ${frame.caption}`"
+        >
+          <img
+            :src="frame.src"
+            :alt="frame.alt"
+            :width="frame.width"
+            :height="frame.height"
+            loading="lazy"
+            decoding="async"
+          />
           <span
             class="sc-chip"
-            :style="{ background: tipoColorVar[frame.tipo] }"
-            >{{ tipos.find((t) => t.tipo === frame.tipo)?.label }}</span
+            :style="{ background: tipoColor(frame.tipo) }"
+            >{{ tipoLabel(frame.tipo) }}</span
           >
-          <TbdChip label="POR DEFINIR: proyecto de producción" />
-        </div>
+        </a>
         <figcaption class="dato">{{ frame.caption }}</figcaption>
       </figure>
     </div>
@@ -145,6 +185,13 @@ const tipoColorVar: Record<Frame['tipo'], string> = {
   display: grid;
   gap: 10px;
 }
+.sc-head .label {
+  font-family: var(--font-headers);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
 .sc-head h3 {
   font-family: var(--font-logo);
   font-weight: 400;
@@ -161,10 +208,10 @@ const tipoColorVar: Record<Frame['tipo'], string> = {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  border: 1.5px solid var(--color-brand-base);
+  border: 1.5px solid v-bind('papelBase');
   border-radius: 999px;
   background: transparent;
-  color: var(--color-brand-base);
+  color: v-bind('papelBase');
   padding: 8px 14px;
   font-family: var(--font-primary);
   font-weight: 500;
@@ -176,24 +223,25 @@ const tipoColorVar: Record<Frame['tipo'], string> = {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  box-shadow: 0 0 0 1.5px var(--color-brand-base);
+  box-shadow: 0 0 0 1.5px v-bind('papelBase');
   display: inline-block;
 }
 .sc-filtro[aria-pressed='true'] {
-  background: var(--color-brand-base);
-  color: var(--color-brand-background);
+  background: v-bind('papelBase');
+  color: v-bind('papelBg');
 }
 .sc-filtro[aria-pressed='true'] i {
-  box-shadow: 0 0 0 1.5px var(--color-brand-background);
+  box-shadow: 0 0 0 1.5px v-bind('papelBg');
 }
 .sc-tipos {
   margin: 0;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
   gap: 12px clamp(16px, 2.5vw, 32px);
 }
 .sc-tipos div {
-  border-top: 1px solid var(--color-brand-base);
+  border-top: 1px solid v-bind('papelBase');
   padding-top: 10px;
   display: grid;
   gap: 6px;
@@ -213,7 +261,7 @@ const tipoColorVar: Record<Frame['tipo'], string> = {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  box-shadow: 0 0 0 1.5px var(--color-brand-base);
+  box-shadow: 0 0 0 1.5px v-bind('papelBase');
   display: inline-block;
 }
 .sc-tipos dd {
@@ -243,7 +291,7 @@ const tipoColorVar: Record<Frame['tipo'], string> = {
   display: none;
 }
 .sc-row:focus-visible {
-  outline: 2px solid var(--color-brand-base);
+  outline: 2px solid v-bind('papelBase');
   outline-offset: 4px;
 }
 .sc-frame {
@@ -254,6 +302,15 @@ const tipoColorVar: Record<Frame['tipo'], string> = {
   scroll-snap-align: start;
   width: clamp(140px, 16vw, 230px);
 }
+.sc-frame:nth-child(odd) {
+  margin-bottom: clamp(24px, 5vw, 80px);
+}
+.sc-frame--h {
+  width: clamp(220px, 28vw, 400px);
+}
+.sc-frame--h .sc-foto {
+  aspect-ratio: 4 / 3;
+}
 .sc-frame figcaption {
   opacity: 0.65;
   font-family: var(--font-secondary);
@@ -261,22 +318,47 @@ const tipoColorVar: Record<Frame['tipo'], string> = {
 }
 .sc-foto {
   position: relative;
+  display: block;
   aspect-ratio: 3 / 4;
-  background: var(--color-brand-base);
-  display: grid;
-  place-items: center;
-  padding: 12px;
-  text-align: center;
-  gap: 8px;
+  overflow: hidden;
+  background: v-bind('papelBase');
+  color: inherit;
 }
 .sc-foto::before {
   content: '';
   position: absolute;
   inset: 10px;
-  border: 1px solid color-mix(in srgb, var(--color-brand-background) 24%, transparent);
+  z-index: 1;
+  pointer-events: none;
+  border: 1px solid color-mix(in srgb, v-bind('papelBg') 24%, transparent);
+}
+.sc-foto img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.6s ease;
+}
+.sc-foto:hover img {
+  transform: scale(1.04);
+}
+.sc-foto:focus-visible {
+  outline: 2px solid v-bind('papelBase');
+  outline-offset: 4px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sc-foto img {
+    transition: none;
+  }
+  .sc-foto:hover img {
+    transform: none;
+  }
 }
 .sc-chip {
   position: absolute;
+  z-index: 2;
   top: 18px;
   left: 18px;
   font-family: var(--font-headers);
@@ -287,7 +369,7 @@ const tipoColorVar: Record<Frame['tipo'], string> = {
   text-transform: uppercase;
   padding: 6px 8px;
   border-radius: 999px;
-  color: var(--color-brand-base);
+  color: v-bind('papelBase');
 }
 .sc-dots {
   display: flex;
@@ -298,11 +380,11 @@ const tipoColorVar: Record<Frame['tipo'], string> = {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--color-brand-base) 24%, transparent);
+  background: color-mix(in srgb, v-bind('papelBase') 24%, transparent);
   cursor: pointer;
   transition: background 150ms;
 }
 .sc-dots i.on {
-  background: var(--color-brand-base);
+  background: v-bind('papelBase');
 }
 </style>

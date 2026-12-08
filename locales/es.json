@@ -9,6 +9,7 @@
     "nosotros": "nosotros",
     "servicios": "servicios",
     "portafolio": "portafolio",
+    "planes": "planes",
     "metodologia": "metodología",
     "contacto": "contacto",
     "accesoClientes": "acceso clientes",
@@ -17,10 +18,12 @@
 
   "footer": {
     "correoLabel": "correo",
+    "correoValue": "admin@orpheustudio.com",
     "whatsappLabel": "whatsapp",
-    "instagramLabel": "instagram",
+    "whatsappValue": "442 282 0766",
     "baseLabel": "base",
     "baseValue": "Querétaro, México. Trabajamos remoto en todo el país.",
+    "planesLink": "planes",
     "volverArriba": "volver arriba",
     "placeholder": "POR DEFINIR"
   },
@@ -57,9 +60,9 @@
         "members": [
           "Ana Sofía Urrutia",
           "CEO y brand strategist",
-          "Equipo de producción audiovisual"
+          "Daniel Colin · socio desarrollador",
+          "Renzu Media · producción audiovisual"
         ],
-        "placeholderRole": "Socio desarrollador",
         "operatingSince": "En operación desde nov 2025"
       },
       "clientes": {
@@ -148,53 +151,90 @@
     "personas": [
       {
         "variant": "meet",
-        "accentLine": "estrategia",
         "headlineLine1": "Conoce a",
         "headlineLine2": "la estratega",
         "sticker": "Hola, soy Ana Sofía",
         "stickerLine": "marca",
         "note": "Detrás de cada campaña hay alguien que preguntó «¿y por qué?» cinco veces. Esa soy yo.",
-        "photoPending": "POR DEFINIR: foto recortada de Ana Sofía",
         "role": "Estrategia y marca",
         "name": "Ana Sofía Urrutia",
         "bio": "CEO y brand strategist. Diagnóstico, estrategia, identidad de marca y automatización con Make. Lleva la relación con cada cliente.",
         "tags": [
-          { "n": 1, "label": "estrategia", "line": "estrategia" },
-          { "n": 6, "label": "marca", "line": "marca" },
-          { "n": 4, "label": "automatización", "line": "automatizacion" }
-        ]
+          {
+            "n": 1,
+            "label": "estrategia",
+            "line": "estrategia"
+          },
+          {
+            "n": 6,
+            "label": "marca",
+            "line": "marca"
+          },
+          {
+            "n": 4,
+            "label": "automatización",
+            "line": "automatizacion"
+          }
+        ],
+        "stickerTop": "37%",
+        "stickerRight": "4%",
+        "notaTop": "47%",
+        "photo": {
+          "src": "/portafolio/equipo/ana-sofia-urrutia.png",
+          "width": 323,
+          "height": 907
+        }
       },
       {
         "variant": "nombre",
         "wordmark": "código.",
-        "sticker": "Hola, soy el socio dev",
+        "sticker": "Hola, soy Daniel",
         "stickerLine": "desarrollo",
-        "propsLabel": "manos con props: teclado, laptop, celular",
         "note": "Si tu WhatsApp, tu CRM y tu ERP se entienden, pasaron por aquí.",
-        "photoPending": "POR DEFINIR: foto del socio desarrollador",
         "role": "Desarrollo",
-        "name": "Socio desarrollador",
-        "bio": "Chatbots, apps e integraciones con CRMs y ERPs.",
-        "bioPending": "POR DEFINIR: nombre y perfil",
+        "name": "Daniel Colin",
+        "bio": "Socio desarrollador. Chatbots, apps e integraciones con CRMs y ERPs.",
         "tags": [
-          { "n": 5, "label": "desarrollo", "line": "desarrollo" },
-          { "n": 3, "label": "IA", "line": "ia" }
-        ]
+          {
+            "n": 5,
+            "label": "desarrollo",
+            "line": "desarrollo"
+          },
+          {
+            "n": 3,
+            "label": "IA",
+            "line": "ia"
+          }
+        ],
+        "photo": {
+          "src": "/portafolio/equipo/daniel-colin.png",
+          "width": 469,
+          "height": 779
+        }
       },
       {
         "variant": "meet",
-        "accentLine": "contenido",
         "headlineLine1": "Conoce a",
         "headlineLine2": "producción",
-        "sticker": "Hola, somos el equipo",
-        "stickerLine": "contenido",
+        "sticker": "Hola, somos Renzu Media",
+        "stickerLine": "marca",
         "note": "Cada toma buena tiene diez que nadie vio. Nosotros sí las vimos.",
-        "photoPending": "POR DEFINIR: foto del equipo en set",
         "role": "Producción",
-        "name": "Equipo audiovisual",
-        "bio": "Video, fotografía y edición. Video híbrido: creatividad humana con herramientas de IA.",
-        "bioPending": "POR DEFINIR: nombres",
-        "tags": [{ "n": 2, "label": "contenido", "line": "contenido" }]
+        "name": "Renzu Media",
+        "bio": "Equipo audiovisual. Video, fotografía y edición. Video híbrido: creatividad humana con herramientas de IA.",
+        "tags": [
+          {
+            "n": 2,
+            "label": "contenido",
+            "line": "contenido"
+          }
+        ],
+        "photo": {
+          "src": "/portafolio/equipo/renzu-media.png",
+          "width": 626,
+          "height": 394,
+          "wide": true
+        }
       }
     ],
     "herramientas": {
@@ -293,39 +333,13 @@
           { "label": "Manual de marca", "dato": "MA·04" }
         ]
       }
-    ],
-    "pricing": {
-      "principal": {
-        "eyebrow": "Recomendado",
-        "title": "Membresía mensual",
-        "items": [
-          "Análisis continuo de tu marketing",
-          "Generación de ideas y gestión de redes",
-          "Integración de IA en tu operación",
-          "Junta semanal de una hora y reporte de avances"
-        ],
-        "pricingLabel": "Inversión",
-        "pricingPending": "POR DEFINIR: niveles y precio"
-      },
-      "proyecto": {
-        "eyebrow": "Por proyecto",
-        "title": "Proyecto puntual",
-        "items": [
-          "Identidad de marca",
-          "Chatbot de WhatsApp",
-          "CRM con automatizaciones",
-          "App o integración a la medida"
-        ],
-        "pricingLabel": "Inversión",
-        "pricingPending": "POR DEFINIR: alcance y precio"
-      }
-    }
+    ]
   },
 
   "casos": {
     "senal": { "label": "Casos de estudio" },
     "headline": "Trabajo reciente",
-    "caption": "Cuatro líneas de trabajo. Estrategia, marketing y contenido, IA y automatización, software e integraciones.",
+    "caption": "Proyectos que combinan estrategia, contenido, IA, automatización y desarrollo. Cada uno lleva las líneas que usó.",
     "indice": [
       {
         "n": 1,
@@ -345,14 +359,14 @@
         "n": 3,
         "line": "ia",
         "label": "IA y automatización",
-        "sublabel": "5 proyectos",
+        "sublabel": "4 proyectos",
         "href": "#cat-ia"
       },
       {
         "n": 4,
         "line": "desarrollo",
         "label": "Software e integraciones",
-        "sublabel": "8 proyectos",
+        "sublabel": "9 proyectos",
         "href": "#cat-desarrollo"
       }
     ],
@@ -366,20 +380,61 @@
           "clientName": "Hergom Chimenea",
           "labelMeta": "Grupo BLOCK · 2026",
           "tags": [
-            { "n": 1, "label": "estrategia", "line": "estrategia" },
-            { "n": 3, "label": "IA", "line": "ia" },
-            { "n": 4, "label": "automatización", "line": "automatizacion" }
+            {
+              "n": 1,
+              "label": "estrategia",
+              "line": "estrategia"
+            },
+            {
+              "n": 3,
+              "label": "IA",
+              "line": "ia"
+            },
+            {
+              "n": 4,
+              "label": "automatización",
+              "line": "automatizacion"
+            }
           ],
           "lead": "Una marca de chimeneas con muchas preguntas y pocas compras. Separamos su venta en dos rutas.",
-          "reto": "Muchos clientes se quejaban del precio y pocos terminaban comprando.",
-          "solucion": "Consumidor final: WhatsApp con catálogo que filtra a los clientes con más interés y se los pasa al dueño. Hoteles y arquitectos: posicionamiento como piezas de diseñador, sitio tipo portafolio y campañas en Google Ads y LinkedIn.",
-          "resultadoPending": "POR DEFINIR: cifra o testimonio",
-          "photos": [
-            "showroom y catálogo",
-            "atención por whatsapp",
-            "pieza instalada en hotel",
-            "render para arquitectos"
-          ]
+          "reto": "Distinguir a los clientes que sí estaban interesados en el producto de los que solo buscaban el catálogo, para limitar la atención del equipo a quienes realmente necesitaban seguimiento.",
+          "solucion": "Implementación de un chatbot en WhatsApp que contesta a los clientes de forma automatizada y sabe cuándo pasarlos al equipo, cuando hay un interés real.",
+          "resultado": "Antes la primera respuesta tardaba una mediana de 3.4 horas, y un cliente esperó casi 6 días. Ahora todos reciben respuesta en menos de un minuto, a cualquier hora: el chatbot en WhatsApp contesta las preguntas del cliente de inmediato, incluso fuera del horario de atención.",
+          "lineStrokes": ["estrategia", "ia"],
+          "media": {
+            "kind": "tels",
+            "ariaLabel": "Capturas del chatbot de Hergom Chimenea en WhatsApp, con teléfonos y nombres tachados",
+            "items": [
+              {
+                "src": "/portafolio/casos/hergom-1-chats.jpg",
+                "alt": "Bandeja de WhatsApp Business de Hergom con varias conversaciones atendidas por la IA. Teléfonos y nombres tachados",
+                "label": "Bandeja",
+                "width": 708,
+                "height": 1259
+              },
+              {
+                "src": "/portafolio/casos/hergom-2-consulta.jpg",
+                "alt": "Un cliente pide el catálogo y la IA responde al instante con los tipos de chimenea. Teléfonos y nombres tachados",
+                "label": "Primera respuesta",
+                "width": 708,
+                "height": 1259
+              },
+              {
+                "src": "/portafolio/casos/hergom-3-filtro.jpg",
+                "alt": "La IA pregunta tipo y combustible para enviar el catálogo correcto. Teléfonos y nombres tachados",
+                "label": "Filtro",
+                "width": 708,
+                "height": 1259
+              },
+              {
+                "src": "/portafolio/casos/hergom-4-cotizacion.jpg",
+                "alt": "Ante una duda de cotización, la IA responde y pasa al cliente con el equipo. Teléfonos y nombres tachados",
+                "label": "Paso al equipo",
+                "width": 708,
+                "height": 1259
+              }
+            ]
+          }
         },
         {
           "id": "caso-lazona",
@@ -387,34 +442,120 @@
           "clientName": "La Zona",
           "labelMeta": "Bienes raíces · 2026",
           "tags": [
-            { "n": 2, "label": "contenido", "line": "contenido" },
-            { "n": 3, "label": "IA", "line": "ia" },
-            { "n": 4, "label": "automatización", "line": "automatizacion" }
+            {
+              "n": 2,
+              "label": "contenido",
+              "line": "contenido"
+            },
+            {
+              "n": 3,
+              "label": "IA",
+              "line": "ia"
+            },
+            {
+              "n": 4,
+              "label": "automatización",
+              "line": "automatizacion"
+            }
           ],
-          "lead": "Recorridos de casas narrados en reels, con muebles simulados por IA cuarto por cuarto.",
+          "lead": "Recorridos de casas narrados en reels que mezclan la toma real con ambientación por IA, cuarto por cuarto.",
           "reto": "Mostrar casas vacías de forma que el comprador se imagine viviendo ahí.",
           "solucion": "Serie mensual de reels con recorrido narrado. Medimos vistas y conversaciones, ajustamos el guion y sumamos una respuesta automática por palabra clave en Make.",
-          "resultadoPending": "POR DEFINIR: cifra o testimonio",
-          "photos": [
-            "casa vacía, toma original",
-            "mismo cuarto con muebles por IA",
-            "grabación del recorrido"
-          ]
+          "resultado": "De 700 a 4,500 vistas por video, contra una media de 100 a 400 vistas del contenido anterior.",
+          "lineStrokes": ["contenido", "papel"],
+          "media": {
+            "kind": "videos",
+            "ariaLabel": "Videos del caso La Zona: patio, sala y comedor, con realidad mezclada con IA",
+            "items": [
+              {
+                "src": "/portafolio/video/lazona-1-patio.mp4",
+                "poster": "/portafolio/video/lazona-1-patio.jpg",
+                "alt": "Transformación del patio: recorrido real con ambientación por IA",
+                "label": "Patio"
+              },
+              {
+                "src": "/portafolio/video/lazona-2-sala.mp4",
+                "poster": "/portafolio/video/lazona-2-sala.jpg",
+                "alt": "Transformación de la sala: recorrido real con ambientación por IA",
+                "label": "Sala"
+              },
+              {
+                "src": "/portafolio/video/lazona-3-comedor.mp4",
+                "poster": "/portafolio/video/lazona-3-comedor.jpg",
+                "alt": "Transformación del comedor: recorrido real con ambientación por IA",
+                "label": "Comedor"
+              }
+            ]
+          }
         },
         {
           "id": "caso-eurocantos",
           "clientName": "Eurocantos",
           "labelMeta": "2026",
           "tags": [
-            { "n": 3, "label": "IA", "line": "ia" },
-            { "n": 4, "label": "automatización", "line": "automatizacion" },
-            { "n": 5, "label": "desarrollo", "line": "desarrollo" }
+            {
+              "n": 1,
+              "label": "estrategia",
+              "line": "estrategia"
+            },
+            {
+              "n": 4,
+              "label": "automatización",
+              "line": "automatizacion"
+            },
+            {
+              "n": 5,
+              "label": "desarrollo",
+              "line": "desarrollo"
+            }
           ],
-          "lead": "Un equipo de ventas que pasaba el día respondiendo lo mismo a sus clientes de siempre.",
-          "reto": "Pocos leads nuevos y respuestas lentas en Facebook y WhatsApp, incluso en anuncios pagados.",
-          "solucion": "Chatbot de WhatsApp conectado a Contpaqi que reconoce a clientes frecuentes, recuerda sus preferencias y recomienda productos del catálogo. Ventas se enfoca en conseguir clientes nuevos.",
-          "resultadoPending": "POR DEFINIR: estado y cifra",
-          "photos": ["equipo de ventas", "chat con cliente frecuente", "catálogo de contpaqi"]
+          "lead": "Un almacén y un equipo de ventas que trabajaban sin ver lo mismo.",
+          "reto": "Falta de coordinación entre el equipo de almacén y el de ventas.",
+          "solucion": "Primero mapeamos el flujo de datos de punta a punta: del lead al pedido, la factura, las rutas y el cierre. Con ese plano, reestructuramos su inventario y creamos un portal en común en Monday.com donde almacén y ventas ven el catálogo, los pedidos y las rutas de entrega.",
+          "resultado": "Una plataforma en común y mayor control del flujo interno de la empresa.",
+          "lineStrokes": ["desarrollo", "ia"],
+          "media": {
+            "kind": "capturas",
+            "ariaLabel": "Capturas del caso Eurocantos. Desliza para ver más",
+            "ampliar": "ver diagrama completo ↗",
+            "items": [
+              {
+                "src": "/portafolio/casos/eurocantos-0-planeacion.jpg",
+                "alt": "Diagrama de flujo de datos de Eurocantos: del lead en redes y WhatsApp a cotización, pedido, prefactura, finanzas y factura; preparación del pedido, rutas y confirmación de entrega; cierre, postventa e indicadores en Monday",
+                "label": "Planeación",
+                "width": 2252,
+                "height": 1517
+              },
+              {
+                "src": "/portafolio/casos/eurocantos-1-inventario.jpg",
+                "alt": "Inventario reestructurado en Monday.com",
+                "label": "Inventario",
+                "width": 1400,
+                "height": 875
+              },
+              {
+                "src": "/portafolio/casos/eurocantos-2-catalogo.jpg",
+                "alt": "Catálogo con alertas de stock crítico",
+                "label": "Catálogo",
+                "width": 1400,
+                "height": 875
+              },
+              {
+                "src": "/portafolio/casos/eurocantos-3-pedido.jpg",
+                "alt": "Construcción de pedido con datos fiscales y logística",
+                "label": "Pedido",
+                "width": 1400,
+                "height": 875
+              },
+              {
+                "src": "/portafolio/casos/eurocantos-4-rutas.jpg",
+                "alt": "Tablero de rutas y entregas por horario",
+                "label": "Rutas",
+                "width": 1400,
+                "height": 875
+              }
+            ]
+          }
         }
       ]
     },
@@ -423,114 +564,411 @@
       "title": "Marketing, contenido y posicionamiento",
       "caption": "Marca, contenido y producción. Aquí vive el trabajo del equipo de producción.",
       "disciplinas": [
-        { "n": "01", "title": "Estrategia de marketing y comunicación" },
-        { "n": "02", "title": "Branding y posicionamiento de marca" },
-        { "n": "03", "title": "Dirección creativa y desarrollo de conceptos" },
-        { "n": "04", "title": "Producción audiovisual" },
-        { "n": "05", "title": "Fotografía y video" },
-        { "n": "06", "title": "Edición y postproducción" },
-        { "n": "07", "title": "Creación de contenido para redes sociales" },
-        { "n": "08", "title": "Contenido publicitario y comercial" },
+        {
+          "n": "01",
+          "title": "Estrategia de marketing y comunicación"
+        },
+        {
+          "n": "02",
+          "title": "Branding y posicionamiento de marca"
+        },
+        {
+          "n": "03",
+          "title": "Dirección creativa y desarrollo de conceptos"
+        },
+        {
+          "n": "04",
+          "title": "Producción audiovisual"
+        },
+        {
+          "n": "05",
+          "title": "Fotografía y video"
+        },
+        {
+          "n": "06",
+          "title": "Edición y postproducción"
+        },
+        {
+          "n": "07",
+          "title": "Creación de contenido para redes sociales"
+        },
+        {
+          "n": "08",
+          "title": "Contenido publicitario y comercial"
+        },
         {
           "n": "09",
-          "title": "Animación y recursos visuales",
-          "pending": "POR CONFIRMAR: si forma parte de los servicios del equipo"
+          "title": "Animación y recursos visuales"
         }
       ],
       "showcase": {
-        "label": "Equipo de producción",
+        "label": "Producción · Renzu Media",
         "title": "Producción y trabajos",
-        "filtros": {
-          "todo": "Todo",
-          "propia": "Producción propia",
-          "direccion": "Dirección creativa",
-          "externa": "Coordinación externa"
-        },
+        "todo": "Todo",
         "tipos": [
           {
-            "tipo": "propia",
-            "label": "Producción propia",
-            "desc": "Grabamos, editamos y entregamos con nuestro equipo."
+            "tipo": "retratos",
+            "label": "Retratos",
+            "desc": "Retratos profesionales personalizados, en estudio o en locación.",
+            "line": "contenido"
           },
           {
-            "tipo": "direccion",
-            "label": "Dirección creativa",
-            "desc": "Definimos el concepto y dirigimos. Produce otro equipo."
+            "tipo": "empresarial",
+            "label": "Empresarial",
+            "desc": "Retratos ejecutivos, cobertura de eventos de integración y retratos del personal.",
+            "line": "marca"
           },
           {
-            "tipo": "externa",
-            "label": "Coordinación externa",
-            "desc": "Coordinamos proveedores externos de principio a fin."
+            "tipo": "inmobiliaria",
+            "label": "Inmobiliaria",
+            "desc": "Fotografía inmobiliaria para Airbnb.",
+            "line": "desarrollo"
+          },
+          {
+            "tipo": "deportivos",
+            "label": "Eventos deportivos",
+            "desc": "Cobertura de eventos deportivos.",
+            "line": "ia"
+          },
+          {
+            "tipo": "producto",
+            "label": "Producto",
+            "desc": "Producto para cafeterías, restaurantes y agencias automotrices.",
+            "line": "papel"
           }
         ],
         "frames": [
-          { "tipo": "propia", "caption": "Producción propia · 01" },
-          { "tipo": "direccion", "caption": "Dirección creativa · 02" },
-          { "tipo": "externa", "caption": "Coordinación externa · 03" },
-          { "tipo": "propia", "caption": "Producción propia · 04" },
-          { "tipo": "direccion", "caption": "Dirección creativa · 05" },
-          { "tipo": "externa", "caption": "Coordinación externa · 06" }
+          {
+            "tipo": "retratos",
+            "caption": "Retratos · 01",
+            "src": "/portafolio/produccion/renzu-retratos-01-chef-cuchillos.jpg",
+            "alt": "Retrato de una chef con uniforme blanco cruzando dos cuchillos",
+            "width": 901,
+            "height": 601,
+            "wide": true
+          },
+          {
+            "tipo": "retratos",
+            "caption": "Retratos · 02",
+            "src": "/portafolio/produccion/renzu-retratos-02-taekwondo.jpg",
+            "alt": "Retrato de un instructor de taekwondo con dobok y cinta negra",
+            "width": 600,
+            "height": 900
+          },
+          {
+            "tipo": "retratos",
+            "caption": "Retratos · 03",
+            "src": "/portafolio/produccion/renzu-retratos-03-ejecutivo-estudio.jpg",
+            "alt": "Retrato en estudio de un profesional con camisa blanca de empresa",
+            "width": 600,
+            "height": 900
+          },
+          {
+            "tipo": "retratos",
+            "caption": "Retratos · 04",
+            "src": "/portafolio/produccion/renzu-retratos-04-ejecutivo-locacion.jpg",
+            "alt": "Retrato en locación de un hombre con saco sentado en una sala",
+            "width": 900,
+            "height": 600,
+            "wide": true
+          },
+          {
+            "tipo": "retratos",
+            "caption": "Retratos · 05",
+            "src": "/portafolio/produccion/renzu-retratos-05-piloto.jpg",
+            "alt": "Retrato de una piloto con casco y traje de carreras sobre fondo azul",
+            "width": 900,
+            "height": 600,
+            "wide": true
+          },
+          {
+            "tipo": "empresarial",
+            "caption": "Empresarial · 01",
+            "src": "/portafolio/produccion/renzu-empresarial-01-equipo-corporativo.jpg",
+            "alt": "Foto grupal de un equipo corporativo con uniforme blanco frente a un edificio",
+            "width": 900,
+            "height": 600,
+            "wide": true
+          },
+          {
+            "tipo": "empresarial",
+            "caption": "Empresarial · 02",
+            "src": "/portafolio/produccion/renzu-empresarial-02-director-estudio.jpg",
+            "alt": "Retrato ejecutivo de un directivo con traje oscuro en estudio",
+            "width": 600,
+            "height": 900
+          },
+          {
+            "tipo": "empresarial",
+            "caption": "Empresarial · 03",
+            "src": "/portafolio/produccion/renzu-empresarial-03-director-oficina.jpg",
+            "alt": "Retrato ejecutivo de un directivo en su oficina",
+            "width": 600,
+            "height": 900
+          },
+          {
+            "tipo": "empresarial",
+            "caption": "Empresarial · 04",
+            "src": "/portafolio/produccion/renzu-empresarial-04-evento-integracion.jpg",
+            "alt": "Foto grupal de un evento de integración al aire libre",
+            "width": 900,
+            "height": 600,
+            "wide": true
+          },
+          {
+            "tipo": "inmobiliaria",
+            "caption": "Inmobiliaria · 01",
+            "src": "/portafolio/produccion/renzu-inmobiliaria-01-sala-comedor.jpg",
+            "alt": "Sala y comedor de un departamento al atardecer con vista a la ciudad",
+            "width": 900,
+            "height": 602,
+            "wide": true
+          },
+          {
+            "tipo": "inmobiliaria",
+            "caption": "Inmobiliaria · 02",
+            "src": "/portafolio/produccion/renzu-inmobiliaria-02-alberca.jpg",
+            "alt": "Alberca infinita en la azotea al anochecer",
+            "width": 609,
+            "height": 900
+          },
+          {
+            "tipo": "inmobiliaria",
+            "caption": "Inmobiliaria · 03",
+            "src": "/portafolio/produccion/renzu-inmobiliaria-03-torre-atardecer.jpg",
+            "alt": "Torre residencial a contraluz al atardecer",
+            "width": 609,
+            "height": 900
+          },
+          {
+            "tipo": "inmobiliaria",
+            "caption": "Inmobiliaria · 04",
+            "src": "/portafolio/produccion/renzu-inmobiliaria-04-recamara.jpg",
+            "alt": "Recámara de un departamento con vista nocturna a la ciudad",
+            "width": 900,
+            "height": 600,
+            "wide": true
+          },
+          {
+            "tipo": "deportivos",
+            "caption": "Eventos deportivos · 01",
+            "src": "/portafolio/produccion/renzu-deportivos-01-medio-maraton.jpg",
+            "alt": "Corredores en la salida de un medio maratón",
+            "width": 900,
+            "height": 600,
+            "wide": true
+          },
+          {
+            "tipo": "deportivos",
+            "caption": "Eventos deportivos · 02",
+            "src": "/portafolio/produccion/renzu-deportivos-02-salida.jpg",
+            "alt": "Corredores cruzando el arco de salida de una carrera",
+            "width": 609,
+            "height": 900
+          },
+          {
+            "tipo": "deportivos",
+            "caption": "Eventos deportivos · 03",
+            "src": "/portafolio/produccion/renzu-deportivos-03-meta.jpg",
+            "alt": "Corredor celebrando de rodillas al terminar una carrera",
+            "width": 600,
+            "height": 900
+          },
+          {
+            "tipo": "deportivos",
+            "caption": "Eventos deportivos · 04",
+            "src": "/portafolio/produccion/renzu-deportivos-04-corredores.jpg",
+            "alt": "Dos corredores con número de competidor caminando antes de la carrera",
+            "width": 900,
+            "height": 600,
+            "wide": true
+          },
+          {
+            "tipo": "producto",
+            "caption": "Producto · 01",
+            "src": "/portafolio/produccion/renzu-producto-01-bebida.jpg",
+            "alt": "Bebida preparada con chamoy y escarchado sobre fondo oscuro",
+            "width": 600,
+            "height": 900
+          },
+          {
+            "tipo": "producto",
+            "caption": "Producto · 02",
+            "src": "/portafolio/produccion/renzu-producto-02-affogato.jpg",
+            "alt": "Affogato con un auto deportivo amarillo de fondo",
+            "width": 901,
+            "height": 600,
+            "wide": true
+          },
+          {
+            "tipo": "producto",
+            "caption": "Producto · 03",
+            "src": "/portafolio/produccion/renzu-producto-03-fotolibro.jpg",
+            "alt": "Fotolibro de boda sobre una mesa con plantas",
+            "width": 900,
+            "height": 600,
+            "wide": true
+          },
+          {
+            "tipo": "producto",
+            "caption": "Producto · 04",
+            "src": "/portafolio/produccion/renzu-producto-04-auto-estudio.jpg",
+            "alt": "Auto convertible en un estudio con humo y luz azul",
+            "width": 801,
+            "height": 1200
+          },
+          {
+            "tipo": "producto",
+            "caption": "Producto · 05",
+            "src": "/portafolio/produccion/renzu-producto-05-auto-bosque.jpg",
+            "alt": "Auto deportivo azul en un camino de bosque",
+            "width": 600,
+            "height": 900
+          },
+          {
+            "tipo": "producto",
+            "caption": "Producto · 06",
+            "src": "/portafolio/produccion/renzu-producto-06-camioneta-bosque.jpg",
+            "alt": "Camioneta en el bosque con un perro asomado por el quemacocos",
+            "width": 755,
+            "height": 1200
+          }
         ]
       }
     },
     "ia": {
-      "label": "Línea 3 · 5 proyectos",
+      "label": "Línea 3 · 4 proyectos",
       "title": "Inteligencia artificial y automatización",
       "caption": "Agentes, pipelines y flujos que hacen el trabajo repetitivo por ti.",
       "proyectos": [
         {
           "id": "proy-pathos",
-          "wide": true,
+          "name": "PATHOS",
+          "kindLabel": "Biotech · AI",
           "tagString": "ia",
-          "indexCode": "3.1",
-          "name": "Pathos",
-          "leadPending": "POR DEFINIR: qué es, para quién y qué resuelve",
-          "stackPending": "POR DEFINIR: stack",
-          "resultadoPending": "POR DEFINIR: resultado o métrica"
-        },
-        {
-          "id": "proy-trainon",
-          "wide": true,
-          "tagString": "ia",
-          "indexCode": "3.2",
-          "name": "TrainOn",
-          "leadPending": "POR DEFINIR: qué es, para quién y qué resuelve",
-          "stackPending": "POR DEFINIR: stack",
-          "resultadoPending": "POR DEFINIR: resultado o métrica"
+          "indexCode": "imagen ilustrativa",
+          "lead": "Empresa de biotecnología en etapa clínica que utiliza inteligencia artificial, datos multimodales y modelado biológico para transformar el desarrollo de terapias oncológicas de precisión mediante alianzas estratégicas con compañías biofarmacéuticas.",
+          "images": [
+            {
+              "src": "/portafolio/proyectos/ia-pathos.jpg",
+              "alt": "Ilustración: investigadora en un laboratorio de oncología revisando estructuras de proteínas en pantalla",
+              "width": 720,
+              "height": 315,
+              "position": "center"
+            }
+          ],
+          "fields": [
+            {
+              "dt": "Para quién",
+              "dd": "Empresas biofarmacéuticas, investigadores y organizaciones involucradas en el desarrollo de terapias oncológicas."
+            },
+            {
+              "dt": "Participación",
+              "dd": "Daniel formó parte del equipo de programación de PATHOS, participando en el desarrollo de la inteligencia artificial y la programación del código detrás de su tecnología."
+            },
+            {
+              "dt": "Resultado",
+              "dd": "Contribución al desarrollo tecnológico de una plataforma de inteligencia artificial aplicada a la investigación y desarrollo de oncología de precisión."
+            }
+          ],
+          "wide": true
         },
         {
           "id": "proy-prospectos",
-          "tagString": "automatización",
-          "indexCode": "3.3",
           "name": "Pipeline de generación de prospectos",
-          "leadPending": "POR DEFINIR: qué es, para quién y qué resuelve",
-          "stackPending": "POR DEFINIR: stack",
-          "resultadoPending": "POR DEFINIR: resultado o métrica"
+          "kindLabel": "automatización",
+          "tagString": "ia",
+          "indexCode": "imagen ilustrativa",
+          "lead": "Sistema de automatización para estructurar y optimizar la captación, registro y seguimiento de prospectos.",
+          "images": [
+            {
+              "src": "/portafolio/proyectos/ia-prospectos.jpg",
+              "alt": "Ilustración: equipo de ventas revisando un pipeline de prospectos en pantalla",
+              "width": 720,
+              "height": 315,
+              "position": "center"
+            }
+          ],
+          "fields": [
+            {
+              "dt": "Para quién",
+              "dd": "Empresas que buscan profesionalizar su proceso comercial."
+            },
+            {
+              "dt": "Resultado",
+              "dd": "Pipeline comercial estructurado y mayor trazabilidad del seguimiento de prospectos."
+            }
+          ],
+          "wide": true
         },
         {
           "id": "proy-comfyui",
-          "tagString": "ia · automatización",
-          "indexCode": "3.4",
           "name": "Automatización con ComfyUI",
-          "leadPending": "POR DEFINIR: qué es, para quién y qué resuelve",
-          "stack": "ComfyUI",
-          "stackPending": "POR DEFINIR: resto del stack",
-          "resultadoPending": "POR DEFINIR: resultado o métrica"
+          "kindLabel": "ia · automatización",
+          "tagString": "ia",
+          "indexCode": "imagen ilustrativa",
+          "lead": "Implementación de flujos de trabajo visuales mediante ComfyUI para automatizar procesos de generación y manipulación de contenido con inteligencia artificial.",
+          "images": [
+            {
+              "src": "/portafolio/proyectos/ia-comfyui.jpg",
+              "alt": "Ilustración: diseñadora trabajando con un flujo visual de nodos que genera imágenes con IA",
+              "width": 720,
+              "height": 315,
+              "position": "center"
+            }
+          ],
+          "fields": [
+            {
+              "dt": "Para quién",
+              "dd": "Equipos creativos, agencias y empresas que buscan integrar IA en sus procesos audiovisuales."
+            },
+            {
+              "dt": "Stack",
+              "dd": "ComfyUI"
+            },
+            {
+              "dt": "Resultado",
+              "dd": "Flujos de generación visual estructurados y reutilizables."
+            }
+          ],
+          "wide": true
         },
         {
           "id": "proy-mcp",
-          "tagString": "ia · integraciones",
-          "indexCode": "3.5",
           "name": "Agentes de IA e integraciones MCP",
-          "leadPending": "POR DEFINIR: qué es, para quién y qué resuelve",
-          "stack": "Model Context Protocol (MCP)",
-          "stackPending": "POR DEFINIR: resto del stack",
-          "resultadoPending": "POR DEFINIR: resultado o métrica"
+          "kindLabel": "ia · integraciones",
+          "tagString": "ia",
+          "indexCode": "imagen ilustrativa",
+          "lead": "Desarrollo de agentes de inteligencia artificial conectados con herramientas, fuentes de información y servicios externos mediante integraciones MCP.",
+          "images": [
+            {
+              "src": "/portafolio/proyectos/ia-mcp.jpg",
+              "alt": "Ilustración: desarrollador con un asistente de IA conectado a varias herramientas",
+              "width": 720,
+              "height": 315,
+              "position": "center"
+            }
+          ],
+          "fields": [
+            {
+              "dt": "Para quién",
+              "dd": "Empresas que buscan conectar sus herramientas y ampliar las capacidades de sus agentes de IA."
+            },
+            {
+              "dt": "Stack",
+              "dd": "Model Context Protocol (MCP), agentes de IA"
+            },
+            {
+              "dt": "Resultado",
+              "dd": "Ecosistemas de herramientas conectadas que permiten ampliar las capacidades operativas de los agentes."
+            }
+          ],
+          "wide": true
         }
       ]
     },
     "desarrollo": {
-      "label": "Línea 4 · 8 proyectos",
+      "label": "Línea 4 · 9 proyectos",
       "title": "Desarrollo de software e integraciones",
       "caption": "Apps, software a la medida, APIs e integraciones entre los sistemas que ya usas.",
       "grupos": [
@@ -539,34 +977,164 @@
           "proyectos": [
             {
               "id": "proy-dopme",
+              "name": "DopMe",
               "kindLabel": "App",
               "tagString": "app",
-              "indexCode": "4.1",
-              "name": "DopMe",
+              "indexCode": "01",
               "lead": "Aplicación para adopción de perros que conecta a quienes quieren adoptar con rescatistas.",
-              "leadPending": "POR DEFINIR: alcance del desarrollo y resultado",
-              "stackPending": "POR DEFINIR: stack",
-              "resultadoPending": "POR DEFINIR: resultado o métrica"
+              "images": [
+                {
+                  "src": "/portafolio/proyectos/dopme-sitio.jpg",
+                  "alt": "Sitio de DopMi: adopciones, casos urgentes y rescatistas en una sola app",
+                  "width": 1667,
+                  "height": 909
+                }
+              ],
+              "fields": [
+                {
+                  "dt": "Resultado",
+                  "dd": "Aplicación funcional para usuarios."
+                }
+              ]
             },
             {
               "id": "proy-ticketsaver",
+              "name": "TicketSaver",
               "kindLabel": "App",
               "tagString": "app",
-              "indexCode": "4.2",
-              "name": "TicketSaver",
-              "leadPending": "POR DEFINIR: qué es, para quién y qué resuelve",
-              "stackPending": "POR DEFINIR: stack",
-              "resultadoPending": "POR DEFINIR: resultado o métrica"
+              "indexCode": "02",
+              "lead": "Plataforma para la compra de boletos para conciertos de diferentes artistas.",
+              "images": [
+                {
+                  "src": "/portafolio/proyectos/ticketsaver-sitio.jpg",
+                  "alt": "Sitio de TicketSaver: cartelera de eventos con búsqueda por artista y categorías",
+                  "width": 1842,
+                  "height": 910
+                }
+              ],
+              "fields": [
+                {
+                  "dt": "Resultado",
+                  "dd": "Plataforma de e-commerce de productos digitales con gestión de tickets, pedidos y pagos."
+                }
+              ],
+              "dark": true
             },
             {
               "id": "proy-candylabs",
+              "name": "CandyLabs",
               "kindLabel": "App",
               "tagString": "app",
-              "indexCode": "4.3",
-              "name": "CandyLabs",
-              "leadPending": "POR DEFINIR: qué es, para quién y qué resuelve",
-              "stackPending": "POR DEFINIR: stack",
-              "resultadoPending": "POR DEFINIR: resultado o métrica"
+              "indexCode": "03",
+              "lead": "Plataforma Web3 de coleccionables digitales (NFTs) modulares enfocada en la apertura de sobres sorpresa y la personalización de avatares. Funciona bajo la dinámica de «Mint, Reveal, Repeat»: en lugar de comprar un personaje cerrado, adquieres paquetes de rasgos individuales que luego puedes combinar.",
+              "images": [
+                {
+                  "src": "/portafolio/proyectos/candylabs-1-inicio.jpg",
+                  "alt": "CandyLabs: inicio con colecciones destacadas de NFTs",
+                  "width": 1917,
+                  "height": 805
+                },
+                {
+                  "src": "/portafolio/proyectos/candylabs-2-editor.jpg",
+                  "alt": "CandyLabs: editor para equipar rasgos a tus NFTs al conectar tu wallet",
+                  "width": 1887,
+                  "height": 882
+                }
+              ],
+              "fields": [
+                {
+                  "dt": "Cómo funciona",
+                  "items": [
+                    {
+                      "b": "Sobres (Packs):",
+                      "t": "paquetes temáticos con aleatoriedad verificable (VRF) que garantiza probabilidades justas."
+                    },
+                    {
+                      "b": "Rarezas:",
+                      "t": "cada rasgo (pelo, ojos, ropa, accesorios, fondos) tiene un nivel, de Common hasta Ultimate Grail."
+                    },
+                    {
+                      "b": "Builder y Fusions:",
+                      "t": "equipar y cambiar rasgos del avatar en tiempo real, o fusionar elementos para crear piezas nuevas."
+                    }
+                  ]
+                },
+                {
+                  "dt": "Para quién",
+                  "items": [
+                    {
+                      "t": "Coleccionistas y usuarios de Web3 con wallet que buscan activos digitales con autocustodia."
+                    },
+                    {
+                      "t": "Aficionados a las mecánicas de gacha y sobres coleccionables."
+                    },
+                    {
+                      "t": "Comunidades de avatares (PFP) que quieren cambiar su identidad digital sin quedarse con una sola imagen."
+                    }
+                  ]
+                },
+                {
+                  "dt": "Resultado",
+                  "dd": "Un avatar digital dinámico y totalmente personalizable en la billetera del usuario: un inventario de piezas intercambiables que se reconfigura en segundos y se refleja en galerías, juegos o mercados compatibles."
+                }
+              ],
+              "dark": true,
+              "alterna": true
+            },
+            {
+              "id": "proy-trainon",
+              "name": "TrainOn",
+              "kindLabel": "App",
+              "tagString": "app",
+              "indexCode": "04",
+              "lead": "La aplicación para miembros de TrainOn permite a los entusiastas del fitness gestionar su trayectoria deportiva sin complicaciones. Reserva clases, realiza pagos, registra tus entrenamientos y accede a información personalizada, todo en una plataforma intuitiva.",
+              "images": [
+                {
+                  "src": "/portafolio/proyectos/trainon-app.jpg",
+                  "alt": "App de TrainOn: inicio con meta de asistencia, mensajes con entrenadores, calendario de sesiones y plan de membresía",
+                  "width": 2286,
+                  "height": 1000,
+                  "fit": "contain"
+                }
+              ],
+              "fields": [
+                {
+                  "dt": "Para quién",
+                  "dd": "Gimnasios, estudios y entrenadores. Se integra con las herramientas de gestión de TrainOn, impulsadas por inteligencia artificial, para fomentar la participación y la retención."
+                },
+                {
+                  "dt": "Funciones",
+                  "dd": "Programación de actividades en tiempo real, registro de acceso seguro y notificaciones personalizadas."
+                }
+              ],
+              "dark": true
+            },
+            {
+              "id": "proy-yoga",
+              "name": "Aplicación web para negocio de yoga",
+              "kindLabel": "App",
+              "tagString": "app",
+              "indexCode": "imagen ilustrativa",
+              "lead": "Desarrollo de una aplicación web para un negocio del sector de bienestar y yoga.",
+              "images": [
+                {
+                  "src": "/portafolio/proyectos/dev-yoga.jpg",
+                  "alt": "Ilustración: recepción de un estudio de yoga con la agenda de clases en una tablet",
+                  "width": 720,
+                  "height": 315,
+                  "position": "center"
+                }
+              ],
+              "fields": [
+                {
+                  "dt": "Para quién",
+                  "dd": "Estudios de yoga y negocios de bienestar."
+                },
+                {
+                  "dt": "Resultado",
+                  "dd": "Una app para la gestión de clientes, el agendamiento de clases y la administración de salones."
+                }
+              ]
             }
           ]
         },
@@ -574,35 +1142,64 @@
           "title": "Software e integraciones",
           "proyectos": [
             {
-              "id": "proy-yoga",
-              "kindLabel": "Proyecto",
-              "tagString": "desarrollo · web",
-              "indexCode": "4.4",
-              "name": "Aplicación web para negocio de yoga",
-              "leadPending": "POR DEFINIR: qué es, para quién y qué resuelve",
-              "stackPending": "POR DEFINIR: stack",
-              "resultadoPending": "POR DEFINIR: resultado o métrica"
-            },
-            {
               "id": "proy-kdenlive",
+              "name": "Integraciones Kdenlive",
               "kindLabel": "Proyecto",
               "tagString": "integraciones",
-              "indexCode": "4.5",
-              "name": "Integraciones KDEnlive",
-              "leadPending": "POR DEFINIR: qué es, para quién y qué resuelve",
-              "stack": "KDEnlive",
-              "stackPending": "POR DEFINIR: resto del stack",
-              "resultadoPending": "POR DEFINIR: resultado o métrica"
+              "indexCode": "imagen ilustrativa",
+              "lead": "Proyecto de integración relacionado con Kdenlive, software de edición de video.",
+              "images": [
+                {
+                  "src": "/portafolio/proyectos/dev-kdenlive.jpg",
+                  "alt": "Ilustración: editor de video trabajando con una línea de tiempo en su estudio",
+                  "width": 720,
+                  "height": 315,
+                  "position": "center"
+                }
+              ],
+              "fields": [
+                {
+                  "dt": "Para quién",
+                  "dd": "Videógrafos y editores independientes que buscan actualizar su edición de video."
+                },
+                {
+                  "dt": "Stack",
+                  "dd": "Kdenlive"
+                }
+              ],
+              "wide": true
             },
             {
               "id": "proy-apis",
+              "name": "APIs y sistemas personalizados",
               "kindLabel": "Proyecto",
               "tagString": "desarrollo · apis",
-              "indexCode": "4.6",
-              "name": "APIs y sistemas personalizados",
-              "leadPending": "POR DEFINIR: qué es, para quién y qué resuelve",
-              "stackPending": "POR DEFINIR: stack",
-              "resultadoPending": "POR DEFINIR: resultado o métrica"
+              "indexCode": "imagen ilustrativa",
+              "lead": "Desarrollo de integraciones mediante APIs y sistemas de software adaptados a necesidades específicas.",
+              "images": [
+                {
+                  "src": "/portafolio/proyectos/dev-apis.jpg",
+                  "alt": "Ilustración: ingeniero con código y un diagrama de servicios conectados en dos monitores",
+                  "width": 720,
+                  "height": 315,
+                  "position": "center"
+                }
+              ],
+              "fields": [
+                {
+                  "dt": "Para quién",
+                  "dd": "Empresas que necesitan conectar plataformas, automatizar intercambios de información o desarrollar funcionalidades personalizadas."
+                },
+                {
+                  "dt": "Stack",
+                  "dd": "Según el proyecto."
+                },
+                {
+                  "dt": "Resultado",
+                  "dd": "Sistemas e integraciones adaptados a los requerimientos operativos del cliente."
+                }
+              ],
+              "wide": true
             }
           ]
         },
@@ -611,21 +1208,51 @@
           "proyectos": [
             {
               "id": "proy-blockchain",
-              "tray": true,
-              "kindLabel": "Experiencia especializada",
               "name": "Soluciones blockchain",
-              "leadPending": "POR DEFINIR: qué es, para quién y qué resuelve",
-              "stackPending": "POR DEFINIR: stack",
-              "resultadoPending": "POR DEFINIR: resultado o métrica"
+              "kindLabel": "Experiencia especializada",
+              "tagString": "experiencia",
+              "indexCode": "imagen ilustrativa",
+              "lead": "Desarrollo de soluciones tecnológicas basadas en arquitectura blockchain.",
+              "images": [
+                {
+                  "src": "/portafolio/proyectos/dev-blockchain.jpg",
+                  "alt": "Ilustración: equipo frente a una pantalla con una red de bloques conectados",
+                  "width": 720,
+                  "height": 315,
+                  "position": "center"
+                }
+              ],
+              "fields": [
+                {
+                  "dt": "Para quién",
+                  "dd": "Organizaciones y proyectos que requieren soluciones descentralizadas."
+                }
+              ],
+              "wide": true
             },
             {
               "id": "proy-embebido",
-              "tray": true,
-              "kindLabel": "Trayectoria profesional",
               "name": "Software embebido",
-              "leadPending": "POR DEFINIR: qué es, para quién y qué resuelve",
-              "stackPending": "POR DEFINIR: stack",
-              "resultadoPending": "POR DEFINIR: resultado o métrica"
+              "kindLabel": "Trayectoria profesional",
+              "tagString": "trayectoria",
+              "indexCode": "imagen ilustrativa",
+              "lead": "Desarrollo de software integrado en dispositivos y sistemas electrónicos.",
+              "images": [
+                {
+                  "src": "/portafolio/proyectos/dev-embebido.jpg",
+                  "alt": "Ilustración: banco de trabajo con una placa electrónica conectada a una laptop con código",
+                  "width": 720,
+                  "height": 315,
+                  "position": "center"
+                }
+              ],
+              "fields": [
+                {
+                  "dt": "Para quién",
+                  "dd": "Empresas y proyectos que requieren soluciones de software vinculadas a hardware."
+                }
+              ],
+              "wide": true
             }
           ]
         }
@@ -1076,6 +1703,114 @@
       "banner": "Vista previa del portal de {empresa}. Así lo ve {contacto}.",
       "backLink": "volver al panel",
       "notFound": "Cliente no encontrado."
+    }
+  },
+  "planes": {
+    "senal": {
+      "label": "Planes"
+    },
+    "headline": "Elige cómo trabajamos juntos",
+    "intro": "Una membresía para acompañarte mes a mes, o un servicio puntual con alcance cerrado. Al contratar te llega una invitación a tu portal privado.",
+    "membresias": {
+      "label": "Acompañamiento mes a mes",
+      "title": "Membresías",
+      "desliza": "Desliza para comparar las tres membresías →",
+      "ariaLabel": "Comparativa de membresías"
+    },
+    "servicios": {
+      "label": "Un proyecto, un entregable",
+      "title": "Servicios",
+      "servicio": "Servicio",
+      "desde": "Desde"
+    },
+    "concepto": "Concepto",
+    "precio": "Precio",
+    "enResumen": "En resumen",
+    "incluye": "Incluye",
+    "noIncluye": "No incluye",
+    "alMes": "al mes · MXN más IVA",
+    "hasta": "hasta {n} · MXN más IVA",
+    "masYNo": "más y qué no incluye",
+    "contratar": "contratar",
+    "verCompletos": "ver planes completos",
+    "terminos": "condiciones y términos",
+    "terminosTitulo": "Términos y condiciones",
+    "pagina": {
+      "intro": "Una membresía para acompañarte mes a mes, o un servicio puntual con alcance cerrado. Al contratar te llega una invitación a tu portal privado, donde ves tu proyecto, tus pendientes y tus entregables.",
+      "comoFunciona": "Cómo funciona",
+      "pasos": [
+        "Eliges tu plan",
+        "Nos dejas tus datos",
+        "Pagas en la ventanilla",
+        "Recibes tu invitación al portal"
+      ],
+      "noIncluyeServicios": "No incluye en ningún servicio",
+      "antesDeContratar": "Antes de contratar",
+      "condiciones": "Condiciones",
+      "version": "Versión {version}"
+    },
+    "checkout": {
+      "cerrar": "Cerrar",
+      "pasos": "Pasos",
+      "paso1": "Tus datos",
+      "paso2": "Ventanilla de cobro",
+      "paso3": "Invitación",
+      "membresia": "membresía",
+      "servicio": "servicio",
+      "alMes": "al mes",
+      "desde": "desde",
+      "datosNota": "A este correo llega la invitación a tu portal.",
+      "empresa": "Empresa o marca",
+      "contacto": "Nombre de contacto",
+      "correo": "Correo",
+      "diezDigitos": "10 dígitos",
+      "giro": "Giro del negocio",
+      "giroEj": "Ej. cafetería, inmobiliaria, distribuidora",
+      "ciudad": "Ciudad",
+      "objetivo": "¿Qué quieres lograr?",
+      "opcional": "opcional",
+      "factura": "Necesito factura",
+      "razon": "Razón social",
+      "cp": "Código postal fiscal",
+      "uso": "Uso de CFDI",
+      "vendedor": "¿Te atendió alguien de ventas?",
+      "vendedorEj": "Nombre de tu ejecutivo o asesor",
+      "leiAlcance": "Leí qué incluye y qué no incluye el plan",
+      "continuar": "continuar a la ventanilla de cobro",
+      "errFaltan": "Falta el nombre de la empresa o del contacto.",
+      "errCorreo": "Revisa el correo: ahí llega tu invitación.",
+      "errWhatsapp": "El WhatsApp debe tener 10 dígitos.",
+      "errFactura": "Para facturar necesitamos razón social, un RFC válido y el código postal fiscal.",
+      "errAcepto": "Confirma que leíste las condiciones del plan.",
+      "errTyc": "Para continuar acepta los Términos y condiciones.",
+      "errAviso": "Tu solicitud quedó registrada, pero no pudimos avisar al equipo. Escríbenos a admin@orpheustudio.com.",
+      "primerMes": "primer mes",
+      "anticipo": "anticipo 50%",
+      "renueva": "Se renueva cada mes.",
+      "precioBase": "Precio base {n}. Si tu alcance requiere más, lo confirmamos contigo antes de empezar.",
+      "totalHoy": "Total a pagar hoy",
+      "formaPago": "Forma de pago",
+      "enLinea": "Pago en línea",
+      "enLineaNota": "Tarjeta de crédito o débito en la pasarela segura. Tus datos de tarjeta nunca pasan por esta página.",
+      "enLineaPendiente": "Muy pronto. Por ahora puedes pagar por transferencia.",
+      "spei": "Transferencia SPEI",
+      "speiNota": "Te damos la CLABE y confirmamos tu pago en 1 día hábil.",
+      "clabe": "CLABE para transferir",
+      "clabePendiente": "POR DEFINIR: CLABE de Orpheus Studio",
+      "referencia": "Referencia",
+      "fechaLimite": "Fecha límite de pago: {fecha}. Después de esa fecha aplica el proceso de pagos vencidos de los términos.",
+      "queIncluye": "Qué incluye y qué no incluye {plan}",
+      "aceptoTyc": "Acepto los Términos y condiciones ({version}). Los avisos y documentos llegan a",
+      "regresar": "regresar",
+      "yaTransferi": "ya transferí",
+      "pagar": "pagar",
+      "recibimos": "Recibimos tu solicitud",
+      "listoEnviado": "En cuanto confirmemos tu pago te enviamos la invitación al portal a {correo}.",
+      "listoSinEnvio": "El equipo te contactará en {correo} para confirmar tu pago y enviarte la invitación al portal.",
+      "sig1": "Abre la invitación y crea tu contraseña.",
+      "sig2": "En tu portal empieza por el brief del negocio: con eso preparamos tu diagnóstico.",
+      "sig3": "Agendamos contigo la primera sesión.",
+      "volver": "volver al sitio"
     }
   }
 }
