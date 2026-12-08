@@ -46,7 +46,7 @@ export const TARIFAS = {
     {
       cod: 'SRV-02',
       nombre: 'Estrategia de marca y posicionamiento',
-      incluye: 'Audiencia, propuesta de valor, posicionamiento y mensajes clave',
+      incluye: 'Audiencia, propuesta de valor, posicionamiento, mensajes clave e identidad visual',
       min: 26000,
       max: 35000,
       linea: 'marca',
@@ -169,6 +169,7 @@ export const TARIFAS = {
         'Nuevas automatizaciones.',
         'Nuevas integraciones.',
         'Migraciones de CRM.',
+        'Implementación de un CRM nuevo: se contrata aparte como SRV-04.',
         'Rediseño de procesos comerciales.',
         'Desarrollo de nuevos agentes de IA.',
         'Nuevas funcionalidades o desarrollos personalizados.',
