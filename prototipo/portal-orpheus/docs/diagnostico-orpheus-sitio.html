@@ -1,0 +1,1013 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Diagnóstico Orpheus</title>
+<meta name="claude:search" content="Herramienta interna de diagnóstico comercial: evalúa la madurez comercial de una empresa por dimensiones, su embudo, su etapa de crecimiento y su compatibilidad como cliente, y recomienda servicios o membresías de un catálogo. Formulario editorial en blanco y negro con un entregable de solo lectura para el cliente.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Syne:wght@700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono&display=swap">
+<style>
+/* Layout: herramienta interna en tema papel. Barra de diagnósticos + tarjeta de resultado (clasificación y asignación) + 13 secciones numeradas.
+   Vista "Entregable al cliente": reporte de solo lectura sin información interna, listo para imprimir o guardar en PDF. */
+:root{
+  --papel:#FFFFFF; --tinta:#111111; --rojo:#E63323; --suave:#6B675F; --linea:#D9D6D0; --campo:#F7F6F3;
+  --l-estrategia:#E63323; --l-contenido:#F2711C; --l-ia:#D8EB47; --l-automatizacion:#0E5838; --l-desarrollo:#69E7F2; --l-marca:#F4C3C2;
+  --ok:#0E5838; --aviso:#B45309;
+  --display:"Anton","Impact","Arial Narrow",sans-serif;
+  --ancha:"Syne","Arial Black",sans-serif;
+  --texto:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--papel);color:var(--tinta);font-family:var(--texto);font-size:15px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 80px}
+.wrap{max-width:1080px;margin:0 auto}
+.label{font-family:var(--ancha);font-weight:700;font-size:11px;letter-spacing:.2em;text-transform:uppercase;line-height:1.3}
+.suave{color:var(--suave)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding-block:22px 12px;border-bottom:1px solid var(--tinta)}
+h1{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:clamp(52px,10vw,104px);line-height:.9;letter-spacing:-.01em;margin:28px 0 8px}
+h1 .l2{display:block;padding-left:1.1em}
+.sub-h1{font-family:var(--ancha);font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:clamp(14px,1.6vw,18px);margin:6px 0 0}
+.lead{max-width:40em;margin:10px 0 0;text-wrap:pretty}
+/* barra de diagnósticos */
+.clientes{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:28px;padding-block:14px;border-block:1px solid var(--linea)}
+.pill{font:500 14px/1 var(--texto);min-height:36px;padding:0 16px;border-radius:999px;border:1.5px solid var(--tinta);background:transparent;color:var(--tinta);cursor:pointer;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;text-decoration:none}
+.pill[aria-pressed=true],.pill.prim{background:var(--tinta);color:var(--papel)}
+.pill.chica{min-height:30px;font-size:13px;padding:0 12px}
+:focus-visible{outline:2px solid var(--tinta);outline-offset:2px}
+.estado{margin-left:auto;font-size:13px;color:var(--suave);display:flex;align-items:center;gap:8px}
+.estado .o{width:8px;height:8px;border-radius:50%;background:var(--linea)}
+.estado.ok .o{background:var(--tinta)}
+.estado.err{color:var(--rojo)} .estado.err .o{background:var(--rojo)}
+.acciones{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-block:12px;border-bottom:1px solid var(--linea)}
+.acciones .sep{flex:1}
+.vista{display:inline-flex;border:1.5px solid var(--tinta);border-radius:999px;overflow:hidden}
+.vista button{border:0;background:transparent;font:500 13px/1 var(--texto);padding:9px 14px;cursor:pointer;color:var(--tinta)}
+.vista button[aria-pressed=true]{background:var(--tinta);color:var(--papel)}
+.aviso{border:1px dashed var(--suave);padding:12px 16px;margin-top:16px;font-size:14px}
+/* tarjeta de resultado */
+.resultado{margin-top:28px;border:1.5px solid var(--tinta);display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.resultado>div{padding:16px 18px;border-right:1px solid var(--linea);display:flex;flex-direction:column;gap:8px;min-width:0}
+.resultado>div:last-child{border-right:0}
+.resultado .grande{font-family:var(--ancha);font-weight:700;font-size:17px;line-height:1.2;text-transform:uppercase;letter-spacing:.02em}
+.resultado .peq{font-size:13px;color:var(--suave)}
+.res-dims{grid-column:1/-1;border-top:1px solid var(--linea);border-right:0!important;display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px 16px!important}
+@media (max-width:860px){.resultado{grid-template-columns:1fr 1fr}.resultado>div:nth-child(2){border-right:0}.resultado>div:nth-child(-n+2){border-bottom:1px solid var(--linea)}.res-dims{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:520px){.resultado{grid-template-columns:1fr}.resultado>div{border-right:0;border-bottom:1px solid var(--linea)}.res-dims{grid-template-columns:1fr 1fr}}
+.mini{display:flex;flex-direction:column;gap:4px;min-width:0}
+.mini .nm{font-size:12px;color:var(--suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bloques{display:flex;gap:3px}
+.bloques i{flex:1;height:8px;background:var(--campo);border:1px solid var(--linea)}
+.bloques i.on{background:var(--tinta);border-color:var(--tinta)}
+.bloques.bajo i.on{background:var(--rojo);border-color:var(--rojo)}
+.alertas{margin-top:14px;border:1px solid var(--linea);background:var(--campo)}
+.alertas summary{cursor:pointer;padding:12px 16px;font-size:14px;font-weight:600;list-style:none;display:flex;gap:10px;align-items:center}
+.alertas summary::-webkit-details-marker{display:none}
+.alertas summary::before{content:"▸";transition:transform .2s}
+.alertas[open] summary::before{transform:rotate(90deg)}
+.alertas ul{margin:0;padding:0 16px 14px 34px;font-size:14px;display:grid;gap:4px}
+.alertas li.info{color:var(--suave)}
+.cuenta{font:600 12px/1 var(--mono);background:var(--rojo);color:var(--papel);border-radius:999px;padding:3px 8px}
+.cuenta.cero{background:var(--ok)}
+/* secciones */
+section.sec{margin-top:56px}
+.sec-h{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1.5px solid var(--tinta)}
+.sec-h .n{font-family:var(--mono);font-size:13px;color:var(--suave)}
+.sec-h h2{font-family:var(--ancha);font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:20px;margin:0}
+.sec-h .int{margin-left:auto}
+.int{font:600 10.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--suave);color:var(--suave);padding:4px 8px;border-radius:999px;white-space:nowrap}
+.ayuda{color:var(--suave);font-size:14px;margin:10px 0 0;max-width:48em;text-wrap:pretty}
+.cuerpo{display:flex;flex-direction:column;gap:22px;margin-top:22px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 28px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 28px}
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 24px}
+@media (max-width:820px){.g4{grid-template-columns:1fr 1fr}}
+@media (max-width:720px){.g2,.g3{grid-template-columns:1fr}}
+.campo{display:flex;flex-direction:column;gap:6px;min-width:0}
+.campo>span{font-family:var(--ancha);font-weight:700;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--suave)}
+.campo>small{font-size:12px;color:var(--suave)}
+input,textarea,select{font:inherit;color:var(--tinta);background:transparent;border:0;border-bottom:1px solid var(--tinta);border-radius:0;padding:7px 0;width:100%;min-width:0}
+textarea{border:1px solid var(--linea);background:var(--campo);padding:10px 12px;min-height:76px;resize:vertical}
+textarea.bajo{min-height:58px}
+select{appearance:auto;padding-right:4px}
+input::placeholder,textarea::placeholder{color:#A8A49C}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--tinta);flex:none;margin:2px 0 0}
+.item{border-top:1px solid var(--linea);padding-top:18px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.item-h{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;justify-content:space-between}
+.item-h h3{font-family:var(--ancha);font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:15px;margin:0}
+.dots{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.dots button{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--tinta);background:transparent;cursor:pointer;padding:0}
+.dots button.on{background:var(--tinta)}
+.dots .se{font:500 11px/1 var(--mono);color:var(--suave);margin-left:4px;white-space:nowrap}
+.chip{display:inline-flex;align-items:center;min-height:26px;padding:3px 11px;border-radius:999px;font:500 12.5px/1.2 var(--texto);border:1.5px solid var(--tinta);white-space:nowrap}
+.chip.critico{background:var(--rojo);border-color:var(--rojo);color:var(--papel)}
+.chip.solido{background:var(--tinta);color:var(--papel)}
+.chip.vacio{border-style:dashed;color:var(--suave);border-color:var(--suave)}
+.quitar{background:none;border:0;color:var(--suave);cursor:pointer;font-size:13px;padding:8px 0;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.quitar:hover{color:var(--rojo)}
+.opciones{display:flex;gap:6px;flex-wrap:wrap}
+.mas{align-self:flex-start}
+.fila{display:grid;gap:12px 18px;align-items:end}
+@media (max-width:820px){.fila{grid-template-columns:1fr 1fr!important}.fila>.ancho{grid-column:1/-1}}
+/* etiqueta del dato */
+.etq{width:auto;font:600 11px/1 var(--mono);letter-spacing:.04em;text-transform:uppercase;border:1.5px solid var(--suave);color:var(--suave);border-radius:999px;padding:5px 8px;background:var(--papel)}
+.etq[data-etq=confirmado]{border-color:var(--ok);color:var(--ok)}
+.etq[data-etq=inferido]{border-color:var(--aviso);color:var(--aviso)}
+.etq[data-etq=propuesto]{border-color:var(--tinta);color:var(--tinta)}
+.etq[data-etq=desconocido],.etq[data-etq=desactualizado]{border-color:var(--rojo);color:var(--rojo)}
+/* contexto */
+.ctx{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr) minmax(0,1fr) auto;gap:10px 18px;align-items:start;border-top:1px solid var(--linea);padding-top:14px}
+.ctx h3{font:600 14px/1.3 var(--texto);margin:6px 0 0}
+@media (max-width:820px){.ctx{grid-template-columns:1fr auto}.ctx h3{grid-column:1}.ctx .etq{grid-column:2;grid-row:1}.ctx textarea{grid-column:1/-1}}
+/* madurez */
+.dim{border-top:1.5px solid var(--tinta)}
+.dim>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,200px) auto;gap:10px 18px;align-items:center;padding:14px 0}
+.dim>summary::-webkit-details-marker{display:none}
+.dim>summary h3{font-family:var(--ancha);font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:15px;margin:0;display:flex;gap:10px;align-items:baseline}
+.dim>summary h3::before{content:"▸";font-size:12px;transition:transform .2s}
+.dim[open]>summary h3::before{transform:rotate(90deg)}
+.dim .res{font:500 13px/1.3 var(--mono);text-align:right;white-space:nowrap}
+@media (max-width:640px){.dim>summary{grid-template-columns:minmax(0,1fr)}.dim>summary .bloques{grid-row:2}.dim .res{white-space:normal;text-align:left;grid-row:3}}
+.crit{display:grid;grid-template-columns:minmax(0,1fr) 320px minmax(0,1.1fr);gap:8px 18px;align-items:center;padding:8px 0;border-top:1px solid var(--linea)}
+.crit .nm{font-size:14px}
+.crit .se{white-space:normal!important;line-height:1.25;width:10.5em}
+.crit input{font-size:13.5px;padding:4px 0}
+@media (max-width:720px){.crit{grid-template-columns:1fr auto}.crit input{grid-column:1/-1}}
+.dim-body{display:flex;flex-direction:column;gap:14px;padding-bottom:22px}
+.escala{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1px solid var(--linea);font-size:12.5px}
+.escala div{padding:10px 12px;border-right:1px solid var(--linea)}
+.escala div:last-child{border-right:0}
+.escala b{display:block;font:600 13px var(--mono)}
+@media (max-width:720px){.escala{grid-template-columns:1fr}.escala div{border-right:0;border-bottom:1px solid var(--linea)}}
+/* evidencia */
+.evid{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.evid .t{position:relative;display:inline-flex;align-items:center;gap:8px;border:1px solid var(--linea);background:var(--campo);padding:6px 10px 6px 6px;max-width:260px;font-size:13px;color:var(--tinta);text-decoration:none}
+.evid .t img{width:44px;height:44px;object-fit:cover;display:block;background:var(--linea)}
+.evid .t .ico{width:44px;height:44px;display:grid;place-items:center;background:var(--tinta);color:var(--papel);font:700 10px/1 var(--ancha);letter-spacing:.1em}
+.evid .t span.nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.evid .x{background:none;border:0;cursor:pointer;color:var(--suave);font-size:16px;padding:0 2px;line-height:1}
+.evid .x:hover{color:var(--rojo)}
+.evid .add{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
+.evid .add input{width:200px;font-size:13px;padding:5px 0}
+.evid .lbl{font-family:var(--ancha);font-weight:700;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--suave);margin-right:4px}
+.msg{font-size:13px;color:var(--rojo);margin:0}
+.msg:empty{display:none}
+/* tablero de indicadores */
+.tablero{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));border-top:1px solid var(--tinta);border-left:1px solid var(--linea)}
+.tablero>div{border-right:1px solid var(--linea);border-bottom:1px solid var(--linea);padding:14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.tablero .v{font:400 30px/1 var(--display);letter-spacing:.01em}
+.tablero .v.nd{font:500 13px/1.3 var(--mono);color:var(--rojo)}
+.tablero .nm{font-size:13px;font-weight:600}
+.tablero .pie-k{font-size:12px;color:var(--suave)}
+.tablero .calc{background:var(--campo)}
+/* embudo */
+.embudo{border:1px solid var(--tinta);padding:18px;display:grid;gap:10px}
+.emb-et{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 5.5em;gap:14px;align-items:center}
+.emb-et .nm{font:600 14px/1.3 var(--texto)}
+.emb-et .bar{height:30px;background:var(--campo);position:relative}
+.emb-et .bar i{position:absolute;inset:0 auto 0 0;background:var(--tinta)}
+.emb-et.fin .bar i{background:var(--rojo)}
+.emb-et .v{font:500 14px/1 var(--mono);text-align:right}
+.emb-paso{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:14px;font:12px/1.3 var(--mono);color:var(--suave)}
+.emb-paso.peor span:last-child{color:var(--rojo);font-weight:600}
+.emb-tot{display:flex;flex-wrap:wrap;gap:8px 24px;border-top:1px solid var(--linea);padding-top:12px;font-size:14px}
+.emb-tot b{font-family:var(--mono);font-weight:500}
+@media (max-width:560px){.emb-et{grid-template-columns:minmax(0,1fr) 4.5em}.emb-et .bar{grid-column:1/-1;grid-row:2}.emb-paso{grid-template-columns:1fr}.emb-paso span:first-child{display:none}}
+/* etapa */
+.senales{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.senal-g{border:1px solid var(--linea);padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.senal-g.top{border-color:var(--tinta);box-shadow:inset 4px 0 0 var(--tinta)}
+.senal-g h4{margin:0;font-family:var(--ancha);font-weight:700;font-size:12px;letter-spacing:.14em;text-transform:uppercase;display:flex;justify-content:space-between;gap:8px}
+.senal-g label{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.4;cursor:pointer}
+.sugerido{border:1px solid var(--tinta);padding:14px 16px;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.sugerido b{font-family:var(--ancha);text-transform:uppercase;letter-spacing:.04em}
+.perfil{display:grid;gap:10px}
+.perfil .p{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 7em;gap:14px;align-items:center;font-size:14px}
+.perfil .p .val{font:500 13px var(--mono);text-align:right}
+@media (max-width:560px){.perfil .p{grid-template-columns:1fr auto}.perfil .p .bloques{grid-column:1/-1;grid-row:2}}
+/* matriz */
+.mat{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--tinta)}
+.mat>div{padding:16px;min-height:110px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.mat>div:nth-child(-n+2){border-bottom:1px solid var(--linea)}
+.mat>div:nth-child(odd){border-right:1px solid var(--linea)}
+.mat h4{font-family:var(--ancha);font-weight:700;font-size:12px;letter-spacing:.14em;text-transform:uppercase;margin:0}
+.mat .qw{background:var(--campo)}
+.mat .chip{white-space:normal;text-align:left}
+.ejes{display:flex;justify-content:space-between;margin-top:6px}
+/* catálogo */
+.cat-card{border:1px solid var(--linea);background:var(--campo);padding:12px 14px;font-size:13.5px;display:grid;gap:6px}
+.cat-card b{font-family:var(--ancha);text-transform:uppercase;letter-spacing:.04em;font-size:13px}
+.cat-card ul{margin:0;padding-left:18px}
+.cat-card .cols{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px}
+@media (max-width:640px){.cat-card .cols{grid-template-columns:1fr}}
+.cands{display:flex;flex-wrap:wrap;gap:8px}
+.cands .chip{white-space:normal}
+.asignado{border:1.5px solid var(--tinta);padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.asignado .lista{display:flex;flex-wrap:wrap;gap:8px}
+.check{display:flex;gap:10px;align-items:center;font-size:14px;cursor:pointer}
+/* icp */
+.icp-crit{display:grid;grid-template-columns:minmax(0,14em) auto minmax(0,1fr);gap:8px 18px;align-items:center;padding:8px 0;border-top:1px solid var(--linea)}
+.icp-crit .nm{font-size:14px}
+.icp-crit input{font-size:13.5px;padding:4px 0}
+@media (max-width:720px){.icp-crit{grid-template-columns:1fr}}
+.icp-res{border:1.5px solid var(--tinta);padding:16px;display:flex;flex-direction:column;gap:8px}
+.icp-res .grande{font-family:var(--ancha);font-weight:700;text-transform:uppercase;font-size:18px;letter-spacing:.02em}
+/* ruta */
+.ruta{display:flex;flex-direction:column;gap:22px;border:1px solid var(--linea);padding:20px}
+.fases,.lin .its{display:grid;grid-template-columns:120px repeat(3,minmax(0,1fr));gap:12px}
+.lin .barra{height:10px;margin-block:6px 10px;grid-column:1/-1}
+.lin .its>div{font-size:14px;display:flex;flex-direction:column;gap:4px}
+.lin .its .est{width:16px;height:16px;border-radius:50%;background:var(--papel);border:3px solid var(--tinta)}
+@media (max-width:640px){.fases{display:none}.lin .its{grid-template-columns:1fr}.lin .its>div:not(:first-child)::before{content:attr(data-f);font:700 10px/1 var(--ancha);letter-spacing:.18em;color:var(--suave);text-transform:uppercase}}
+.alerta{color:var(--rojo);font-size:13px;margin:0}
+.nota{font-size:13px;color:var(--suave);margin:0}
+/* resumen */
+.preg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:10px 22px;align-items:start;border-top:1px solid var(--linea);padding-top:14px}
+.preg h3{grid-column:1/-1;margin:0;font:600 15px/1.3 var(--texto)}
+.preg .datos{font-size:13px;color:var(--suave);background:var(--campo);border:1px dashed var(--linea);padding:10px 12px;margin:0}
+.preg .datos b{color:var(--tinta);font-weight:600}
+@media (max-width:720px){.preg{grid-template-columns:1fr}}
+/* vacío y pie */
+.vacio-g{border:1px dashed var(--suave);padding:40px 24px;margin-top:40px;display:flex;flex-direction:column;gap:14px;align-items:flex-start}
+.vacio-g h2{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:44px;line-height:1;margin:0}
+.borrar{margin-top:64px;padding-top:16px;border-top:1px solid var(--linea);display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--suave)}
+.pie{margin-top:40px;color:var(--suave);font-size:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+/* entregable al cliente */
+.rep{margin-top:34px;display:flex;flex-direction:column;gap:44px}
+.rep h2{font-family:var(--ancha);font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:20px;margin:0 0 14px;padding-bottom:10px;border-bottom:1.5px solid var(--tinta);display:flex;gap:14px;align-items:baseline}
+.rep h2 .n{font:400 13px var(--mono);color:var(--suave)}
+.rep p{margin:0 0 8px;max-width:46em}
+.rep .resp{display:grid;gap:14px}
+.rep .resp div{display:grid;grid-template-columns:minmax(0,16em) minmax(0,1fr);gap:16px;border-top:1px solid var(--linea);padding-top:10px}
+.rep .resp h3{margin:0;font:600 14px/1.35 var(--texto)}
+@media (max-width:640px){.rep .resp div{grid-template-columns:1fr}}
+.rep table{width:100%;border-collapse:collapse;font-size:14px}
+.rep th{text-align:left;font-family:var(--ancha);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--suave);font-weight:700;padding:8px 10px 8px 0;border-bottom:1px solid var(--tinta)}
+.rep td{padding:10px 10px 10px 0;border-bottom:1px solid var(--linea);vertical-align:top}
+.rep .tw{overflow-x:auto}
+.rep .ficha{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 24px}
+.rep .ficha div{display:flex;flex-direction:column;gap:2px;font-size:14px}
+.rep .ficha span{font-family:var(--ancha);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--suave);font-weight:700}
+@media (max-width:640px){.rep .ficha{grid-template-columns:1fr 1fr}}
+@media print{
+  body{padding:0}
+  .clientes,.acciones,#aviso,.no-print,.pie,.borrar{display:none!important}
+  .rep section{break-inside:avoid}
+  h1{margin-top:0}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><span class="label">Orpheus Studio</span><span class="label suave">Discovery &amp; Commercial Diagnostic · uso interno</span></header>
+  <h1>Diag–<span class="l2">nóstico</span></h1>
+  <p class="sub-h1">Business Growth Intelligence</p>
+  <p class="lead no-print">Analiza el mercado, el posicionamiento, el marketing, la captación, las ventas y la relación con los clientes de una empresa. El resultado es su perfil de madurez comercial, su etapa de crecimiento, su compatibilidad con Orpheus y los servicios o la membresía que le asignamos del catálogo.</p>
+  <nav class="clientes" id="clientes" aria-label="Diagnósticos"></nav>
+  <div class="acciones" id="acciones"></div>
+  <div id="aviso"></div>
+  <main id="form"></main>
+  <footer class="pie"><span>Orpheus Studio · Discovery &amp; Commercial Diagnostic</span><span>Build today, to inspire tomorrow.</span></footer>
+</div>
+<input type="file" id="archivo" multiple accept="image/png,image/jpeg,image/webp,image/gif,application/pdf,.csv,.txt,.md,.json" hidden>
+
+<script>
+/* =====================================================================
+   CONEXIÓN CON TU SITIO
+   ---------------------------------------------------------------------
+   API_URL vacío  → modo prueba: los diagnósticos se guardan SOLO en este
+                    navegador (localStorage "orpheus-diagnosticos"). No hay
+                    sincronización entre personas ni entre equipos.
+   API_URL lleno  → la página usa estos endpoints de su backend:
+     GET    {API_URL}/diagnosticos        → [ { id, ...diagnóstico } ]
+     PUT    {API_URL}/diagnosticos/{id}   body: diagnóstico en JSON
+     DELETE {API_URL}/diagnosticos/{id}
+     POST   {API_URL}/archivos            multipart, campo "archivo" → { url }
+     DELETE {API_URL}/archivos?url={url}  (opcional)
+   AUTH_HEADERS: encabezados de sesión, p. ej. { Authorization: "Bearer …" }
+   El catálogo de servicios se lee de la hoja de Precios (misma clave
+   "orpheus-config" en modo prueba); si no se ha editado, usa el catálogo base.
+   ===================================================================== */
+const API_URL = "";
+const AUTH_HEADERS = {};
+
+const ALMACEN = API_URL ? {
+  modo:"api",
+  async listar(){const r=await fetch(`${API_URL}/diagnosticos`,{headers:AUTH_HEADERS});if(!r.ok)throw new Error(r.status);return r.json();},
+  async guardar(id,d){const r=await fetch(`${API_URL}/diagnosticos/${encodeURIComponent(id)}`,{method:"PUT",headers:{...AUTH_HEADERS,"Content-Type":"application/json"},body:JSON.stringify(d)});if(!r.ok)throw new Error(r.status);},
+  async borrar(id){const r=await fetch(`${API_URL}/diagnosticos/${encodeURIComponent(id)}`,{method:"DELETE",headers:AUTH_HEADERS});if(!r.ok)throw new Error(r.status);},
+  async subirArchivo(f){const fd=new FormData();fd.append("archivo",f);const r=await fetch(`${API_URL}/archivos`,{method:"POST",headers:AUTH_HEADERS,body:fd});if(!r.ok)throw Object.assign(new Error(r.status),{code:r.status===413?"too_large":"error"});return (await r.json()).url;},
+  async borrarArchivo(url){try{await fetch(`${API_URL}/archivos?url=${encodeURIComponent(url)}`,{method:"DELETE",headers:AUTH_HEADERS});}catch{}},
+  async catalogo(){try{const r=await fetch(`${API_URL}/config/precios`,{headers:AUTH_HEADERS});if(r.ok)return r.json();}catch{}return null;}
+} : {
+  modo:"local", clave:"orpheus-diagnosticos",
+  leer(){try{return JSON.parse(localStorage.getItem(this.clave)||"{}");}catch{return {};}},
+  escribir(o){try{localStorage.setItem(this.clave,JSON.stringify(o));}catch(e){throw Object.assign(new Error("lleno"),{code:"quota_exceeded"});}},
+  async listar(){return Object.entries(this.leer()).map(([id,d])=>({id,...d}));},
+  async guardar(id,d){const o=this.leer();o[id]=d;this.escribir(o);},
+  async borrar(id){const o=this.leer();delete o[id];this.escribir(o);},
+  async subirArchivo(f){if(f.size>3*1024*1024)throw Object.assign(new Error("grande"),{code:"too_large"});return await new Promise((ok,mal)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=mal;r.readAsDataURL(f);});},
+  async borrarArchivo(){},
+  async catalogo(){try{return JSON.parse(localStorage.getItem("orpheus-config")||"{}").precios||null;}catch{return null;}}
+};
+
+/* ===================== CATÁLOGO (copia del catálogo base de la hoja de Precios) ===================== */
+const CATALOGO_BASE = {
+  version:"2026.1",vigencia:"",modo_servicios:"rango",modo_membresias:"A",iva:16,hora_extra:2500,
+  servicios:[
+    {codigo:"SRV-01",nombre:"Diagnóstico estratégico",alcance:"Diagnóstico ejecutivo, mapa de oportunidades y hoja de ruta",a:7500,b:9500,lineas:["estrategia"],claves:"diagnóstico,diagnostico,auditoría,auditoria"},
+    {codigo:"SRV-02",nombre:"Estrategia de marca y posicionamiento",alcance:"Audiencia, propuesta de valor, posicionamiento, mensajes clave e identidad visual",a:26000,b:35000,lineas:["marca"],claves:"marca,posicionamiento,identidad"},
+    {codigo:"SRV-03",nombre:"Estrategia y producción de contenido",alcance:"Estrategia, calendario, guiones y piezas según alcance",a:12000,b:15000,lineas:["contenido"],claves:"contenido,calendario,redes,guiones"},
+    {codigo:"SRV-04",nombre:"CRM y seguimiento comercial",alcance:"Pipeline, configuración, automatizaciones, pruebas y documentación",a:25000,b:32000,lineas:[],claves:"crm,pipeline,seguimiento comercial"},
+    {codigo:"SRV-05",nombre:"Automatización e integración",alcance:"Diseño del flujo, integración, pruebas y documentación",a:15000,b:25000,lineas:["automatizacion","desarrollo"],claves:"automatiza,integra,make,reporte"},
+    {codigo:"SRV-06",nombre:"Growth Strategy",alcance:"Auditoría de canales, estrategia, experimentos y monetización",a:9000,b:12000,lineas:[],claves:"growth,crecimiento,embudo,experimento,monetiza"},
+    {codigo:"SRV-07",nombre:"Agentes de IA y asistentes conversacionales",alcance:"Diseño, configuración, fuentes autorizadas, pruebas y documentación",a:25000,b:45000,lineas:["ia"],claves:"agente,chatbot,asistente,bot"},
+    {codigo:"SRV-08",nombre:"Operational Intelligence Assessment (OIA)",alcance:"Levantamiento de procesos, diagramas BPMN AS-IS y TO-BE, KPIs operativos, oportunidades priorizadas y roadmap",a:6500,b:10500,lineas:["estrategia"],claves:"oia,procesos,operativo,operacion,bpmn,levantamiento",escenarios:{A:"remoto",B:"presencial"},nota:"Presencial: incluye 2 visitas dentro de Querétaro o 1 visita fuera de Querétaro. Fuera de Querétaro, transporte, hospedaje y alimentos se cobran aparte, a costo.",obligatorio:true}
+  ],
+  oia:{codigo:"SRV-08",requerido_por:["SRV-04","SRV-05","SRV-07","MEM-03"],incluido_en:["MEM-03"]},
+  nota_servicios:"Estos precios presuponen un alcance acotado y una ejecución controlada. Si se requiere más de una integración, una migración compleja, múltiples canales o producción intensiva, se sube de rango o se cotiza por fases.",
+  membresias:[
+    {codigo:"MEM-01",nombre:"Strategy & Growth Direction",resumen:"Sesión estratégica, prioridades, iniciativas, indicadores y reporte",a:9500,b:12000,
+      incluye:"1 sesión mensual de estrategia de hasta 90 minutos.\nRevisión de prioridades del negocio.\nDefinición de hasta 3 iniciativas prioritarias.\nPlan mensual de acciones.\nRevisión de indicadores disponibles.\nReporte ejecutivo mensual.\nHasta 2 rondas de ajustes por documento.",
+      no_incluye:"Ejecución diaria de marketing.\nProducción continua de contenido.\nDesarrollo tecnológico o implementación de proyectos.\nGestión de campañas publicitarias.\nReuniones extraordinarias.\nConsultoría adicional fuera del alcance mensual.",
+      incluye_b:"",nota:""},
+    {codigo:"MEM-02",nombre:"Marketing, Content & Positioning",resumen:"Planificación, calendario, piezas gráficas, guiones y reporte",a:12000,b:16000,
+      incluye:"1 sesión mensual de planeación de hasta 60 minutos.\nCalendario de contenido mensual.\n9 publicaciones mensuales: gráficas, fotográficas o de video, según la selección del cliente.\nHasta 4 guiones para reels, cuando sean necesarios.\nPlaneación de contenido orgánico.\nReporte mensual de resultados, cuando existan métricas disponibles.\nHasta 2 rondas de ajustes por lote de contenido.\nEntrega de materiales listos para publicar.",
+      no_incluye:"Producción audiovisual ni grabación.\nEquipo de producción.\nFotografía profesional.\nModelos, talento, locaciones, traslados y utilería.\nPauta publicitaria.\nCommunity management ni respuesta a mensajes.\nPublicación y administración de redes sociales.\nDirección creativa, salvo contratación adicional.\nPublicaciones adicionales a las 9 incluidas.",
+      incluye_b:"",nota:""},
+    {codigo:"MEM-03",nombre:"Commercial Growth, CRM & Automation",resumen:"OIA presencial incluido, revisión comercial, embudo, indicadores, ajustes menores de automatización y reporte",a:12500,b:17000,
+      incluye:"OIA presencial (Operational Intelligence Assessment) incluido al iniciar la membresía: 2 visitas dentro de Querétaro o 1 visita fuera de Querétaro; fuera de Querétaro, transporte, hospedaje y alimentos se cobran aparte, a costo.\n1 sesión mensual de revisión comercial de hasta 60 minutos.\nMonitoreo de los sistemas existentes.\nRevisión del funcionamiento de automatizaciones y CRM.\nRevisión de indicadores comerciales disponibles.\nHasta 2 ajustes menores mensuales.\nReporte mensual de incidencias y recomendaciones.",
+      no_incluye:"Nuevas automatizaciones.\nNuevas integraciones.\nMigraciones de CRM.\nRediseño de procesos comerciales.\nDesarrollo de nuevos agentes de IA.\nNuevas funcionalidades o desarrollos personalizados.\nLicencias y herramientas externas.\nConsumos de IA que excedan el límite acordado.",
+      incluye_b:"",nota:"Un ajuste menor es la corrección de problemas técnicos de código, errores en aplicaciones, fallas en automatizaciones, problemas de configuración o funcionamiento del CRM y correcciones técnicas en sistemas existentes."}
+  ],
+  condiciones:"Herramientas: se contempla el ecosistema que ya utiliza Orpheus Studio: Make, Claude, ChatGPT, HubSpot e Higgsfield.\nConsumo de IA: límite de 100 créditos o tokens según la unidad propia de la plataforma utilizada. El excedente se cotiza aparte.\nHerramientas externas: WhatsApp API, Twilio y otros CRM o herramientas de uso interno se cotizan por separado.\nProducción externa: fotografía, video, grabación, talento, locaciones y servicios de proveedores no están incluidos.\nCambios de alcance: cualquier trabajo adicional a los entregables contratados se cotiza por separado.\nJuntas de cambios: $2,500 MXN por una hora de asesoría con el integrante asignado al proyecto.\nOIA obligatorio: antes de los servicios SRV-04 (CRM), SRV-05 (automatización), SRV-07 (agentes de IA) y de la membresía MEM-03, se realiza el Operational Intelligence Assessment (SRV-08). En MEM-03 el OIA presencial ya va incluido en la mensualidad. Remoto: $6,500 MXN. Presencial: $10,500 MXN, con 2 visitas dentro de Querétaro o 1 visita fuera de Querétaro; fuera de Querétaro, transporte, hospedaje y alimentos se cobran aparte, a costo.\nPrecios en MXN antes de IVA.",
+  nota_membresias:"Las membresías tienen un alcance mensual definido. No equivalen a disponibilidad ilimitada ni incluyen la implementación de proyectos nuevos.",
+  reglas_internas:"Cada ficha debe especificar cantidades, formatos, plataformas, frecuencia y límites.\nEstimar horas reales por cliente antes de fijar el precio.\nSeparar la configuración inicial de la operación mensual.\nDefinir por escrito revisiones, tiempos de respuesta, canales y horario de atención.\nAclarar los costos de licencias, APIs, créditos de IA, pauta y otros proveedores.\nNo prometer resultados que dependan de algoritmos, audiencias, decisiones o recursos ajenos a la agencia.\nVerificar la capacidad mensual antes de aceptar nuevos compromisos.\nNo lanzar todas las membresías de forma simultánea sin validar demanda, horas, margen y resultados con clientes piloto."
+};
+let CAT = CATALOGO_BASE;
+const catItems = () => [...CAT.servicios.map(s=>({...s,clase:"servicio"})), ...CAT.membresias.map(m=>({...m,clase:"membresia"}))];
+const catDe = cod => catItems().find(x=>x.codigo===cod);
+const mxn = n => new Intl.NumberFormat("es-MX",{style:"currency",currency:"MXN",maximumFractionDigits:0}).format(Math.round(+n||0));
+const precioDe = x => !x?"":(+x.b>+x.a?`${mxn(x.a)} – ${mxn(x.b)}`:mxn(x.a))+(x.clase==="membresia"?" al mes":"")+" + IVA";
+const lineasTxt = t => String(t||"").split("\n").map(s=>s.trim()).filter(Boolean);
+
+/* ===================== METODOLOGÍA ===================== */
+const ESCALA = {1:"Inexistente o improvisado",2:"Inicial y dependiente de personas",3:"Parcialmente estructurado",4:"Estandarizado y medible",5:"Optimizado y orientado a resultados"};
+const ETQ = [["","estado del dato"],["confirmado","Confirmado"],["inferido","Inferido"],["propuesto","Propuesto"],["desconocido","Desconocido"],["desactualizado","Desactualizado"]];
+const DIMS = [
+  ["marca","A · Marca y posicionamiento",[["propuesta","Claridad de propuesta de valor"],["diferenciacion","Diferenciación"],["identidad","Identidad visual"],["consistencia","Consistencia de comunicación"],["reconocimiento","Reconocimiento de marca"],["posicion","Posicionamiento frente a competidores"]]],
+  ["marketing","B · Marketing y generación de demanda",[["estrategia","Existencia de estrategia de marketing"],["publico","Definición del público objetivo"],["contenido","Consistencia de contenido"],["presencia","Presencia digital"],["redes","Gestión de redes sociales"],["publicidad","Publicidad y campañas"],["leads","Generación de leads"],["medicion","Medición de resultados"]]],
+  ["captacion","C · Captación y conversión",[["canales","Canales de captación"],["calidad","Calidad de leads"],["calificacion","Proceso de calificación"],["velocidad","Velocidad de respuesta"],["seguimiento","Seguimiento comercial"],["cotizaciones","Cotizaciones"],["conversion","Conversión"],["perdidas","Razones de pérdida de oportunidades"]]],
+  ["ventas","D · Ventas y atención",[["proceso","Proceso de ventas"],["estandar","Estandarización de atención"],["prospectos","Gestión de prospectos"],["crm","Uso de CRM"],["seguimiento","Seguimiento"],["experiencia","Experiencia del cliente"],["objeciones","Gestión de objeciones"],["cierre","Cierre comercial"]]],
+  ["retencion","E · Retención y crecimiento de clientes",[["recompra","Recompra"],["recurrencia","Recurrencia"],["fidelizacion","Fidelización"],["referidos","Referidos"],["cruzada","Venta cruzada"],["satisfaccion","Satisfacción"],["posventa","Gestión posventa"]]],
+  ["inteligencia","F · Inteligencia comercial",[["kpis","Existencia de KPIs"],["registros","Calidad de registros"],["fuentes","Fuentes de información"],["seguimiento","Seguimiento de resultados"],["analisis","Capacidad de análisis"],["decisiones","Toma de decisiones basada en datos"]]]
+];
+const DIM_N = Object.fromEntries(DIMS.map(([k,n])=>[k,n]));
+const CONTEXTO = [["ingresos","Modelo de ingresos"],["mercado","Mercado objetivo"],["productos","Principales productos o servicios"],["ticket","Ticket promedio"],["objetivos","Objetivos de negocio"],["canales","Canales de comercialización"],["competidores","Principales competidores"],["situacion","Situación actual"],["desafios","Desafíos percibidos por la dirección"]];
+const MODELOS = ["B2B","B2C","B2B2C","Venta directa al consumidor (D2C)","Marketplace","Suscripción o recurrente","Servicios profesionales","Franquicia","Otro"];
+const TAMANOS = [["micro","Microempresa (hasta 10 personas)"],["pequena","Pequeña · PyME (11 a 50)"],["mediana","Mediana · PyME (51 a 250)"],["grande","Grande (más de 250)"],["desconocido","Desconocido"]];
+const TIPOS = [["tradicional","Tradicional"],["familiar","Familiar"],["startup","Startup"],["scaleup","Scaleup"],["otro","Otro"],["desconocido","Desconocido"]];
+const FINANC = [["no-aplica","No aplica · autofinanciada o tradicional"],["bootstrapping","Bootstrapping / autofinanciamiento"],["preseed","Pre-seed"],["seed","Seed"],["serie-a","Series A"],["serie-b","Series B"],["serie-c","Series C y posteriores"],["pe","Private Equity / expansión"],["consolidada","Empresa consolidada"],["desconocido","Desconocido"]];
+const GREINER = [
+  ["creatividad","1 · Creatividad",["Los fundadores hacen casi todo: venden, producen y atienden","Comunicación informal, sin procesos escritos","La dirección ya no da abasto con el volumen de trabajo"],"Pasar de la improvisación del fundador a una dirección clara y procesos básicos (crisis de liderazgo)."],
+  ["direccion","2 · Dirección",["Una dirección fuerte centraliza las decisiones","Hay áreas y funciones definidas","Los encargados piden más autonomía para decidir"],"Delegar decisiones sin perder el rumbo y formar mandos medios (crisis de autonomía)."],
+  ["delegacion","3 · Delegación",["Gerentes o encargados deciden con autonomía","Sucursales o unidades operan por su cuenta","La dirección siente que perdió el control"],"Recuperar coordinación sin quitar autonomía; sistemas comunes (crisis de control)."],
+  ["coordinacion","4 · Coordinación",["Sistemas formales de planeación y control","Áreas centrales coordinan a las unidades","Exceso de trámites y aprobaciones"],"Evitar que los sistemas frenen la agilidad; simplificar (crisis de burocracia)."],
+  ["colaboracion","5 · Colaboración",["Equipos multidisciplinarios por proyecto","Cultura de colaboración y solución conjunta de problemas","Desgaste del equipo por exceso de iniciativas"],"Sostener la innovación sin saturar al equipo (crisis de crecimiento interno)."]
+];
+const ADIZES = [
+  ["cortejo","Cortejo",["El negocio aún no arranca operaciones","Mucho compromiso del fundador, poca validación del mercado"],"Validar que la idea tenga clientes que paguen antes de invertir de más."],
+  ["infancia","Infancia",["Ya opera; el foco es vender y sobrevivir el flujo de caja","Todo depende del fundador; casi no hay sistemas"],"Asegurar ventas constantes y flujo de efectivo sin agotar al fundador."],
+  ["gogo","Go-Go",["Las ventas crecen rápido y se persiguen muchas oportunidades a la vez","Falta foco: se dice sí a todo y las prioridades cambian seguido"],"Elegir en qué sí y en qué no; poner orden antes de que el crecimiento desborde."],
+  ["adolescencia","Adolescencia",["Se intenta profesionalizar y aparecen conflictos entre lo nuevo y lo establecido","Tensión entre fundadores y nuevos directivos o socios"],"Institucionalizar procesos y roles sin perder el espíritu emprendedor."],
+  ["prime","Prime",["Equilibrio entre flexibilidad y control; resultados predecibles","Visión clara, procesos institucionalizados y crecimiento sostenido"],"Sostener la innovación y no acomodarse en el éxito."],
+  ["estabilidad","Estabilidad",["Resultados estables pero menos innovación","Se privilegia conservar lo logrado sobre explorar"],"Reactivar la búsqueda de nuevos mercados y productos."],
+  ["aristocracia","Aristocracia",["Cultura de formas y comodidad; poca iniciativa","Hay liquidez pero poca inversión en innovación y marketing"],"Reconectar con el cliente y volver a invertir en crecimiento."],
+  ["burocracia-temprana","Burocracia temprana",["Se buscan culpables cuando caen los resultados","Conflictos internos y salida de personas clave"],"Detener la caída con foco en cliente y resultados medibles."],
+  ["burocracia","Burocracia",["Reglas y procesos por encima del cliente","Sobrevive por inercia o contratos, no por el mercado"],"Reestructura profunda; normalmente fuera del alcance comercial."],
+  ["muerte","Muerte",["Nadie se compromete a sostener la empresa","Operación en cierre o sin flujo para continuar"],"Fuera del alcance de un proyecto comercial."]
+];
+const CAPAC = [["madurez","Madurez comercial"],["adquisicion","Capacidad de adquisición"],["conversion","Capacidad de conversión"],["retencion","Capacidad de retención"],["medicion","Capacidad de medición"],["crecimiento","Capacidad de crecimiento"]];
+const KPIS_BASE = [["Leads generados","leads"],["Leads calificados","leads"],["Cotizaciones enviadas","cotizaciones"],["Clientes nuevos","clientes"],["Tasa de conversión","%"],["Ticket promedio","MXN"],["Ingresos por canal","MXN"],["Costo de adquisición (CAC)","MXN"],["Valor de vida del cliente (LTV)","MXN"],["Engagement","%"],["Alcance","personas"],["Retención","%"],["Tasa de recompra","%"]];
+const ETAPAS_BASE = [["Leads","Todos los que escriben, llaman o dejan sus datos"],["Interesados reales","Preguntan precio, medidas, disponibilidad o fecha; no solo piden catálogo"],["Cotizaciones enviadas","Recibieron una cotización formal"],["Clientes","Pagaron o firmaron"]];
+const ICP_CRIT = [["industria","Industria compatible"],["tamano","Tamaño adecuado"],["etapa","Etapa de crecimiento adecuada"],["madurez","Madurez comercial (necesita estructura y tiene base para usarla)"],["inversion","Capacidad de inversión documentada"],["necesidades","Necesidades alineadas a lo que hacemos"],["problemas","Problemas recurrentes que resolvemos"],["urgencia","Urgencia"],["compatibilidad","Compatibilidad con los servicios de Orpheus"],["colaboracion","Capacidad de colaboración (tiempos, accesos, decisiones)"],["recurrencia","Potencial de recurrencia"]];
+const ICP_VAL = [["si","Sí"],["parcial","Parcial"],["no","No"],["desc","Desconocido"]];
+const ICP_CLASES = {alta:"ICP altamente compatible",condiciones:"ICP compatible con condiciones",puntual:"Cliente de oportunidad puntual",fuera:"Fuera del perfil prioritario"};
+const LINEAS = [["estrategia","Estrategia"],["contenido","Contenido"],["ia","IA"],["automatizacion","Automatización"],["desarrollo","Desarrollo"],["marca","Marca"]];
+const LINEAS_SERV = ["Branding e identidad","Marketing y contenido","CRM y gestión comercial","Automatización de ventas","Automatización de procesos","Inteligencia artificial y agentes","Consultoría y servicios complementarios","Membresías"];
+/* servicios del catálogo que suelen atender cada dimensión: solo candidatos a revisar, nunca una recomendación automática */
+const CANDIDATOS = {marca:["SRV-02"],marketing:["SRV-03","MEM-02","SRV-06"],captacion:["SRV-04","SRV-07","SRV-06"],ventas:["SRV-04","SRV-07","MEM-03"],retencion:["SRV-04","SRV-05","MEM-03"],inteligencia:["SRV-05","MEM-01","MEM-03"]};
+const ESTADOS = ["borrador","en revisión","listo para presentar"];
+
+/* ===================== ESTADO ===================== */
+let local = ALMACEN.modo==="local", docs = new Map(), curId = null, cur = null, vista = "editar";
+let cerradas=new Set(), dirty=false, saving=false, pendiente=false, timer=null, cargado=false, borrarArmado=false, destinoEvid=null;
+const $ = s => document.querySelector(s);
+const esc = s => String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const clone = o => JSON.parse(JSON.stringify(o));
+const hoy = () => new Date().toISOString().slice(0,10);
+const num = v => {const n=parseFloat(String(v??"").replace(/[^\d.\-]/g,""));return isFinite(n)?n:null;};
+const red = n => {const r=Math.round(n*10)/10;return Number.isInteger(r)?String(r):r.toFixed(1);};
+const pct = x => red(x*100)+"%";
+const opt = (lista,v) => lista.map(([k,n])=>`<option value="${esc(k)}" ${String(v)===String(k)?"selected":""}>${esc(n)}</option>`).join("");
+
+const nuevoEmbudo = () => ({periodo:"",fuente:"",etapas:ETAPAS_BASE.map(([nombre,criterio])=>({nombre,valor:"",criterio})),obs:"",evid:[]});
+const nuevaMetrica = (nombre="",unidad="") => ({nombre,valor:"",unidad,periodo:"",fuente:"",fecha:"",etq:"",confiab:"",disponible:true,falta:"",evid:[]});
+const nuevoProblema = () => ({titulo:"",detalle:"",dimension:"",impacto:"",frecuencia:"",tipo:"",causa:"",confianza:"",prioridad:"",evid:[]});
+const nuevaOport = () => ({titulo:"",impacto:"",esfuerzo:"",viabilidad:"",dependencias:"",horizonte:"",problema:""});
+const nuevoKpi = () => ({kpi:"",base:"",meta3:"",meta6:"",medicion:"",fuente:"",responsable:"",servicio:"",linea:"",justif:""});
+const nuevaRec = () => ({problema:"",evidencia:"",servicio:"",fuera:"",resultado:"",dependencias:"",prioridad:"",justificacion:"",asignar:false});
+const nuevaIniciativa = () => ({iniciativa:"",problema:"",objetivo:"",servicio:"",linea:"",fase:"",prioridad:"",kpi:"",dependencias:""});
+
+function nuevoDoc(){
+  return {cliente:"",giro:"",ciudad:"",antiguedad:"",modelo:"",productos:"",empleados:"",tamano:"",fecha:hoy(),responsable:"",brief:"",estado:"borrador",
+    contexto:Object.fromEntries(CONTEXTO.map(([k])=>[k,{declara:"",comprobado:"",etq:""}])),
+    areas:Object.fromEntries(DIMS.map(([k,,cs])=>[k,{score:0,crit:Object.fromEntries(cs.map(([c])=>[c,{v:0,nota:""}])),obs:"",etq:"",evid:[]}])),
+    metricas:KPIS_BASE.map(([n,u])=>nuevaMetrica(n,u)),
+    embudo:nuevoEmbudo(),
+    etapa:{tipo:"",financ:"",valuacion:"",valuacionFuente:"",greiner:{},adizes:{},crecimiento:0,crecimientoNota:"",final:"",caracteristicas:"",evidencias:"",desafios:"",necesidades:"",riesgos:"",capacidades:"",etq:""},
+    problemas:[nuevoProblema()],
+    oportunidades:[nuevaOport()],
+    kpis:[nuevoKpi()],
+    recs:[nuevaRec()],
+    icp:{crit:Object.fromEntries(ICP_CRIT.map(([k])=>[k,{v:"",nota:""}])),final:"",justif:""},
+    ruta:[nuevaIniciativa()],
+    pasos:"",notas:"",
+    resumen:"",hallazgos:[{t:"",d:""},{t:"",d:""},{t:"",d:""}],
+    ejecutivo:{donde:"",limita:"",oportunidades:"",desarrollar:"",servicio:"",porque:"",despues:""},
+    version:2,creado:new Date().toISOString(),actualizado:new Date().toISOString()};
+}
+/* completa diagnósticos guardados con la versión anterior sin borrar nada de lo que ya tenían */
+function normalizar(d){
+  const b = nuevoDoc();
+  for (const k of Object.keys(b)) if (d[k]===undefined) d[k]=clone(b[k]);
+  CONTEXTO.forEach(([k])=>{ if(!d.contexto[k]) d.contexto[k]={declara:"",comprobado:"",etq:""}; });
+  DIMS.forEach(([k,,cs])=>{
+    const a = d.areas[k] = d.areas[k] || {score:0,obs:"",evid:[]};
+    a.crit = a.crit || {}; cs.forEach(([c])=>{ if(!a.crit[c]) a.crit[c]={v:0,nota:""}; });
+    a.obs = a.obs||""; a.etq = a.etq||""; a.evid = a.evid||[];
+  });
+  d.metricas = (d.metricas||[]).map(m=>({...nuevaMetrica(),...m}));
+  if(!d.embudo) d.embudo = nuevoEmbudo();
+  d.etapa = {...b.etapa,...(d.etapa||{})}; d.etapa.greiner=d.etapa.greiner||{}; d.etapa.adizes=d.etapa.adizes||{};
+  d.problemas = (d.problemas||[]).map(p=>({...nuevoProblema(),...p}));
+  d.oportunidades = (d.oportunidades||[]).map(o=>({...nuevaOport(),...o}));
+  d.kpis = (d.kpis||[]).map(k=>({...nuevoKpi(),...k}));
+  d.recs = (d.recs||[]).map(r=>({...nuevaRec(),...r}));
+  d.icp = d.icp || clone(b.icp); ICP_CRIT.forEach(([k])=>{ if(!d.icp.crit[k]) d.icp.crit[k]={v:"",nota:""}; });
+  d.ruta = (d.ruta||[]).map(r=>({...nuevaIniciativa(),...r}));
+  d.ejecutivo = {...b.ejecutivo,...(d.ejecutivo||{})};
+  if(!Array.isArray(d.hallazgos)) d.hallazgos = clone(b.hallazgos);
+  return d;
+}
+
+/* ---------- rutas de datos ---------- */
+function getP(o,p){return p.split(".").reduce((a,k)=>a==null?a:a[k],o);}
+function setP(o,p,v){const ks=p.split(".");let a=o;for(let i=0;i<ks.length-1;i++){if(a[ks[i]]==null)a[ks[i]]={};a=a[ks[i]];}a[ks.at(-1)]=v;}
+
+/* ===================== CÁLCULOS ===================== */
+function dimRes(k){
+  const [,,cs] = DIMS.find(x=>x[0]===k); const a = cur.areas[k];
+  const vs = cs.map(([c])=>+(a.crit[c]?.v||0)).filter(v=>v>0);
+  const prom = vs.length ? vs.reduce((s,v)=>s+v,0)/vs.length : 0;
+  return {prom, nivel:prom?Math.round(prom):0, evaluados:vs.length, total:cs.length, cobertura:vs.length/cs.length};
+}
+function sincronizarScores(){ DIMS.forEach(([k])=>{ cur.areas[k].score = dimRes(k).nivel; }); }
+function promedio(ks){ const xs = ks.map(k=>dimRes(k)).filter(r=>r.evaluados); return xs.length ? xs.reduce((s,r)=>s+r.prom,0)/xs.length : 0; }
+function capacidades(){
+  return {
+    madurez: promedio(DIMS.map(d=>d[0])),
+    adquisicion: promedio(["marketing","captacion"]),
+    conversion: promedio(["captacion","ventas"]),
+    retencion: promedio(["retencion"]),
+    medicion: promedio(["inteligencia"]),
+    crecimiento: +cur.etapa.crecimiento||0
+  };
+}
+function tamanoSugerido(){
+  const n = num(cur.empleados); if(n==null) return "";
+  return n<=10?"micro":n<=50?"pequena":n<=250?"mediana":"grande";
+}
+function tamanoFinal(){ return cur.tamano || tamanoSugerido() || ""; }
+function sugerirEtapa(def, marcas){
+  const cuenta = def.map(([k,,ss])=>[k, ss.filter((_,i)=>marcas[k+"-"+i]).length]);
+  const total = cuenta.reduce((s,[,n])=>s+n,0);
+  if(total<2) return {k:"", estado:"insuficiente", total, cuenta};
+  const max = Math.max(...cuenta.map(c=>c[1]));
+  const tops = cuenta.map((c,i)=>[c[0],c[1],i]).filter(c=>c[1]===max);
+  if(tops.length>1){
+    const idx = tops.map(t=>t[2]); const adyacentes = idx.every((v,j)=>j===0||v-idx[j-1]===1);
+    if(!adyacentes) return {k:"", estado:"contradictorio", total, cuenta, tops:tops.map(t=>t[0])};
+    return {k:tops.at(-1)[0], estado:"transicion", total, cuenta, tops:tops.map(t=>t[0])};
+  }
+  return {k:tops[0][0], estado:"claro", total, cuenta};
+}
+const nombreEtapa = (def,k) => (def.find(x=>x[0]===k)||[])[1] || "";
+function etapaResumen(){
+  const g = sugerirEtapa(GREINER, cur.etapa.greiner), a = sugerirEtapa(ADIZES, cur.etapa.adizes);
+  return {g, a, final: cur.etapa.final};
+}
+function prioridadAuto(p){
+  const i={alto:3,medio:2,bajo:1}[p.impacto], f={constante:3,frecuente:2,ocasional:1,unico:.5}[p.frecuencia], c={alta:1,media:.8,baja:.6}[p.confianza]||.8;
+  if(!i||!f) return "";
+  const s=i*f*c; return s>=6?"alta":s>=3?"media":"baja";
+}
+function icpRes(){
+  const cs = ICP_CRIT.map(([k])=>cur.icp.crit[k]?.v||"");
+  const evaluados = cs.filter(v=>v&&v!=="desc"), desc = cs.filter(v=>!v||v==="desc").length;
+  const pts = evaluados.reduce((s,v)=>s+({si:2,parcial:1,no:0}[v]),0), max = evaluados.length*2;
+  const r = max?pts/max:0, c = k=>cur.icp.crit[k]?.v;
+  let clase="", razones=[];
+  if(evaluados.length<4){ return {clase:"", preliminar:true, r, evaluados:evaluados.length, desc, razones:["Faltan criterios por evaluar: con menos de 4 no se clasifica."]}; }
+  if(c("compatibilidad")==="no"){ clase="fuera"; razones.push("Lo que necesita no es compatible con nuestros servicios."); }
+  else if(c("inversion")==="no"){ clase="fuera"; razones.push("No tiene capacidad de inversión documentada para el alcance."); }
+  else if(r>=.75 && c("recurrencia")==="si" && c("colaboracion")!=="no"){ clase="alta"; razones.push("Cumple la mayoría de los criterios y tiene potencial de recurrencia."); }
+  else if(r>=.5 && c("recurrencia")!=="no"){ clase="condiciones"; razones.push("Es compatible, pero hay criterios parciales que hay que resolver antes o durante el proyecto."); }
+  else if(r>=.4){ clase="puntual"; razones.push(c("recurrencia")==="no"?"Necesita algo puntual y no hay potencial claro de relación recurrente.":"Compatibilidad media: conviene un proyecto acotado antes de una relación de largo plazo."); }
+  else { clase="fuera"; razones.push("Cumple pocos criterios del perfil prioritario."); }
+  ICP_CRIT.forEach(([k,n])=>{ const v=c(k); if(v==="no") razones.push(`No cumple: ${n.toLowerCase()}.`); });
+  return {clase, preliminar: desc>4, r, evaluados:evaluados.length, desc, razones};
+}
+function asignados(){ return cur.recs.filter(r=>r.asignar&&(r.servicio||r.fuera)); }
+function nombreServ(r){ if(r.servicio==="fuera") return `Fuera de catálogo: ${r.fuera||"por definir"}`; const x=catDe(r.servicio); return x?`${x.codigo} · ${x.nombre}`:(r.servicio||""); }
+function problemaTxt(i){ const p=cur.problemas[+i]; return p?(p.titulo||`Problema ${+i+1}`):""; }
+function conteoEtq(){
+  const c={confirmado:0,inferido:0,propuesto:0,desconocido:0,desactualizado:0};
+  const add=v=>{ if(c[v]!=null) c[v]++; };
+  CONTEXTO.forEach(([k])=>add(cur.contexto[k].etq)); DIMS.forEach(([k])=>add(cur.areas[k].etq));
+  cur.metricas.forEach(m=>add(m.etq)); add(cur.etapa.etq);
+  return c;
+}
+
+/* ===================== ALERTAS (validaciones) ===================== */
+function alertas(){
+  const a=[], info=[];
+  if(!cur.cliente) a.push("Falta el nombre de la empresa.");
+  DIMS.forEach(([k,n])=>{ const r=dimRes(k), d=cur.areas[k];
+    if(r.evaluados && !d.obs && !d.evid.length && !Object.values(d.crit).some(c=>c.nota)) a.push(`${n}: hay calificación sin descripción ni evidencia.`);
+    if(r.evaluados && r.cobertura<.5) info.push(`${n}: solo ${r.evaluados} de ${r.total} criterios evaluados; el resultado es preliminar.`); });
+  cur.metricas.forEach(m=>{ if(!m.nombre) return;
+    if(m.disponible && m.valor && (!m.fuente||!m.fecha)) a.push(`Indicador "${m.nombre}": tiene valor pero le falta fuente o fecha.`);
+    if(!m.disponible && !m.falta) a.push(`Indicador "${m.nombre}": marcado como no disponible; anota qué se necesita para obtenerlo.`);
+    if(m.disponible && m.valor && m.etq==="desactualizado") info.push(`Indicador "${m.nombre}": el dato está desactualizado.`); });
+  const ev = cur.embudo.etapas.filter(e=>num(e.valor)!=null);
+  if(ev.length && !cur.embudo.periodo) a.push("Embudo: anota el periodo; todas las etapas deben ser del mismo periodo.");
+  const {g,a:ad} = etapaResumen();
+  if(g.estado==="contradictorio") info.push("Greiner: las señales apuntan a etapas que no son contiguas; revisa antes de concluir.");
+  if(ad.estado==="contradictorio") info.push("Adizes: las señales apuntan a etapas que no son contiguas; revisa antes de concluir.");
+  if(cur.etapa.final && cur.etapa.final!=="no-concluyente" && g.estado==="insuficiente" && ad.estado==="insuficiente") a.push("Etapa: elegiste una etapa final sin señales marcadas que la respalden.");
+  cur.problemas.forEach((p,i)=>{ if(!p.titulo) return;
+    if(!p.detalle && !p.evid.length) a.push(`Problema "${p.titulo}": sin evidencia.`);
+    if(p.tipo==="sintoma" && !p.causa) a.push(`Problema "${p.titulo}": es síntoma; anota la causa o la hipótesis.`);
+    if(p.causa && p.confianza!=="alta" && p.tipo==="causa") info.push(`Problema "${p.titulo}": la causa raíz es hipótesis hasta comprobarla.`); });
+  cur.kpis.forEach(k=>{ if(!k.kpi) return;
+    if((k.meta3||k.meta6) && !k.base) a.push(`KPI "${k.kpi}": tiene meta pero no línea base.`);
+    if((k.meta3||k.meta6) && !k.justif) a.push(`KPI "${k.kpi}": justifica la meta con la línea base, la capacidad de ejecución o el objetivo del cliente.`); });
+  cur.recs.forEach((r,i)=>{ if(!r.servicio) return; const nm=nombreServ(r);
+    if(r.problema==="") a.push(`Recomendación ${i+1} (${nm}): no está ligada a ningún problema.`);
+    if(!r.evidencia) a.push(`Recomendación ${i+1} (${nm}): falta la evidencia que la justifica.`);
+    if(!r.justificacion) info.push(`Recomendación ${i+1} (${nm}): explica por qué es mejor que otras alternativas.`);
+    if(r.servicio==="fuera") info.push(`Recomendación ${i+1}: queda como propuesta fuera de catálogo; no tiene precio ni entregables definidos.`); });
+  const usadas = new Set(cur.ruta.filter(r=>r.iniciativa&&r.linea).map(r=>r.linea));
+  if(usadas.size>3) a.push("Ruta: hay más de tres líneas estratégicas; el máximo es tres.");
+  cur.ruta.forEach(r=>{ if(r.iniciativa && !r.kpi) info.push(`Iniciativa "${r.iniciativa}": no tiene KPI asociado.`); });
+  const icp = icpRes(); if(icp.preliminar && icp.evaluados>=4) info.push("ICP: hay más de 4 criterios desconocidos; la clasificación es preliminar.");
+  if(cur.estado==="listo para presentar"){
+    if(!asignados().length) a.push("Está listo para presentar pero no tiene servicio ni membresía asignada.");
+    if(!cur.ejecutivo.donde||!cur.ejecutivo.limita||!cur.ejecutivo.despues) a.push("Está listo para presentar pero el resumen ejecutivo está incompleto.");
+  }
+  return {a, info};
+}
+
+/* ===================== GUARDADO ===================== */
+function estado(txt,cls){const e=$("#estado");if(!e)return;e.className="estado "+(cls||"");e.querySelector("span").textContent=txt;}
+function programar(){dirty=true;estado("cambios sin guardar");clearTimeout(timer);timer=setTimeout(guardar,900);}
+async function guardar(){
+  if(!cur||!curId)return;
+  if(saving){pendiente=true;return;}
+  saving=true;estado("guardando…");
+  sincronizarScores();
+  cur.actualizado=new Date().toISOString();
+  const body=clone(cur);
+  try{ await ALMACEN.guardar(curId,body);docs.set(curId,body); dirty=false;estado(local?"guardado solo en este navegador":"guardado","ok"); }
+  catch(e){ estado(e?.code==="quota_exceeded"?"el navegador ya no tiene espacio; usa links en vez de archivos o conecta el sitio":"no se pudo guardar; revisa tu conexión","err"); }
+  finally{saving=false;if(pendiente){pendiente=false;guardar();}}
+  pintarClientes();
+}
+
+/* ===================== PIEZAS DE INTERFAZ ===================== */
+const campo=(k,lab,ph="",type="text",cls="",extra="")=>`<label class="campo ${cls}"><span>${esc(lab)}</span><input type="${type}" data-k="${k}" value="${esc(getP(cur,k))}" placeholder="${esc(ph)}" ${extra}></label>`;
+const area=(k,lab,ph="",cls="")=>`<label class="campo"><span>${esc(lab)}</span><textarea class="${cls}" data-k="${k}" placeholder="${esc(ph)}">${esc(getP(cur,k))}</textarea></label>`;
+const selC=(k,lab,lista,re=false,cls="")=>`<label class="campo ${cls}"><span>${esc(lab)}</span><select data-k="${k}" ${re?'data-re="1"':""}><option value="">elige…</option>${opt(lista,getP(cur,k))}</select></label>`;
+const elegir=(k,ops)=>`<div class="opciones" role="group">${ops.map(o=>{const [v,n]=Array.isArray(o)?o:[o,o];return `<button type="button" class="pill chica" data-act="elegir" data-k="${k}" data-v="${esc(v)}" aria-pressed="${getP(cur,k)===v}">${esc(n)}</button>`;}).join("")}</div>`;
+const etq=k=>{const v=getP(cur,k)||"";return `<select class="etq" data-k="${k}" data-etq="${esc(v)}" aria-label="Estado del dato">${ETQ.map(([x,n])=>`<option value="${x}" ${v===x?"selected":""}>${n}</option>`).join("")}</select>`;};
+const quitar=(k,i)=>`<button type="button" class="quitar" data-act="quitar" data-k="${k}" data-i="${i}">quitar</button>`;
+const bloques=(v,max=5)=>`<span class="bloques ${v&&v<2.5?"bajo":""}" aria-hidden="true">${Array.from({length:max},(_,i)=>`<i class="${i<Math.round(v)?"on":""}"></i>`).join("")}</span>`;
+const selServ=(k,lab="Servicio o membresía",conFuera=true)=>`<label class="campo"><span>${esc(lab)}</span><select data-k="${k}" data-re="1"><option value="">elige…</option>
+  <optgroup label="Servicios">${opt(CAT.servicios.map(s=>[s.codigo,`${s.codigo} · ${s.nombre}`]),getP(cur,k))}</optgroup>
+  <optgroup label="Membresías">${opt(CAT.membresias.map(m=>[m.codigo,`${m.codigo} · ${m.nombre}`]),getP(cur,k))}</optgroup>
+  ${conFuera?`<option value="fuera" ${getP(cur,k)==="fuera"?"selected":""}>Fuera de catálogo · propuesta de desarrollo</option>`:""}</select></label>`;
+const selProblema=(k,lab="Problema que atiende")=>`<label class="campo"><span>${esc(lab)}</span><select data-k="${k}"><option value="">elige…</option>${cur.problemas.map((p,i)=>`<option value="${i}" ${String(getP(cur,k))===String(i)?"selected":""}>${esc(p.titulo||`Problema ${i+1}`)}</option>`).join("")}</select></label>`;
+function evid(k){
+  const lista=getP(cur,k)||[];
+  const items=lista.map((e,i)=>{
+    const vis=e.tipo==="img"?`<img src="${esc(e.url)}" alt="">`:`<span class="ico">${e.tipo==="pdf"?"PDF":e.tipo==="link"?"LINK":"DOC"}</span>`;
+    return `<span class="t"><a href="${esc(e.url)}" target="_blank" rel="noopener" style="display:contents;color:inherit">${vis}<span class="nm">${esc(e.nombre)}</span></a><button type="button" class="x" data-act="quitar-evid" data-k="${k}" data-i="${i}" aria-label="Quitar ${esc(e.nombre)}">×</button></span>`;}).join("");
+  return `<div class="evid" data-evid="${k}"><span class="lbl">Evidencia</span>${items}
+    <span class="add"><button type="button" class="pill chica" data-act="subir" data-k="${k}">+ archivo</button><input type="url" placeholder="pega un link de Drive o de la red social" data-link="${k}" aria-label="Link de evidencia"><button type="button" class="pill chica" data-act="link" data-k="${k}">+ link</button></span></div>
+    <p class="msg" data-msg="${k}"></p>`;
+}
+const sec=(n,t,ayuda,body,id,interno=false)=>`<section class="sec" id="${id}"><div class="sec-h"><span class="n">${String(n).padStart(2,"0")}</span><h2>${t}</h2>${interno?`<span class="int">solo equipo</span>`:""}</div><p class="ayuda">${ayuda}</p><div class="cuerpo">${body}</div></section>`;
+
+/* ---------- vistas calculadas ---------- */
+function vResultado(){
+  const t=tamanoFinal(), tipo=cur.etapa.tipo, {g,a}=etapaResumen(), icp=icpRes(), asig=asignados(), cnt=conteoEtq();
+  const fin = cur.etapa.final ? (cur.etapa.final==="no-concluyente"?"No concluyente":nombreEtapa(ADIZES,cur.etapa.final)||nombreEtapa(GREINER,cur.etapa.final)) : "";
+  const sug = [g.k?`Greiner: ${nombreEtapa(GREINER,g.k)}`:"", a.k?`Adizes: ${nombreEtapa(ADIZES,a.k)}`:""].filter(Boolean).join(" · ");
+  const icpN = cur.icp.final ? ICP_CLASES[cur.icp.final] : icp.clase ? ICP_CLASES[icp.clase]+(icp.preliminar?" (preliminar)":"") : "";
+  const dims = DIMS.map(([k,n])=>{const r=dimRes(k);return `<div class="mini"><span class="nm" title="${esc(n)}">${esc(n.split(" · ")[1])}</span>${bloques(r.prom)}<span class="peq">${r.evaluados?`${red(r.prom)} · ${r.evaluados}/${r.total}`:"sin evaluar"}</span></div>`;}).join("");
+  return `<div class="resultado" aria-label="Clasificación del cliente">
+    <div><span class="label suave">Escala y tipo</span><span class="grande">${esc(t?(TAMANOS.find(x=>x[0]===t)||[])[1]?.split(" (")[0]:"Sin dato")}</span><span class="peq">${esc(tipo?(TIPOS.find(x=>x[0]===tipo)||[])[1]:"tipo sin definir")}${cur.etapa.financ?" · "+esc((FINANC.find(x=>x[0]===cur.etapa.financ)||[])[1]):""}</span></div>
+    <div><span class="label suave">Etapa de crecimiento</span><span class="grande">${esc(fin||"Sin concluir")}</span><span class="peq">${esc(sug||"sin señales suficientes")}</span></div>
+    <div><span class="label suave">Perfil de cliente (ICP)</span><span class="grande">${esc(icpN||"Sin clasificar")}</span><span class="peq">${icp.evaluados} de ${ICP_CRIT.length} criterios evaluados</span></div>
+    <div><span class="label suave">Asignación Orpheus</span><span class="grande">${asig.length?asig.map(r=>esc(r.servicio==="fuera"?"Fuera de catálogo":r.servicio)).join(" + "):"Sin asignar"}</span><span class="peq">${asig.length?asig.map(r=>esc(nombreServ(r))).join(" · "):"marca la recomendación que se asigna en la sección 10"}</span></div>
+    <div class="res-dims">${dims}</div>
+  </div>
+  <p class="nota" style="margin-top:8px">Calidad de los datos: ${cnt.confirmado} confirmados · ${cnt.inferido} inferidos · ${cnt.propuesto} propuestos · ${cnt.desconocido} desconocidos · ${cnt.desactualizado} desactualizados.</p>`;
+}
+function vAlertas(){
+  const {a,info}=alertas();
+  return `<details class="alertas" ${a.length?"":""}><summary><span class="cuenta ${a.length?"":"cero"}">${a.length}</span> ${a.length?"pendientes para que el diagnóstico sea trazable":"sin pendientes"}${info.length?` · ${info.length} notas`:""}</summary>
+    <ul>${a.map(x=>`<li>${esc(x)}</li>`).join("")}${info.map(x=>`<li class="info">${esc(x)}</li>`).join("")}${!a.length&&!info.length?`<li class="info">Todo lo capturado tiene su evidencia, fuente y justificación.</li>`:""}</ul></details>`;
+}
+function vDim(k){
+  const r=dimRes(k);
+  return `${bloques(r.prom)}<span class="res">${r.evaluados?`${red(r.prom)} · ${esc(ESCALA[r.nivel])}`:"sin evaluar"}<br><span class="suave">${r.evaluados}/${r.total} criterios${r.evaluados&&r.cobertura<.5?" · preliminar":""}</span></span>`;
+}
+function vTablero(){
+  const ms=cur.metricas.filter(m=>m.nombre);
+  const tiles=ms.map(m=>{
+    const nd=!m.disponible||!m.valor;
+    return `<div><span class="nm">${esc(m.nombre)}</span><span class="v ${nd?"nd":""}">${nd?(m.disponible?"Sin dato":"No disponible"):esc(m.valor)}</span><span class="pie-k">${nd?esc(m.falta?("Se necesita: "+m.falta):""):[esc(m.unidad),esc(m.periodo),m.confiab?("confiabilidad "+esc(m.confiab)):""].filter(Boolean).join(" · ")}</span></div>`;}).join("");
+  const ev=cur.embudo.etapas.map(e=>num(e.valor)); let calc="";
+  if(ev.length>1&&ev[0]&&ev.at(-1)!=null) calc+=`<div class="calc"><span class="nm">Conversión del embudo</span><span class="v">${pct(ev.at(-1)/ev[0])}</span><span class="pie-k">calculado · ${esc(cur.embudo.periodo||"periodo sin definir")}</span></div>`;
+  const ltv=num((cur.metricas.find(m=>/LTV/i.test(m.nombre))||{}).valor), cac=num((cur.metricas.find(m=>/CAC/i.test(m.nombre))||{}).valor);
+  if(ltv&&cac) calc+=`<div class="calc"><span class="nm">Relación LTV / CAC</span><span class="v">${red(ltv/cac)}×</span><span class="pie-k">calculado con los valores capturados</span></div>`;
+  const disp=ms.filter(m=>m.disponible&&m.valor).length;
+  return `<p class="nota">${disp} de ${ms.length} indicadores con dato.</p><div class="tablero">${tiles}${calc}</div>`;
+}
+function vEmbudo(){
+  const et=cur.embudo.etapas.filter(e=>e.nombre||e.valor), vals=et.map(e=>num(e.valor));
+  if(vals.filter(v=>v!=null).length<2) return `<p class="nota">El embudo aparece aquí en cuanto pongas el número de al menos dos etapas.</p>`;
+  const max=Math.max(...vals.filter(v=>v!=null),1); let peor=-1,peorTasa=2;
+  const tasas=et.map((e,i)=>{if(!i)return null;const a=vals[i-1],b=vals[i];if(a==null||b==null||!a)return null;const t=b/a;if(t<peorTasa){peorTasa=t;peor=i;}return t;});
+  let h="";
+  et.forEach((e,i)=>{
+    if(i&&tasas[i]!=null) h+=`<div class="emb-paso ${i===peor?"peor":""}"><span></span><span>↓ ${pct(tasas[i])} pasa · se pierde ${pct(1-tasas[i])}${i===peor?" · principal punto de fuga":""}</span></div>`;
+    const v=vals[i]; h+=`<div class="emb-et ${i===et.length-1?"fin":""}"><span class="nm">${esc(e.nombre||"Etapa")}</span><span class="bar"><i style="width:${v==null?0:Math.max(1.5,v/max*100)}%"></i></span><span class="v">${v==null?"—":esc(e.valor)}</span></div>`;});
+  const a=vals[0], z=vals[vals.length-1];
+  const tot=a&&z!=null?`<span>Conversión total <b>${pct(z/a)}</b></span><span>Diferencia inicial – final <b>${red(a-z)}</b></span><span>De cada 100, <b>${red(z/a*100)}</b> llegan al final</span>`:"";
+  const fuga=peor>0?`<span>Principal punto de fuga <b>${esc(et[peor-1].nombre)} → ${esc(et[peor].nombre)}</b></span>`:"";
+  return `<div class="embudo">${h}<div class="emb-tot">${tot}${fuga}</div></div>`;
+}
+function vEtapaSug(){
+  const {g,a}=etapaResumen();
+  const txt=(r,def,nom)=>r.estado==="insuficiente"?`${nom}: datos insuficientes (${r.total} señal${r.total===1?"":"es"}). No se fuerza una etapa.`:
+    r.estado==="contradictorio"?`${nom}: señales contradictorias entre ${r.tops.map(k=>nombreEtapa(def,k)).join(" y ")}. Revisa antes de concluir.`:
+    r.estado==="transicion"?`${nom}: en transición hacia ${nombreEtapa(def,r.k)} (${r.tops.map(k=>nombreEtapa(def,k)).join(" → ")}).`:
+    `${nom}: ${nombreEtapa(def,r.k)} (${r.cuenta.find(c=>c[0]===r.k)[1]} señales).`;
+  const des=[g.k?(GREINER.find(x=>x[0]===g.k)||[])[3]:"", a.k?(ADIZES.find(x=>x[0]===a.k)||[])[3]:""].filter(Boolean);
+  return `<div class="sugerido"><span class="label suave">Lo que sugieren las señales · inferido</span><span>${esc(txt(g,GREINER,"Greiner"))}</span><span>${esc(txt(a,ADIZES,"Adizes"))}</span>${des.length?`<span class="suave">Desafíos típicos: ${esc(des.join(" "))}</span>${des.length?`<button type="button" class="pill chica" data-act="usar-desafios" style="align-self:flex-start">usar como desafíos típicos</button>`:""}`:""}</div>`;
+}
+function vPerfil(){
+  const c=capacidades();
+  const fila=([k,n])=>{const v=c[k];return `<div class="p"><span>${esc(n)}</span>${bloques(v)}<span class="val">${v?red(v)+" / 5":"sin evaluar"}</span></div>`;};
+  const bajas=CAPAC.filter(([k])=>c[k]&&c[k]<2.5).map(([,n])=>n.replace("Capacidad de ","").toLowerCase());
+  return `<div class="perfil">${CAPAC.map(fila).join("")}</div><p class="nota">Madurez comercial = promedio de las dimensiones evaluadas; adquisición = marketing y captación; conversión = captación y ventas; retención = dimensión E; medición = dimensión F; crecimiento = calificación del equipo. Es una referencia por capacidad, no una conclusión sobre la empresa.${bajas.length?` Capacidades por debajo de 2.5: ${esc(bajas.join(", "))}.`:""}</p>`;
+}
+function vMatriz(){
+  const q={qw:[],pc:[],mm:[],pd:[]};
+  cur.oportunidades.forEach(o=>{if(!o.titulo||!o.impacto||!o.esfuerzo)return;const k=o.impacto==="alto"?(o.esfuerzo==="bajo"?"qw":"pc"):(o.esfuerzo==="bajo"?"mm":"pd");q[k].push(o.titulo+(o.viabilidad?` · viabilidad ${o.viabilidad}`:""));});
+  const c=(k,t)=>`<div class="${k==="qw"?"qw":""}"><h4>${t}</h4>${q[k].length?q[k].map(x=>`<span class="chip ${k==="qw"?"solido":""}">${esc(x)}</span>`).join(""):`<span class="suave" style="font-size:13px">—</span>`}</div>`;
+  return `<div><p class="label suave" style="margin:0 0 6px">↑ más impacto</p><div class="mat">${c("qw","Quick wins")}${c("pc","Proyectos clave")}${c("mm","Mejoras menores")}${c("pd","Para después")}</div><div class="ejes"><span></span><span class="label suave">más esfuerzo →</span></div></div>`;
+}
+function vCandidatos(){
+  const bajas=DIMS.filter(([k])=>{const r=dimRes(k);return r.evaluados&&r.prom<3;});
+  if(!bajas.length) return `<p class="nota">Cuando califiques las dimensiones, aquí aparecen los servicios del catálogo que suelen atender las que salgan por debajo de 3. Son candidatos para revisar, no recomendaciones.</p>`;
+  return `<div class="cands">${bajas.map(([k,n])=>`<span class="chip vacio">${esc(n.split(" · ")[1])} ${red(dimRes(k).prom)} → ${CANDIDATOS[k].map(c=>esc(c)).join(", ")}</span>`).join("")}</div><p class="nota">Candidatos del catálogo para revisar contra los problemas y la evidencia. No recomiendes un servicio solo porque aparece aquí.</p>`;
+}
+function vCatCard(cod){
+  if(!cod) return "";
+  if(cod==="fuera") return `<div class="cat-card"><b>Propuesta fuera de catálogo</b><span>No tiene precio, alcance ni entregables definidos. Se registra como oportunidad de desarrollo y se cotiza aparte si se decide ofrecerla.</span></div>`;
+  const x=catDe(cod); if(!x) return `<p class="alerta">El código ${esc(cod)} ya no está en el catálogo.</p>`;
+  const inc=lineasTxt(x.incluye), no=lineasTxt(x.no_incluye);
+  return `<div class="cat-card"><b>${esc(x.codigo)} · ${esc(x.nombre)}</b><span>${esc(x.alcance||x.resumen||"")}</span><span class="suave">Catálogo ${esc(CAT.version||"")}: ${esc(precioDe(x))}${x.clase==="membresia"&&CAT.nota_membresias?` · ${esc(CAT.nota_membresias)}`:""}</span>
+    ${inc.length||no.length?`<div class="cols">${inc.length?`<div><span class="label suave">Incluye</span><ul>${inc.map(s=>`<li>${esc(s)}</li>`).join("")}</ul></div>`:""}${no.length?`<div><span class="label suave">No incluye</span><ul>${no.map(s=>`<li>${esc(s)}</li>`).join("")}</ul></div>`:""}</div>`:""}
+    ${x.nota?`<span class="suave">${esc(x.nota)}</span>`:""}${x.clase==="servicio"&&CAT.nota_servicios?`<span class="suave">${esc(CAT.nota_servicios)}</span>`:""}</div>`;
+}
+function vAsignacion(){
+  const as=asignados();
+  return `<div class="asignado"><span class="label">Asignación del cliente</span>${as.length?`<div class="lista">${as.map(r=>`<span class="chip solido">${esc(nombreServ(r))}</span>`).join("")}</div>`:`<span class="suave">Marca "asignar a este cliente" en la recomendación que se va a proponer. Puede ser una membresía, uno o varios servicios, o ambos.</span>`}</div>`;
+}
+function vIcp(){
+  const r=icpRes();
+  return `<div class="icp-res"><span class="label suave">Clasificación sugerida · inferido</span><span class="grande">${r.clase?esc(ICP_CLASES[r.clase]):"Sin clasificar"}${r.preliminar&&r.clase?" · preliminar":""}</span>
+    <span class="nota">${r.evaluados} criterios evaluados · ${r.desc} desconocidos · cumplimiento ${r.evaluados?pct(r.r):"—"}</span><ul style="margin:0;padding-left:18px;font-size:14px">${r.razones.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+    <span class="nota">Necesitar ayuda no hace a una empresa buen cliente: la clase depende de compatibilidad, inversión, colaboración y recurrencia.</span></div>`;
+}
+function vMapa(){
+  const usadas=LINEAS.filter(([v])=>cur.ruta.some(r=>r.linea===v&&r.iniciativa));
+  if(!usadas.length) return `<p class="nota">El mapa aparece aquí en cuanto asignes una línea y una fase a cada iniciativa.</p>`;
+  const filas=usadas.map(([v,n])=>{
+    const its=[1,2,3].map(f=>{const xs=cur.ruta.filter(r=>r.linea===v&&String(r.fase)===String(f)&&r.iniciativa);return `<div data-f="Fase ${f}">${xs.map(x=>`<span class="est"></span><span>${esc(x.iniciativa)}</span>`).join("")}</div>`;}).join("");
+    return `<div class="lin"><div class="its"><span class="label">${n}</span>${its}</div><div class="barra" style="background:var(--l-${v})"></div></div>`;}).join("");
+  return `<div class="ruta"><div class="fases"><span></span><span class="label suave">Fase 1 · mes 1</span><span class="label suave">Fase 2 · meses 2 y 3</span><span class="label suave">Fase 3 · meses 4 a 6</span></div>${filas}${usadas.length>3?`<p class="alerta">Máximo tres líneas estratégicas por ruta. Agrupa o mueve iniciativas.</p>`:""}</div>`;
+}
+function datosPregunta(k){
+  const c=capacidades(), {g,a}=etapaResumen(), icp=icpRes(), as=asignados();
+  const dimsBajas=DIMS.filter(([d])=>{const r=dimRes(d);return r.evaluados&&r.prom<2.5;}).map(([,n])=>n.split(" · ")[1]);
+  const probs=cur.problemas.filter(p=>p.titulo).sort((x,y)=>({alta:0,media:1,baja:2}[x.prioridad||prioridadAuto(x)]??3)-({alta:0,media:1,baja:2}[y.prioridad||prioridadAuto(y)]??3)).slice(0,3).map(p=>p.titulo);
+  const ops=cur.oportunidades.filter(o=>o.titulo&&o.impacto==="alto").map(o=>o.titulo);
+  const et=cur.embudo.etapas.map(e=>num(e.valor));
+  const m={
+    donde:[`Escala: <b>${esc((TAMANOS.find(x=>x[0]===tamanoFinal())||["","sin dato"])[1])}</b>`,`Etapa: <b>${esc(g.k?nombreEtapa(GREINER,g.k):"—")} / ${esc(a.k?nombreEtapa(ADIZES,a.k):"—")}</b>`,`Madurez comercial: <b>${c.madurez?red(c.madurez)+" / 5":"sin evaluar"}</b>`],
+    limita:[`Problemas prioritarios: <b>${esc(probs.join("; ")||"—")}</b>`,`Dimensiones más bajas: <b>${esc(dimsBajas.join(", ")||"—")}</b>`,et[0]&&et.at(-1)!=null?`Conversión del embudo: <b>${pct(et.at(-1)/et[0])}</b>`:""],
+    oportunidades:[`Alto impacto: <b>${esc(ops.join("; ")||"—")}</b>`],
+    desarrollar:[`Capacidades bajas: <b>${esc(CAPAC.filter(([x])=>c[x]&&c[x]<2.5).map(([,n])=>n).join(", ")||"—")}</b>`,cur.etapa.capacidades?`Anotado en etapa: <b>${esc(cur.etapa.capacidades)}</b>`:""],
+    servicio:[`Asignado: <b>${esc(as.map(nombreServ).join(" + ")||"—")}</b>`],
+    porque:[`Justificación capturada: <b>${esc(as.map(r=>r.justificacion).filter(Boolean).join(" ")||"—")}</b>`,`ICP: <b>${esc(icp.clase?ICP_CLASES[icp.clase]:"—")}</b>`],
+    despues:[`Siguientes pasos: <b>${esc(cur.pasos||"—")}</b>`]
+  };
+  return (m[k]||[]).filter(Boolean).join("<br>");
+}
+const VIVOS={resultado:vResultado,alertas:vAlertas,tablero:vTablero,embudo:vEmbudo,etapasug:vEtapaSug,perfil:vPerfil,matriz:vMatriz,candidatos:vCandidatos,asignacion:vAsignacion,icp:vIcp,mapa:vMapa};
+function refrescar(){
+  document.querySelectorAll("[data-vivo]").forEach(el=>{const f=VIVOS[el.dataset.vivo]; if(f){ const abierto=el.querySelector("details")?.open; el.innerHTML=f(); if(abierto) el.querySelector("details")?.setAttribute("open",""); }});
+  document.querySelectorAll("[data-dim]").forEach(el=>el.innerHTML=vDim(el.dataset.dim));
+  document.querySelectorAll("[data-datos]").forEach(el=>el.innerHTML=datosPregunta(el.dataset.datos));
+  document.querySelectorAll("[data-prio]").forEach(el=>{const p=cur.problemas[+el.dataset.prio];const a=p&&prioridadAuto(p);el.textContent=a?`sugerida: ${a}`:"";});
+  document.querySelectorAll("[data-tamsug]").forEach(el=>{const t=tamanoSugerido();el.textContent=t?`Según empleados: ${(TAMANOS.find(x=>x[0]===t)||[])[1]}`:"";});
+}
+
+/* ===================== FORMULARIO ===================== */
+function pintarForm(){
+  const f=$("#form");
+  if(!cur){
+    f.innerHTML=(!cargado)?`<div class="vacio-g"><p class="label suave">Cargando…</p></div>`:
+      `<div class="vacio-g"><p class="label suave">Sin diagnósticos todavía</p><h2>Empieza el primero</h2><p class="lead">Cada empresa tiene su propio diagnóstico. Se guarda solo mientras escribes${local?", únicamente en este navegador":""}.</p><button class="pill prim" data-act="nuevo">+ nuevo diagnóstico</button></div>`;
+    return;
+  }
+  if(vista==="cliente"){ f.innerHTML=reporteCliente(); return; }
+  sincronizarScores();
+
+  const ctxH=CONTEXTO.map(([k,n])=>`<div class="ctx"><h3>${esc(n)}</h3><textarea class="bajo" data-k="contexto.${k}.declara" placeholder="Lo que declara el cliente" aria-label="${esc(n)}: lo que declara el cliente">${esc(cur.contexto[k].declara)}</textarea><textarea class="bajo" data-k="contexto.${k}.comprobado" placeholder="Lo que se comprobó y con qué evidencia" aria-label="${esc(n)}: lo comprobado">${esc(cur.contexto[k].comprobado)}</textarea>${etq(`contexto.${k}.etq`)}</div>`).join("");
+
+  const dimsH=DIMS.map(([k,n,cs])=>{const a=cur.areas[k];
+    return `<details class="dim" data-dimdet="${k}" ${cerradas.has(k)?"":"open"}><summary><h3>${esc(n)}</h3><span data-dim="${k}" style="display:contents">${vDim(k)}</span></summary>
+      <div class="dim-body">${cs.map(([c,cn])=>{const v=+(a.crit[c]?.v||0);return `<div class="crit"><span class="nm">${esc(cn)}</span><div class="dots" role="group" aria-label="${esc(cn)}">${[1,2,3,4,5].map(i=>`<button type="button" class="${i<=v?"on":""}" data-act="score" data-k="areas.${k}.crit.${c}.v" data-v="${i}" aria-label="${i}: ${esc(ESCALA[i])}" title="${i} · ${esc(ESCALA[i])}"></button>`).join("")}<span class="se">${v?esc(ESCALA[v]):"sin evaluar"}</span></div><input type="text" data-k="areas.${k}.crit.${c}.nota" value="${esc(a.crit[c]?.nota)}" placeholder="Qué se observó (descripción o evidencia)" aria-label="Nota de ${esc(cn)}"></div>`;}).join("")}
+      <div class="item-h"><span class="label suave">Conclusión de la dimensión</span>${etq(`areas.${k}.etq`)}</div>
+      ${area(`areas.${k}.obs`,"Descripción y limitaciones","Qué se vio, con qué evidencia y qué no se pudo evaluar")}${evid(`areas.${k}.evid`)}</div></details>`;}).join("");
+
+  const metH=cur.metricas.map((m,i)=>`<div class="item"><div class="fila" style="grid-template-columns:minmax(0,1.6fr) minmax(0,.8fr) minmax(0,.7fr) minmax(0,1fr) minmax(0,1.1fr) minmax(0,.9fr) auto">
+      ${campo(`metricas.${i}.nombre`,"Indicador","Ej. leads por mes","text","ancho")}${campo(`metricas.${i}.valor`,"Valor actual",m.disponible?"Ej. 35":"no disponible","text","",m.disponible?"":"disabled")}${campo(`metricas.${i}.unidad`,"Unidad","%")}${campo(`metricas.${i}.periodo`,"Periodo","Ej. oct 2026")}${campo(`metricas.${i}.fuente`,"Fuente","CRM, Meta, Excel")}${campo(`metricas.${i}.fecha`,"Fecha de medición","","date")}
+      ${quitar("metricas",i)}</div>
+      <div class="item-h" style="justify-content:flex-start"><label class="check"><input type="checkbox" data-act="toggle" data-k="metricas.${i}.disponible" ${m.disponible?"":"checked"}> No disponible</label>
+        <label class="campo" style="flex-direction:row;align-items:center;gap:8px"><span>Confiabilidad</span><select data-k="metricas.${i}.confiab" style="width:auto"><option value="">—</option>${opt([["alta","Alta"],["media","Media"],["baja","Baja"]],m.confiab)}</select></label>${etq(`metricas.${i}.etq`)}</div>
+      ${m.disponible?"":campo(`metricas.${i}.falta`,"Qué se necesita para obtenerlo","Ej. exportar los chats de WhatsApp Business de 3 meses")}
+      ${evid(`metricas.${i}.evid`)}</div>`).join("");
+
+  const embH=cur.embudo.etapas.map((e,i)=>`<div class="item"><div class="fila" style="grid-template-columns:minmax(0,1.5fr) minmax(0,.8fr) minmax(0,2.4fr) auto">
+      ${campo(`embudo.etapas.${i}.nombre`,"Etapa","Ej. interesados reales")}${campo(`embudo.etapas.${i}.valor`,"Cuántos","Ej. 120")}${campo(`embudo.etapas.${i}.criterio`,"Cómo se cuenta","Qué tiene que pasar para contar en esta etapa","text","ancho")}
+      ${quitar("embudo.etapas",i)}</div></div>`).join("");
+
+  const senal=(def,clave)=>`<div class="senales">${def.map(([k,n,ss])=>{const marcadas=ss.filter((_,i)=>cur.etapa[clave][k+"-"+i]).length;return `<div class="senal-g ${marcadas?"top":""}"><h4><span>${esc(n)}</span><span class="suave">${marcadas}/${ss.length}</span></h4>${ss.map((s,i)=>`<label><input type="checkbox" data-act="toggle" data-k="etapa.${clave}.${k}-${i}" ${cur.etapa[clave][k+"-"+i]?"checked":""}>${esc(s)}</label>`).join("")}</div>`;}).join("")}</div>`;
+
+  const probH=cur.problemas.map((p,i)=>`<div class="item"><div class="item-h"><h3>Problema ${i+1}</h3>${quitar("problemas",i)}</div>
+      <div class="g2">${campo(`problemas.${i}.titulo`,"Descripción","Ej. prospectos que se enfrían")}${selC(`problemas.${i}.dimension`,"Dimensión afectada",DIMS.map(([k,n])=>[k,n]))}</div>
+      ${area(`problemas.${i}.detalle`,"Evidencia","El dato, la conversación o la captura que lo comprueba","bajo")}
+      <div class="g4"><div class="campo"><span>Impacto comercial</span>${elegir(`problemas.${i}.impacto`,["alto","medio","bajo"])}</div>
+        ${selC(`problemas.${i}.frecuencia`,"Frecuencia",[["constante","Constante"],["frecuente","Frecuente"],["ocasional","Ocasional"],["unico","Caso único"]])}
+        ${selC(`problemas.${i}.tipo`,"Síntoma o causa raíz",[["sintoma","Síntoma"],["causa","Causa raíz"]])}
+        ${selC(`problemas.${i}.confianza`,"Nivel de confianza",[["alta","Alta · comprobado"],["media","Media"],["baja","Baja · hipótesis"]])}</div>
+      <div class="g2">${campo(`problemas.${i}.causa`,"Causa identificada o hipótesis","Ej. no hay quien responda fuera de horario")}
+        <label class="campo"><span>Prioridad</span><select data-k="problemas.${i}.prioridad"><option value="">usar la sugerida</option>${opt([["alta","Alta"],["media","Media"],["baja","Baja"]],p.prioridad)}</select><small data-prio="${i}"></small></label></div>
+      ${evid(`problemas.${i}.evid`)}</div>`).join("");
+
+  const opH=cur.oportunidades.map((o,i)=>`<div class="item"><div class="fila" style="grid-template-columns:minmax(0,2.2fr) auto auto auto">${campo(`oportunidades.${i}.titulo`,"Oportunidad","Ej. responder en menos de 5 minutos","text","ancho")}
+      <div class="campo"><span>Impacto</span>${elegir(`oportunidades.${i}.impacto`,["alto","bajo"])}</div><div class="campo"><span>Esfuerzo</span>${elegir(`oportunidades.${i}.esfuerzo`,["bajo","alto"])}</div>${quitar("oportunidades",i)}</div>
+      <div class="g4">${selC(`oportunidades.${i}.viabilidad`,"Viabilidad",[["alta","Alta"],["media","Media"],["baja","Baja"]])}${selC(`oportunidades.${i}.horizonte`,"Horizonte",[["corto","Corto · 0 a 3 meses"],["mediano","Mediano · 3 a 6 meses"],["largo","Largo · más de 6 meses"]])}${selProblema(`oportunidades.${i}.problema`,"Problema relacionado")}${campo(`oportunidades.${i}.dependencias`,"Dependencias","Ej. acceso a WhatsApp Business API")}</div></div>`).join("");
+
+  const kpiH=cur.kpis.map((k,i)=>`<div class="item"><div class="fila" style="grid-template-columns:minmax(0,1.8fr) repeat(3,minmax(0,.8fr)) auto">
+      <label class="campo ancho"><span>KPI</span><input type="text" list="lista-metricas" data-k="kpis.${i}.kpi" value="${esc(k.kpi)}" placeholder="Ej. leads calificados"></label>
+      ${campo(`kpis.${i}.base`,"Línea base","de la sección 04")}${campo(`kpis.${i}.meta3`,"Meta 3 meses","")}${campo(`kpis.${i}.meta6`,"Meta 6 meses","")}${quitar("kpis",i)}</div>
+      <div class="g4">${campo(`kpis.${i}.medicion`,"Método de medición","Ej. conteo semanal en CRM")}${campo(`kpis.${i}.fuente`,"Fuente de información","HubSpot, Meta")}${campo(`kpis.${i}.responsable`,"Responsable","Quién lo reporta")}${selServ(`kpis.${i}.servicio`,"Servicio relacionado",false)}</div>
+      <div class="g2">${campo(`kpis.${i}.justif`,"Justificación de la meta","Línea base, capacidad de ejecución u objetivo del cliente")}<label class="campo"><span>Línea de la ruta</span><select data-k="kpis.${i}.linea"><option value="">elige…</option>${opt(LINEAS,k.linea)}</select></label></div></div>`).join("");
+
+  const recH=cur.recs.map((r,i)=>`<div class="item"><div class="item-h"><h3>Recomendación ${i+1} · propuesto</h3><div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><label class="check"><input type="checkbox" data-act="toggle" data-k="recs.${i}.asignar" ${r.asignar?"checked":""}> Asignar a este cliente</label>${quitar("recs",i)}</div></div>
+      <div class="g2">${selProblema(`recs.${i}.problema`)}${selServ(`recs.${i}.servicio`)}</div>
+      ${r.servicio==="fuera"?campo(`recs.${i}.fuera`,"Describe la propuesta fuera de catálogo","Ej. integración con el ERP de la empresa"):""}
+      <div data-catcard="${i}">${vCatCard(r.servicio)}</div>
+      <div class="g2">${area(`recs.${i}.evidencia`,"Evidencia que la justifica","Dato o hallazgo de este diagnóstico","bajo")}${area(`recs.${i}.resultado`,"Resultado esperado","Medible; ligado a un KPI de la sección 09","bajo")}</div>
+      <div class="g2">${area(`recs.${i}.dependencias`,"Dependencias y requisitos","Accesos, licencias, tiempo del cliente, otros servicios antes","bajo")}${area(`recs.${i}.justificacion`,"Por qué es más adecuado que otras alternativas","Qué otras opciones se consideraron y por qué no","bajo")}</div>
+      <div style="max-width:260px">${selC(`recs.${i}.prioridad`,"Prioridad",[["alta","Alta"],["media","Media"],["baja","Baja"]])}</div></div>`).join("");
+
+  const icpH=ICP_CRIT.map(([k,n])=>`<div class="icp-crit"><span class="nm">${esc(n)}</span>${elegir(`icp.crit.${k}.v`,ICP_VAL)}<input type="text" data-k="icp.crit.${k}.nota" value="${esc(cur.icp.crit[k].nota)}" placeholder="Criterio observable o evidencia" aria-label="Evidencia: ${esc(n)}"></div>`).join("");
+
+  const rutaH=cur.ruta.map((r,i)=>`<div class="item"><div class="fila" style="grid-template-columns:minmax(0,2.4fr) minmax(0,1fr) minmax(0,.8fr) auto">${campo(`ruta.${i}.iniciativa`,"Iniciativa","Ej. chatbot de WhatsApp con filtro de interés","text","ancho")}
+      <label class="campo"><span>Línea estratégica</span><select data-k="ruta.${i}.linea"><option value="">elige…</option>${opt(LINEAS,r.linea)}</select></label>
+      <label class="campo"><span>Fase</span><select data-k="ruta.${i}.fase"><option value="">elige…</option>${opt([["1","Fase 1"],["2","Fase 2"],["3","Fase 3"]],r.fase)}</select></label>${quitar("ruta",i)}</div>
+      <div class="g4">${selProblema(`ruta.${i}.problema`,"Problema relacionado")}${campo(`ruta.${i}.objetivo`,"Objetivo","Medible")}${selServ(`ruta.${i}.servicio`,"Servicio")}
+        <label class="campo"><span>KPI asociado</span><select data-k="ruta.${i}.kpi"><option value="">elige…</option>${cur.kpis.filter(k=>k.kpi).map(k=>`<option value="${esc(k.kpi)}" ${r.kpi===k.kpi?"selected":""}>${esc(k.kpi)}</option>`).join("")}</select></label></div>
+      <div class="g2">${selC(`ruta.${i}.prioridad`,"Prioridad",[["alta","Alta"],["media","Media"],["baja","Baja"]])}${campo(`ruta.${i}.dependencias`,"Dependencias","Qué tiene que pasar antes")}</div></div>`).join("");
+
+  const preguntas=[["donde","¿Dónde está la empresa actualmente?"],["limita","¿Qué está limitando su crecimiento?"],["oportunidades","¿Qué oportunidades tiene?"],["desarrollar","¿Qué necesita desarrollar?"],["servicio","¿Qué servicio de Orpheus es pertinente?"],["porque","¿Por qué?"],["despues","¿Qué debería suceder después?"]];
+  const ejH=preguntas.map(([k,q])=>`<div class="preg"><h3>${esc(q)}</h3><textarea class="bajo" data-k="ejecutivo.${k}" aria-label="${esc(q)}" placeholder="Respuesta para el cliente, con base en la evidencia">${esc(cur.ejecutivo[k])}</textarea><p class="datos" data-datos="${k}">${datosPregunta(k)}</p></div>`).join("");
+
+  f.innerHTML=
+  `<div data-vivo="resultado">${vResultado()}</div><div data-vivo="alertas">${vAlertas()}</div>`+
+  sec(1,"Datos del cliente","Lo básico para identificar a la empresa. El tamaño se sugiere con el número de empleados; puedes cambiarlo.",
+    `<div class="g3">${campo("cliente","Nombre de la empresa","")}${campo("giro","Industria","Ej. chimeneas, inmobiliaria")}${campo("ciudad","Ubicación","Ciudad y estado")}</div>
+     <div class="g3">${campo("antiguedad","Antigüedad","Ej. 8 años")}${selC("modelo","Modelo de negocio",MODELOS.map(x=>[x,x]))}${campo("productos","Productos y servicios","Lo que vende")}</div>
+     <div class="g3">${campo("empleados","Número de empleados","Ej. 12","number","",'min="0"')}<label class="campo"><span>Tamaño de la empresa</span><select data-k="tamano"><option value="">usar el sugerido</option>${opt(TAMANOS,cur.tamano)}</select><small data-tamsug></small></label>${campo("responsable","Responsable del diagnóstico","")}</div>
+     <div class="g3">${campo("fecha","Fecha","","date")}${campo("brief","Link al Client Brief","https://…","url")}<div class="campo"><span>Estado del diagnóstico</span>${elegir("estado",ESTADOS)}</div></div>`,"s-datos")+
+  sec(2,"Contexto empresarial","Separa lo que declara el cliente de lo que se comprueba con evidencia. Marca el estado de cada dato.",ctxH,"s-contexto")+
+  sec(3,"Evaluación de madurez comercial","Califica cada criterio del 1 al 5 o déjalo sin evaluar. El resultado se muestra por dimensión con su cobertura; con menos de la mitad de criterios evaluados es preliminar.",
+    `<div class="escala">${[1,2,3,4,5].map(i=>`<div><b>${i}</b>${esc(ESCALA[i])}</div>`).join("")}</div>${dimsH}`,"s-madurez")+
+  sec(4,"Indicadores actuales (KPIs)","La línea base del negocio. No inventes datos: si no existe, márcalo como no disponible y anota qué se necesita para obtenerlo.",
+    `${metH}<button type="button" class="pill mas" data-act="agregar" data-k="metricas">+ agregar indicador</button><div data-vivo="tablero">${vTablero()}</div>`,"s-kpis-actuales")+
+  sec(5,"Embudo comercial","Personaliza las etapas según el modelo de negocio. Todos los valores deben ser del mismo periodo de medición.",
+    `<div class="g2">${campo("embudo.periodo","Periodo de medición","Ej. septiembre 2026")}${campo("embudo.fuente","Fuente","WhatsApp Business, CRM, Excel")}</div>
+     ${embH}<button type="button" class="pill mas" data-act="agregar" data-k="embudo.etapas">+ agregar etapa</button>
+     <div data-vivo="embudo">${vEmbudo()}</div>
+     ${area("embudo.obs","Qué explica el embudo","Ej. la mitad de los mensajes solo piden catálogo y se atienden igual que a quien quiere comprar")}${evid("embudo.evid")}`,"s-embudo")+
+  sec(6,"Clasificación de madurez y etapa empresarial","Marca las señales observables; la herramienta sugiere la etapa de Greiner y de Adizes, pero no la fuerza si los datos son insuficientes o contradictorios. Escala y financiamiento son referencia: no todas las empresas son startups.",
+    `<div class="g3"><label class="campo"><span>Tipo de empresa</span><select data-k="etapa.tipo"><option value="">elige…</option>${opt(TIPOS,cur.etapa.tipo)}</select></label><label class="campo"><span>Financiamiento</span><select data-k="etapa.financ"><option value="">elige…</option>${opt(FINANC,cur.etapa.financ)}</select></label>${campo("etapa.valuacion","Valuación (solo si es verificable)","desconocida")}</div>
+     ${cur.etapa.valuacion?campo("etapa.valuacionFuente","Fuente de la valuación","Dónde se verificó"):""}
+     <p class="label suave" style="margin:8px 0 0">Señales de Greiner · desafíos de crecimiento</p>${senal(GREINER,"greiner")}
+     <p class="label suave" style="margin:8px 0 0">Señales de Adizes · ciclo de vida</p>${senal(ADIZES,"adizes")}
+     <div data-vivo="etapasug">${vEtapaSug()}</div>
+     <div class="g2"><label class="campo"><span>Etapa de crecimiento probable</span><select data-k="etapa.final"><option value="">sin concluir</option><option value="no-concluyente" ${cur.etapa.final==="no-concluyente"?"selected":""}>No concluyente · datos insuficientes</option><optgroup label="Adizes">${opt(ADIZES.map(([k,n])=>[k,n]),cur.etapa.final)}</optgroup></select></label><div class="campo"><span>Estado del dato</span>${etq("etapa.etq")}</div></div>
+     <div class="item"><div class="item-h"><h3>Capacidad de crecimiento</h3><div class="dots" role="group" aria-label="Capacidad de crecimiento">${[1,2,3,4,5].map(i=>`<button type="button" class="${i<=(+cur.etapa.crecimiento||0)?"on":""}" data-act="score" data-k="etapa.crecimiento" data-v="${i}" aria-label="${i} de 5"></button>`).join("")}<span class="se">${cur.etapa.crecimiento?esc(ESCALA[cur.etapa.crecimiento]):"sin evaluar"}</span></div></div>${campo("etapa.crecimientoNota","Por qué","Equipo, procesos e inversión para atender más volumen")}</div>
+     <p class="label suave" style="margin:8px 0 0">Perfil multidimensional Orpheus</p><div data-vivo="perfil">${vPerfil()}</div>
+     <div class="g2">${area("etapa.caracteristicas","Características observadas","","bajo")}${area("etapa.evidencias","Evidencias que sustentan la clasificación","","bajo")}</div>
+     <div class="g2">${area("etapa.desafios","Desafíos típicos asociados","","bajo")}${area("etapa.necesidades","Necesidades comerciales actuales","","bajo")}</div>
+     <div class="g2">${area("etapa.riesgos","Riesgos de crecimiento","","bajo")}${area("etapa.capacidades","Capacidades que necesita desarrollar","","bajo")}</div>`,"s-etapa")+
+  sec(7,"Problemas detectados","Uno por uno, con su evidencia. Distingue el síntoma de la causa raíz; una causa sin comprobar es hipótesis.",
+    `${probH}<button type="button" class="pill mas" data-act="agregar" data-k="problemas">+ agregar problema</button>`,"s-problemas")+
+  sec(8,"Oportunidades","Impacto y esfuerzo acomodan la matriz; la viabilidad, las dependencias y el horizonte ayudan a priorizar.",
+    `${opH}<button type="button" class="pill mas" data-act="agregar" data-k="oportunidades">+ agregar oportunidad</button><div data-vivo="matriz">${vMatriz()}</div>`,"s-oportunidades")+
+  sec(9,"KPIs esperados","Lo que nos comprometemos a mover. La línea base sale de la sección 04 y cada meta lleva su justificación: nada de metas arbitrarias.",
+    `${kpiH}<button type="button" class="pill mas" data-act="agregar" data-k="kpis">+ agregar KPI</button><datalist id="lista-metricas">${cur.metricas.filter(m=>m.nombre).map(m=>`<option value="${esc(m.nombre)}">`).join("")}</datalist>`,"s-kpis")+
+  sec(10,"Recomendación de servicios Orpheus",`Solo del catálogo vigente (${esc(CAT.version||"")}${local?", leído de la hoja de Precios de este navegador o del catálogo base":""}). Cada recomendación se liga a un problema y a su evidencia. Si nada del catálogo lo resuelve, regístralo como propuesta fuera de catálogo: sin precio ni entregables inventados. Líneas: ${esc(LINEAS_SERV.join(" · "))}.`,
+    `<div data-vivo="candidatos">${vCandidatos()}</div>${recH}<button type="button" class="pill mas" data-act="agregar" data-k="recs">+ agregar recomendación</button><div data-vivo="asignacion">${vAsignacion()}</div>`,"s-recomendacion")+
+  sec(11,"Perfil de cliente ideal (ICP)","Evalúa si esta empresa es un buen cliente para Orpheus, no solo si necesita ayuda. La capacidad de inversión se marca solo si está documentada.",
+    `${icpH}<div data-vivo="icp">${vIcp()}</div>
+     <div class="g2"><label class="campo"><span>Clasificación final del equipo</span><select data-k="icp.final"><option value="">usar la sugerida</option>${opt(Object.entries(ICP_CLASES),cur.icp.final)}</select></label>${campo("icp.justif","Justificación","Criterios observables")}</div>`,"s-icp",true)+
+  sec(12,"Ruta recomendada y siguientes pasos","Máximo tres líneas estratégicas. Cada iniciativa ligada a su problema, servicio y KPI.",
+    `${rutaH}<button type="button" class="pill mas" data-act="agregar" data-k="ruta">+ agregar iniciativa</button><div data-vivo="mapa">${vMapa()}</div>
+     ${area("pasos","Siguientes pasos comerciales","1. Revisión del diagnóstico con el cliente. 2. Propuesta. 3. Kickoff.")}${area("notas","Notas internas","Nunca aparecen en el entregable al cliente")}`,"s-ruta")+
+  sec(13,"Resumen ejecutivo","Escríbelo al final. Al lado de cada pregunta ves los datos del diagnóstico que la sustentan. Es lo primero que lee el cliente.",
+    `${area("resumen","El diagnóstico en una frase","Ej. el producto es bueno y los clientes regresan, pero la atención no distingue a quien sí quiere comprar")}
+     <div class="g3">${cur.hallazgos.map((h,i)=>`<div class="campo" style="gap:12px">${campo(`hallazgos.${i}.t`,`Hallazgo ${i+1}`,"Título corto")}<textarea class="bajo" data-k="hallazgos.${i}.d" placeholder="Qué encontraste">${esc(h.d)}</textarea></div>`).join("")}</div>${ejH}`,"s-resumen")+
+  `<div class="borrar">${borrarArmado?`<span>¿Borrar el diagnóstico de ${esc(cur.cliente||"esta empresa")}? No se puede deshacer.</span><button class="pill chica" data-act="borrar-si" style="border-color:var(--rojo);color:var(--rojo)">sí, borrar</button><button class="pill chica" data-act="borrar-no">cancelar</button>`:`<button class="quitar" data-act="borrar">borrar este diagnóstico</button>`}</div>`;
+  refrescar();
+}
+
+/* ===================== ENTREGABLE AL CLIENTE (sin información interna) ===================== */
+function reporteCliente(){
+  sincronizarScores();
+  const s=(n,t,b)=>b?`<section><h2><span class="n">${String(n).padStart(2,"0")}</span>${esc(t)}</h2>${b}</section>`:"";
+  const c=cur, ej=c.ejecutivo, t=tamanoFinal(), {g,a}=etapaResumen();
+  const preg=[["donde","¿Dónde está la empresa hoy?"],["limita","¿Qué limita su crecimiento?"],["oportunidades","¿Qué oportunidades tiene?"],["desarrollar","¿Qué necesita desarrollar?"],["servicio","¿Qué servicio de Orpheus es pertinente?"],["porque","¿Por qué?"],["despues","¿Qué sigue?"]].filter(([k])=>ej[k]);
+  const ficha=[["Empresa",c.cliente],["Industria",c.giro],["Ubicación",c.ciudad],["Antigüedad",c.antiguedad],["Modelo de negocio",c.modelo],["Productos y servicios",c.productos],["Empleados",c.empleados],["Tamaño",t?(TAMANOS.find(x=>x[0]===t)||[])[1]:""],["Fecha",c.fecha]].filter(x=>x[1]);
+  const dims=DIMS.map(([k,n])=>{const r=dimRes(k);return `<tr><td>${esc(n)}</td><td>${r.evaluados?`${red(r.prom)} / 5 · ${esc(ESCALA[r.nivel])}`:"Sin evaluar"}</td><td>${r.evaluados}/${r.total}</td><td>${esc(c.areas[k].obs)}</td></tr>`;}).join("");
+  const capH=vPerfil().replace(/<p class="nota">[\s\S]*<\/p>$/,"");
+  const met=c.metricas.filter(m=>m.nombre).map(m=>`<tr><td>${esc(m.nombre)}</td><td>${m.disponible&&m.valor?esc(m.valor+" "+(m.unidad||"")):"No disponible"}</td><td>${esc(m.periodo)}</td><td>${esc(m.fuente)}</td></tr>`).join("");
+  const probs=c.problemas.filter(p=>p.titulo).map(p=>`<tr><td><b>${esc(p.titulo)}</b><br><span class="suave">${esc(p.detalle)}</span></td><td>${esc(DIM_N[p.dimension]||"")}</td><td>${esc(p.impacto)}</td><td>${esc(p.prioridad||prioridadAuto(p))}</td></tr>`).join("");
+  const recs=asignados().map(r=>{const x=catDe(r.servicio);return `<tr><td><b>${esc(nombreServ(r))}</b>${x?`<br><span class="suave">${esc(x.alcance||x.resumen||"")}</span>`:""}</td><td>${esc(problemaTxt(r.problema))}</td><td>${esc(r.resultado)}</td><td>${esc(r.dependencias)}</td></tr>`;}).join("");
+  const kpis=c.kpis.filter(k=>k.kpi).map(k=>`<tr><td>${esc(k.kpi)}</td><td>${esc(k.base)}</td><td>${esc(k.meta3)}</td><td>${esc(k.meta6)}</td><td>${esc(k.medicion)}</td></tr>`).join("");
+  const etapaTxt=[c.etapa.final&&c.etapa.final!=="no-concluyente"?`Etapa probable: ${nombreEtapa(ADIZES,c.etapa.final)}.`:"",g.k?`Desafíos de crecimiento (Greiner): ${nombreEtapa(GREINER,g.k)}.`:"",c.etapa.desafios,c.etapa.necesidades?`Necesidades: ${c.etapa.necesidades}`:"",c.etapa.capacidades?`Capacidades por desarrollar: ${c.etapa.capacidades}`:""].filter(Boolean).map(x=>`<p>${esc(x)}</p>`).join("");
+  let n=0;
+  return `<div class="rep">
+    ${s(++n,"Resumen ejecutivo",(c.resumen?`<p style="font-size:18px">${esc(c.resumen)}</p>`:"")+(preg.length?`<div class="resp">${preg.map(([k,q])=>`<div><h3>${esc(q)}</h3><p>${esc(ej[k])}</p></div>`).join("")}</div>`:""))}
+    ${s(++n,"Ficha empresarial",ficha.length?`<div class="ficha">${ficha.map(([k,v])=>`<div><span>${esc(k)}</span>${esc(v)}</div>`).join("")}</div>`:"")}
+    ${s(++n,"Madurez comercial",`<div class="tw"><table><thead><tr><th>Dimensión</th><th>Nivel</th><th>Criterios</th><th>Descripción</th></tr></thead><tbody>${dims}</tbody></table></div>`)}
+    ${s(++n,"Etapa de crecimiento y perfil",etapaTxt+capH)}
+    ${s(++n,"Indicadores",met?`<div class="tw"><table><thead><tr><th>Indicador</th><th>Valor</th><th>Periodo</th><th>Fuente</th></tr></thead><tbody>${met}</tbody></table></div>`:"")}
+    ${s(++n,"Embudo comercial",c.embudo.etapas.filter(e=>num(e.valor)!=null).length>1?`<p class="suave">${esc(c.embudo.periodo)}</p>${vEmbudo()}`:"")}
+    ${s(++n,"Problemas y oportunidades",(probs?`<div class="tw"><table><thead><tr><th>Problema</th><th>Dimensión</th><th>Impacto</th><th>Prioridad</th></tr></thead><tbody>${probs}</tbody></table></div>`:"")+(c.oportunidades.some(o=>o.titulo)?`<div style="margin-top:20px">${vMatriz()}</div>`:""))}
+    ${s(++n,"Recomendación de servicios",recs?`<div class="tw"><table><thead><tr><th>Servicio</th><th>Problema que resuelve</th><th>Resultado esperado</th><th>Requisitos</th></tr></thead><tbody>${recs}</tbody></table></div><p class="suave">Alcances y exclusiones según el catálogo vigente de Orpheus Studio. Los precios se presentan en la propuesta comercial.</p>`:"")}
+    ${s(++n,"KPIs esperados",kpis?`<div class="tw"><table><thead><tr><th>KPI</th><th>Línea base</th><th>3 meses</th><th>6 meses</th><th>Medición</th></tr></thead><tbody>${kpis}</tbody></table></div>`:"")}
+    ${s(++n,"Ruta estratégica",c.ruta.some(r=>r.iniciativa)?vMapa()+(c.pasos?`<p style="margin-top:16px"><b>Siguientes pasos.</b> ${esc(c.pasos)}</p>`:""):"")}
+  </div>`;
+}
+
+/* ===================== BARRAS ===================== */
+function pintarClientes(){
+  const n=$("#clientes");
+  const items=[...docs.entries()].sort((a,b)=>(b[1].actualizado||"").localeCompare(a[1].actualizado||""));
+  n.innerHTML=items.map(([id,d])=>`<button class="pill" data-act="abrir" data-id="${esc(id)}" aria-pressed="${id===curId}">${esc(d.cliente||"sin nombre")}</button>`).join("")+
+   `<button class="pill prim" data-act="nuevo">+ nuevo diagnóstico</button>`+
+   `<span class="estado" id="estado"><i class="o"></i><span>${!cargado&&!local?"cargando diagnósticos…":curId?(dirty?"cambios sin guardar":local?"guardado solo en este navegador":"guardado"):""}</span></span>`;
+  $("#acciones").innerHTML=cur?`<div class="vista" role="group" aria-label="Vista"><button type="button" data-act="vista" data-v="editar" aria-pressed="${vista==="editar"}">Diagnóstico interno</button><button type="button" data-act="vista" data-v="cliente" aria-pressed="${vista==="cliente"}">Entregable al cliente</button></div><span class="sep"></span>
+    <button type="button" class="pill chica" data-act="copiar-json">Copiar datos (JSON)</button><button type="button" class="pill chica" data-act="copiar-entregable">Copiar entregable</button><button type="button" class="pill chica" data-act="imprimir">Imprimir o PDF</button><p class="msg" id="msg-acc" role="status" style="flex-basis:100%;color:var(--suave)"></p><div id="copia-manual" style="flex-basis:100%"></div>`:"";
+}
+function pintar(){pintarClientes();pintarForm();}
+function abrir(id){if(dirty)guardar();curId=id;cur=normalizar(clone(docs.get(id)));borrarArmado=false;pintar();window.scrollTo({top:0});}
+function copiar(texto,ok){
+  const m=$("#msg-acc"), man=$("#copia-manual");
+  const manual=()=>{ if(man) man.innerHTML=`<label class="campo"><span>Copia manual: selecciona todo y copia</span><textarea readonly style="min-height:160px;font:12px var(--mono)">${esc(texto)}</textarea></label>`; man?.querySelector("textarea")?.select(); if(m) m.textContent="El navegador no permitió copiar automáticamente."; };
+  try{ navigator.clipboard.writeText(texto).then(()=>{ if(m) m.textContent=ok; if(man) man.innerHTML=""; }).catch(manual); }catch{ manual(); }
+}
+function bajar(texto,nombre,tipo){const b=new Blob([texto],{type:tipo});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=nombre;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
+const slug=s=>String(s||"diagnostico").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"diagnostico";
+
+/* ===================== EVENTOS ===================== */
+document.addEventListener("toggle",e=>{const k=e.target.dataset?.dimdet;if(!k)return;if(e.target.open)cerradas.delete(k);else cerradas.add(k);},true);
+document.addEventListener("input",e=>{
+  const k=e.target.dataset?.k; if(!k||!cur||e.target.type==="checkbox") return;
+  setP(cur,k,e.target.value);
+  if(e.target.classList.contains("etq")) e.target.dataset.etq=e.target.value;
+  programar(); refrescar();
+  if(k==="cliente") pintarClientes();
+});
+document.addEventListener("change",e=>{
+  if(!cur) return;
+  if(e.target.dataset?.re){ pintarForm(); return; }
+  if(e.target.matches("[data-k^='recs.'][data-k$='.servicio']")){ const i=e.target.dataset.k.split(".")[1]; const c=document.querySelector(`[data-catcard="${i}"]`); if(c) c.innerHTML=vCatCard(cur.recs[i].servicio); }
+});
+document.addEventListener("click",async e=>{
+  const b=e.target.closest("[data-act]"); if(!b) return;
+  const a=b.dataset.act, k=b.dataset.k, i=+b.dataset.i;
+  if(a==="nuevo"){const id="d"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);const d=nuevoDoc();docs.set(id,d);curId=id;cur=clone(d);borrarArmado=false;vista="editar";pintar();dirty=true;await guardar();$("#form input[data-k='cliente']")?.focus();return;}
+  if(a==="abrir"){abrir(b.dataset.id);return;}
+  if(!cur) return;
+  if(a==="vista"){vista=b.dataset.v;pintar();window.scrollTo({top:0});return;}
+  if(a==="copiar-json"){sincronizarScores();copiar(JSON.stringify({id:curId,...cur},null,2),"Datos del diagnóstico copiados en JSON.");return;}
+  if(a==="copiar-entregable"){const t=document.createElement("div");t.innerHTML=reporteCliente();copiar(t.innerText.replace(/\n{3,}/g,"\n\n").trim(),"Texto del entregable copiado; pégalo en un documento.");return;}
+  if(a==="imprimir"){vista="cliente";pintar();let ok=true;try{window.print();}catch{ok=false;}
+    const m=$("#msg-acc");if(m)m.textContent="Si no se abrió la ventana de impresión, abre este documento en su propia pestaña del navegador y usa Imprimir (Ctrl o Cmd + P) sobre la vista Entregable al cliente; o usa Copiar entregable.";return;}
+  if(a==="toggle"){ if(k.endsWith(".disponible")) setP(cur,k,!b.checked); else setP(cur,k,b.checked); pintarForm(); programar(); return; }
+  if(a==="score"){const v=+b.dataset.v;setP(cur,k,+getP(cur,k)===v?0:v);}
+  else if(a==="elegir"){setP(cur,k,getP(cur,k)===b.dataset.v?"":b.dataset.v);}
+  else if(a==="usar-desafios"){const {g,a:ad}=etapaResumen();const t=[g.k?(GREINER.find(x=>x[0]===g.k)||[])[3]:"",ad.k?(ADIZES.find(x=>x[0]===ad.k)||[])[3]:""].filter(Boolean).join(" ");cur.etapa.desafios=cur.etapa.desafios?cur.etapa.desafios+"\n"+t:t;}
+  else if(a==="agregar"){const t={metricas:nuevaMetrica(),problemas:nuevoProblema(),oportunidades:nuevaOport(),kpis:nuevoKpi(),recs:nuevaRec(),ruta:nuevaIniciativa(),"embudo.etapas":{nombre:"",valor:"",criterio:""}}[k];getP(cur,k).push(clone(t));}
+  else if(a==="quitar"){const lista=getP(cur,k);const it=lista[i];for(const ev of (it?.evid||[])) borrarArchivo(ev);lista.splice(i,1);
+    if(k==="problemas"){ const fix=o=>{ if(o.problema===""||o.problema==null) return; const n=+o.problema; if(n===i) o.problema=""; else if(n>i) o.problema=String(n-1); }; cur.oportunidades.forEach(fix); cur.recs.forEach(fix); cur.ruta.forEach(fix); }}
+  else if(a==="quitar-evid"){const lista=getP(cur,k);const [ev]=lista.splice(i,1);borrarArchivo(ev);}
+  else if(a==="subir"){destinoEvid=k;$("#archivo").value="";$("#archivo").click();return;}
+  else if(a==="link"){const inp=document.querySelector(`[data-link="${CSS.escape(k)}"]`);const v=(inp.value||"").trim();const msg=document.querySelector(`[data-msg="${CSS.escape(k)}"]`);
+    if(!/^https?:\/\/\S+$/i.test(v)){msg.textContent="Pega un link completo que empiece con https://";return;}
+    let nombre=v;try{const u=new URL(v);nombre=u.hostname.replace(/^www\./,"")+u.pathname.slice(0,24);}catch{}
+    getP(cur,k).push({tipo:"link",url:v,nombre});}
+  else if(a==="borrar"){borrarArmado=true;pintarForm();return;}
+  else if(a==="borrar-no"){borrarArmado=false;pintarForm();return;}
+  else if(a==="borrar-si"){const id=curId,d=cur;clearTimeout(timer);dirty=false;
+    try{await ALMACEN.borrar(id);}catch(err){estado("no se pudo borrar; inténtalo otra vez","err");return;}
+    const todas=[...Object.values(d.areas).flatMap(x=>x.evid||[]),...d.metricas.flatMap(x=>x.evid||[]),...(d.embudo?.evid||[]),...d.problemas.flatMap(x=>x.evid||[])];
+    for(const ev of todas) borrarArchivo(ev);
+    docs.delete(id);curId=null;cur=null;borrarArmado=false;const sig=[...docs.keys()][0];if(sig)abrir(sig);else pintar();return;}
+  else return;
+  const y=window.scrollY; pintarForm(); window.scrollTo({top:y}); programar();
+});
+
+async function borrarArchivo(ev){if(!ev||ev.tipo==="link")return;try{await ALMACEN.borrarArchivo(ev.url);}catch{}}
+$("#archivo").addEventListener("change",async e=>{
+  const k=destinoEvid;const files=[...e.target.files];if(!k||!files.length||!cur)return;
+  const msg=document.querySelector(`[data-msg="${CSS.escape(k)}"]`);msg.textContent="subiendo…";
+  for(const f of files){
+    try{
+      const url=await ALMACEN.subirArchivo(f);
+      const tipo=f.type.startsWith("image/")?"img":f.type==="application/pdf"?"pdf":"archivo";
+      getP(cur,k).push({tipo,url,nombre:f.name});
+    }catch(err){
+      const t=err?.code==="too_large"?`${f.name} es muy pesado${local?" para el modo prueba (máximo 3 MB)":""}; comprímelo o pega un link de Drive.`:`No se pudo subir ${f.name}. Inténtalo otra vez.`;
+      const y=window.scrollY;pintarForm();window.scrollTo({top:y});const m=document.querySelector(`[data-msg="${CSS.escape(k)}"]`);if(m)m.textContent=t;programar();return;
+    }
+  }
+  const y=window.scrollY;pintarForm();window.scrollTo({top:y});programar();
+});
+
+/* ===================== ARRANQUE ===================== */
+pintar();
+document.getElementById("archivo").accept=local?"image/*,application/pdf,.csv,.txt":"image/*,application/pdf,.csv,.txt,.doc,.docx,.xls,.xlsx,.ppt,.pptx";
+(async()=>{
+  try{
+    try{ const g=await ALMACEN.catalogo(); if(g&&Array.isArray(g.servicios)&&Array.isArray(g.membresias)) CAT={...CATALOGO_BASE,...g,servicios:[...g.servicios,...CATALOGO_BASE.servicios.filter(x=>!g.servicios.some(y=>y.codigo===x.codigo))],membresias:g.membresias.map(m=>m.codigo==="MEM-03"&&((+m.a===7500&&+m.b===12000)||(+m.a===12500&&!/OIA presencial/.test(m.incluye||"")))?CATALOGO_BASE.membresias.find(x=>x.codigo==="MEM-03"):m)}; }catch{}
+    const lista=await ALMACEN.listar();
+    docs=new Map(lista.map(({id,...d})=>[id,d]));
+    cargado=true;
+    if(local) $("#aviso").innerHTML=`<p class="aviso">Guardado local: los diagnósticos se guardan solo en este navegador y no se sincronizan con nadie más. Para compartirlos con el equipo, conecta la página al backend del sitio (ver API_URL en el código) o exporta el JSON.</p>`;
+    const prim=[...docs.entries()].sort((a,b)=>(b[1].actualizado||"").localeCompare(a[1].actualizado||""))[0];
+    if(prim){curId=prim[0];cur=normalizar(clone(prim[1]));}
+    pintar();
+  }catch(e){
+    cargado=true;$("#aviso").innerHTML=`<p class="aviso">No pudimos cargar los diagnósticos del sitio. Revisa tu sesión o la conexión y recarga la página.</p>`;pintar();
+  }
+})();
+window.addEventListener("beforeunload",e=>{if(dirty){guardar();e.preventDefault();e.returnValue="";}});
+</script>
+</body>
+</html>

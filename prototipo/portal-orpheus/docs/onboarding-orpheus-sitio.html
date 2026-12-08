@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Onboarding Orpheus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Syne:wght@700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono&display=swap">
+<style>
+/* Layout: kit de bienvenida en 6 láminas 16:9 (portada en tinta, el resto en papel) que escalan con su ancho (cqw) y se apilan en celular; arriba, barra de clientes, pestañas editar/ver y panel para subir al portal. */
+:root{
+  --papel:#FFFFFF; --tinta:#111111; --rojo:#E63323; --suave:#6B675F; --suave-t:#8A857C; --linea:#D9D6D0; --campo:#F7F6F3; --fondo:#EFEEEA;
+  --display:"Anton","Impact","Arial Narrow",sans-serif;
+  --ancha:"Syne","Arial Black",sans-serif;
+  --texto:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--tinta);font-family:var(--texto);font-size:15px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+.wrap{max-width:1500px;margin:0 auto}
+.label{font-family:var(--ancha);font-weight:700;font-size:11px;letter-spacing:.2em;text-transform:uppercase;line-height:1.3;margin:0}
+.suave{color:var(--suave)}
+.barra-sup{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-block:22px 12px;border-bottom:1px solid var(--tinta)}
+.controles{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-block:14px;border-bottom:1px solid var(--linea)}
+.pill{font:500 14px/1 var(--texto);height:36px;padding:0 16px;border-radius:999px;border:1.5px solid var(--tinta);background:transparent;color:var(--tinta);cursor:pointer;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.pill[aria-pressed=true],.pill.prim{background:var(--tinta);color:var(--papel)}
+.pill.chica{height:30px;font-size:13px;padding:0 12px}
+.pill[disabled]{opacity:.45;cursor:not-allowed}
+.sep{flex:1}
+.estado{font-size:13px;color:var(--suave)}
+.estado.err{color:var(--rojo)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--tinta);outline-offset:2px}
+.aviso{border:1px dashed var(--suave);padding:12px 16px;margin-top:14px;font-size:14px;background:var(--papel)}
+/* portal */
+.portal{background:var(--papel);margin-top:20px;padding:18px max(16px,2.4vw);display:flex;flex-direction:column;gap:12px;border:1px solid var(--linea)}
+.portal .fila{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.pend{font-size:14px;margin:0}.pend.ok{color:var(--suave)}.pend.no{color:var(--rojo)}
+.pend ul{margin:6px 0 0;padding-left:18px;color:var(--tinta)}
+.confirmar{border:1.5px solid var(--tinta);padding:14px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+pre.json{white-space:pre-wrap;word-break:break-word;font:12px/1.5 var(--mono);background:var(--campo);padding:12px;max-height:280px;overflow:auto;margin:0}
+/* editor */
+.editor{background:var(--papel);margin-top:20px;padding:28px max(16px,3vw) 40px;display:flex;flex-direction:column;gap:36px}
+.ed-sec h2{font-family:var(--ancha);font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:18px;margin:0;padding-bottom:10px;border-bottom:1.5px solid var(--tinta);display:flex;gap:12px;align-items:baseline}
+.ed-sec h2 .n{font:400 13px var(--mono);color:var(--suave);letter-spacing:0}
+.ed-sec .ayuda{color:var(--suave);font-size:14px;margin:10px 0 0;max-width:52em}
+.ed-cuerpo{display:flex;flex-direction:column;gap:18px;margin-top:18px}
+.g2,.g3{display:grid;gap:16px 28px}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:760px){.g2,.g3{grid-template-columns:1fr}}
+.campo{display:flex;flex-direction:column;gap:6px;min-width:0}
+.campo>span{font-family:var(--ancha);font-weight:700;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--suave)}
+input,textarea,select{font:inherit;color:var(--tinta);background:transparent;border:0;border-bottom:1px solid var(--tinta);border-radius:0;padding:7px 0;width:100%;min-width:0}
+textarea{border:1px solid var(--linea);background:var(--campo);padding:10px 12px;min-height:90px;resize:vertical}
+.pd{border-bottom-color:var(--rojo)!important}
+.fila-a{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,2.4fr) minmax(0,2.4fr) auto;gap:12px 16px;align-items:end;border-top:1px solid var(--linea);padding-top:12px}
+@media (max-width:760px){.fila-a{grid-template-columns:1fr}}
+.quitar{background:none;border:0;color:var(--suave);cursor:pointer;font-size:13px;padding:8px 0;text-decoration:underline;text-underline-offset:3px}
+.quitar:hover{color:var(--rojo)}
+.deriva{background:var(--campo);padding:14px 16px;font-size:14px}
+/* deck */
+.deck{display:flex;flex-direction:column;gap:24px;margin-top:24px}
+.slide{background:var(--papel);container-type:inline-size;overflow:hidden;border:1px solid var(--linea)}
+.slide.oscura{background:var(--tinta);color:var(--papel);border-color:var(--tinta)}
+.in{min-height:56.25cqw;padding:max(20px,5cqw);display:flex;flex-direction:column;gap:max(18px,2.2cqw)}
+.s-label{font-family:var(--ancha);font-weight:700;font-size:max(11px,.73cqw);letter-spacing:.2em;text-transform:uppercase;line-height:1.2;margin:0}
+.oscura .s-suave{color:var(--suave-t)}.s-suave{color:var(--suave)}
+.display{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:max(72px,15.6cqw);line-height:.88;letter-spacing:-.01em;margin:0}
+.display .l2{display:block;padding-left:17cqw}
+.headline{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:max(40px,5cqw);line-height:.95;letter-spacing:-.01em;margin:0;text-wrap:balance}
+.h56{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:max(30px,2.9cqw);line-height:1;margin:0}
+.sub{font-family:var(--ancha);font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:max(16px,1.15cqw);line-height:1.2;margin:0}
+.body{font-size:max(15px,1.15cqw);line-height:1.45;margin:0;text-wrap:pretty}
+.cap{font-size:max(11px,.63cqw);color:var(--suave)}
+.oscura .cap{color:var(--suave-t)}
+.dato{font-family:var(--mono);font-size:max(12px,.7cqw);color:var(--suave)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-bottom:max(12px,1.2cqw);border-bottom:1px solid var(--linea)}
+.oscura .top{border-color:rgba(255,255,255,.3)}
+.pie{margin-top:auto;display:flex;justify-content:space-between;gap:16px;padding-top:12px}
+.g{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:max(12px,2.5cqw);row-gap:max(20px,2cqw);align-items:start}
+.c3{grid-column:span 3}.c4{grid-column:span 4}.c5{grid-column:span 5}.c6{grid-column:span 6}.c7{grid-column:span 7}
+.stack{display:flex;flex-direction:column;gap:max(10px,1cqw);min-width:0}
+.regla{border-top:1.5px solid var(--tinta);padding-top:max(14px,1.1cqw)}
+.regla.fina{border-top:1px solid var(--linea)}
+.logo{height:max(28px,2.5cqw);width:auto;display:block}
+.base{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-top:auto}
+.check{display:grid;grid-template-columns:auto 1fr;gap:max(12px,.9cqw);align-items:start}
+.check i{width:max(18px,1.15cqw);height:max(18px,1.15cqw);border:1.5px solid var(--tinta);border-radius:4px;margin-top:3px}
+.ruta{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:max(12px,2.5cqw);padding-top:max(52px,4.4cqw)}
+.ruta::before{content:"";position:absolute;left:0;right:0;top:max(30px,2.6cqw);height:max(8px,.73cqw);background:var(--rojo)}
+.ruta .est{position:absolute;top:calc(max(30px,2.6cqw) - max(6px,.5cqw));width:max(20px,1.8cqw);height:max(20px,1.8cqw);border-radius:50%;background:var(--tinta);border:max(3px,.26cqw) solid var(--papel)}
+.ruta>div{position:relative;display:flex;flex-direction:column;gap:max(8px,.6cqw)}
+.ruta>div .s-label{position:absolute;top:calc(-1 * max(52px,4.4cqw))}
+.ruta>div .est{top:calc(-1 * max(52px,4.4cqw) + max(24px,2.1cqw))}
+.cierre{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:max(16px,1.7cqw);border-left:1px solid var(--linea);padding-inline:2cqw}
+.isotipo{width:max(64px,5.5cqw);height:auto}
+.slogan{font-size:max(20px,1.9cqw);line-height:1.05;letter-spacing:-.03em;margin:0}
+.cta{display:inline-flex;align-items:center;gap:12px;background:var(--tinta);color:var(--papel);border-radius:999px;height:max(46px,2.9cqw);padding:0 8px 0 max(18px,1.45cqw);font:500 max(14px,.94cqw)/1 var(--texto);text-decoration:none}
+.cta span{width:max(30px,1.9cqw);height:max(30px,1.9cqw);border-radius:50%;background:var(--papel);color:var(--tinta);display:grid;place-items:center}
+.porDef{color:var(--rojo)}
+a.pill{text-decoration:none}
+.c1{grid-column:span 1}
+/* calendario */
+.cal-wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px}
+.cal h4{font:700 11px/1.2 var(--ancha);letter-spacing:.2em;text-transform:uppercase;margin:0 0 8px}
+.cal table{width:100%;border-collapse:collapse;table-layout:fixed;font-variant-numeric:tabular-nums}
+.cal th{font:700 10px var(--ancha);letter-spacing:.12em;color:var(--suave);padding-bottom:6px;text-align:center}
+.cal td{height:44px;border:1px solid var(--linea);vertical-align:top;padding:4px;font-size:12px;overflow:hidden}
+.cal td.vacia{border-color:transparent}
+.cal td.fuera{background:var(--campo);color:#A8A49C}
+.cal td.ev-kickoff{background:var(--tinta);color:var(--papel)}
+.cal td.ev-limite{box-shadow:inset 0 0 0 2px var(--rojo)}
+.cal td.ev-entrega,.cal td.ev-reporte{font-weight:600}
+.cal td .mk{display:block;font-size:10px;line-height:1.15;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal td.ev-junta .mk::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;border:1.5px solid currentColor;margin-right:4px;vertical-align:middle}
+.leyenda{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--suave);margin-top:8px}
+.leyenda i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-2px;border:1px solid var(--linea)}
+/* ventana de WhatsApp */
+.wa{max-width:440px;width:100%;border:1px solid var(--linea);border-radius:18px;overflow:hidden;background:var(--papel)}
+.wa-top{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--tinta);color:var(--papel)}
+.wa-av{width:34px;height:34px;border-radius:50%;background:var(--papel);color:var(--tinta);display:grid;place-items:center;font:700 13px var(--ancha);flex:0 0 auto}
+.wa-cuerpo{padding:18px 14px 20px;min-height:200px;display:flex;flex-direction:column;align-items:flex-end;gap:6px;background:var(--fondo)}
+.wa-burbuja{background:var(--papel);border:1px solid var(--linea);border-radius:14px 14px 4px 14px;padding:10px 12px;max-width:90%;white-space:pre-wrap;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.wa-hora{font-size:11px;color:var(--suave)}
+.wa-pie{display:flex;flex-wrap:wrap;gap:8px;padding:10px;border-top:1px solid var(--linea)}
+@media (max-width:760px){
+  .in{min-height:0}.c3,.c4,.c5,.c6,.c7{grid-column:1/-1}.c1{display:none}.display .l2{padding-left:0}
+  .ruta{grid-template-columns:1fr;row-gap:22px;padding-top:0}.ruta::before,.ruta .est{display:none}.ruta>div .s-label{position:static}
+  .cierre{border-left:0;border-top:1px solid var(--linea);padding-top:28px}
+}
+@media print{
+  body{background:#fff;padding:0}.barra-sup,.controles,.editor,.portal,#aviso{display:none!important}
+  .deck{gap:0;margin:0}.slide{border:0;break-after:page}.slide:last-child{break-after:auto}.porDef{color:inherit}
+  @page{size:16in 9in;margin:0}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="barra-sup"><span class="label">Orpheus Studio</span><span class="label suave">Client Onboarding Kit · uso interno</span></header>
+  <nav class="controles" id="controles" aria-label="Clientes y vista"></nav>
+  <div id="aviso"></div>
+  <div id="portal"></div>
+  <main id="vista"></main>
+</div>
+
+<script>
+/* =====================================================================
+   CONEXIÓN CON TU SITIO (la misma de los demás documentos)
+   API_URL vacío → modo prueba en este navegador.
+   API_URL lleno → GET {API_URL}/diagnosticos · /propuestas · /sows
+                   GET {API_URL}/onboardings · PUT {API_URL}/onboardings/{id}  (id = id del diagnóstico)
+   MAKE_WEBHOOK_URL → webhook del portal ("documento.subir", documento externo).
+   ===================================================================== */
+const API_URL = "";
+const AUTH_HEADERS = {};
+const MAKE_WEBHOOK_URL = "https://hook.us2.make.com/ttwt6o6pcrv75j9w1frbp6n8crqmxwn8";
+const PLANTILLA = "onboarding-orpheus-sitio.html";
+
+const ALMACEN = API_URL ? {
+  modo:"api",
+  async listar(c){const r=await fetch(`${API_URL}/${c}`,{headers:AUTH_HEADERS});if(!r.ok)throw new Error(r.status);return r.json();},
+  async guardar(c,id,d){const r=await fetch(`${API_URL}/${c}/${encodeURIComponent(id)}`,{method:"PUT",headers:{...AUTH_HEADERS,"Content-Type":"application/json"},body:JSON.stringify(d)});if(!r.ok)throw new Error(r.status);}
+} : {
+  modo:"local",
+  leer(c){try{return JSON.parse(localStorage.getItem("orpheus-"+c)||"{}");}catch{return {};}},
+  async listar(c){return Object.entries(this.leer(c)).map(([id,d])=>({id,...d}));},
+  async guardar(c,id,d){const o=this.leer(c);o[id]=d;try{localStorage.setItem("orpheus-"+c,JSON.stringify(o));}catch{throw new Error("lleno");}}
+};
+
+/* Lo que pedimos según las líneas de servicio de la ruta */
+const PEDIDOS={
+  estrategia:[["material","Reportes de ventas de los últimos 6 meses","Excel, PDF o fotos de la libreta."],["acceso","Carpeta de Drive del proyecto","La creamos nosotros y te invitamos."]],
+  contenido:[["acceso","Meta Business Suite (Instagram y Facebook)","Nos agregas como socio; no compartas tu contraseña."],["acceso","TikTok u otras redes que uses","Acceso por canal seguro."],["material","Fotos y videos del negocio","Lo que tengas; en la carpeta de Drive."]],
+  ia:[["acceso","WhatsApp Business del negocio","Número y acceso de administrador."],["material","Catálogo de productos y precios","PDF, Excel o fotos."],["material","Preguntas frecuentes de tus clientes","Una lista sencilla basta."]],
+  automatizacion:[["acceso","Sistema o hojas de pedidos actuales","Acceso de lectura."],["acceso","Cuenta de Make a nombre del negocio","Te ayudamos a crearla en el kickoff."]],
+  desarrollo:[["acceso","Dominio y hosting","Acceso por canal seguro."],["acceso","Google Analytics o Search Console","Nos agregas como usuario."]],
+  marca:[["material","Logo y manual de marca actuales","Si existen; en la carpeta de Drive."],["material","Marcas que te gustan como referencia","Links o capturas."]]
+};
+const PERSONAS={ana:{rol:"fundadora",nombre:"Ana Sofía Urrutia"},socio:{rol:"cofundador",nombre:"Daniel Colin"},prod:{rol:"produccion",nombre:"Renzu Media"}};
+const PD="[POR DEFINIR";
+const EJEMPLO_D={cliente:"[Ejemplo] Panadería La Espiga",ruta:[{iniciativa:"diagnóstico y estrategia de marca",linea:"estrategia",fase:"1"},{iniciativa:"chatbot de WhatsApp",linea:"ia",fase:"1"},{iniciativa:"calendario y producción mensual",linea:"contenido",fase:"2"},{iniciativa:"CRM de pedidos con Make",linea:"ia",fase:"2"}],actualizado:"2026-10-30T22:00:00Z"};
+
+let diags=new Map(), props=new Map(), sows=new Map(), onbs=new Map(), curId=null, onb=null, modo="editar", timer=null, guardando=false, pendiente=false, ejemplo=false, confirmando=false, envio=null;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const clone=o=>JSON.parse(JSON.stringify(o));
+const fechaLarga=f=>{if(!f)return "";try{return new Date(f+"T12:00:00").toLocaleDateString("es-MX",{day:"numeric",month:"long"});}catch{return f;}};
+const slug=s=>String(s||"cliente").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/\[.*?\]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"cliente";
+const ahoraMX=()=>new Date(Date.now()-6*3600e3).toISOString().slice(0,19)+"-06:00";
+const esPd=v=>v==null||String(v).trim()===""||String(v).includes(PD);
+const diag=()=>diags.get(curId)||{};
+const sowC=()=>sows.get(curId)||{};
+function diasHabiles(f,n){if(!f)return "";const d=new Date(f+"T12:00:00");let k=0;while(k<n){d.setDate(d.getDate()+1);const w=d.getDay();if(w&&w<6)k++;}return d.toISOString().slice(0,10);}
+const lineas=()=>[...new Set((diag().ruta||[]).filter(r=>r.iniciativa).map(r=>r.linea))];
+
+function pedidosDesdeRuta(){const vistos=new Set(),out=[];lineas().forEach(l=>(PEDIDOS[l]||[]).forEach(([tipo,item,nota])=>{if(!vistos.has(item)){vistos.add(item);out.push({tipo,item,nota});}}));return out;}
+function semanasDesdeRuta(){
+  const f1=(diag().ruta||[]).filter(r=>r.iniciativa&&String(r.fase)==="1").map(r=>r.iniciativa);
+  const ent=(sowC().entregables||[]).filter(e=>String(e.fase)==="1").map(e=>e.entregable);
+  return [{titulo:"Kickoff",desc:"Alineamos objetivos, revisamos el SOW y recibimos accesos."},
+    {titulo:"Arranque",desc:f1.length?`Empezamos con ${f1[0]}.`:`${PD}: primera iniciativa de la fase 1]`},
+    {titulo:"Avance",desc:"Te mostramos el primer avance para que lo revises."},
+    {titulo:"Entrega",desc:ent.length?`Entregamos ${ent[0].toLowerCase()} y el reporte del mes.`:(f1.length>1?`Avanzamos con ${f1[1]} y te mandamos el reporte del mes.`:"Te mandamos el reporte del mes.")}];
+}
+function nuevoOnb(){
+  const pr=props.get(curId)||{},s=sowC();
+  return {version:1,enviado_v:0,estado:"borrador",asignado:"ana",autor:"Ana Sofía Urrutia",
+    kickoff:s.inicio||"",
+    equipo:[{rol:"Diseño y estrategia",nombre:"Ana Sofía Urrutia",desc:"CEO y brand strategist. Tu contacto principal."},
+      {rol:"Desarrollo y automatización",nombre:pr.cofundador&&!pr.cofundador.startsWith("[")?pr.cofundador:"Daniel Colin",desc:"Programación, integraciones y estrategia técnica."},
+      {rol:"Producción",nombre:"Renzu Media",desc:"Edición y producción de contenido."}],
+    resp_cliente:s.cliente_rep&&!esPd(s.cliente_rep)?s.cliente_rep:`${PD}: nombre y puesto]`,aprueba:`${PD}: nombre y puesto]`,
+    pedidos:pedidosDesdeRuta(),dias_entrega:5,
+    canal:"Grupo de WhatsApp del proyecto",correo:`${PD}: correo de Orpheus Studio]`,horario:"Lunes a viernes, 9:00 a 18:00",respuesta:"Menos de 24 horas hábiles",junta:{dia:"1",hora:"10:00",duracion:30,link:"",invitados:""},cliente_whatsapp:"",mensaje:null,reporte:"Reporte mensual con KPIs",
+    semanas:semanasDesdeRuta(),portal_url:"",notas:"",actualizado:new Date().toISOString()};
+}
+function pendientes(){
+  const p=[],chk=(v,n)=>{if(esPd(v))p.push(n);};
+  chk(onb.kickoff,"Fecha de kickoff");onb.equipo.forEach(e=>chk(e.nombre,`Nombre en "${e.rol}"`));chk(onb.resp_cliente,"Responsable del lado del cliente");chk(onb.aprueba,"Quién aprueba entregables");
+  chk(onb.correo,"Correo de Orpheus Studio");chk(onb.portal_url,"Link del portal del cliente");if(!onb.pedidos.length)p.push("Al menos un acceso o material");
+  onb.semanas.forEach((s,i)=>chk(s.desc,`Semana ${i+1}`));return p;
+}
+
+/* ---------- guardado ---------- */
+function programar(){if(ejemplo)return;if(onb.enviado_v&&onb.enviado_v===onb.version)onb.version++;const e=$("#estado");if(e){e.textContent="cambios sin guardar";e.className="estado";}clearTimeout(timer);timer=setTimeout(guardar,800);}
+async function guardar(){if(guardando){pendiente=true;return;}guardando=true;
+  try{onb.actualizado=new Date().toISOString();await ALMACEN.guardar("onboardings",curId,clone(onb));onbs.set(curId,clone(onb));const e=$("#estado");if(e)e.textContent=ALMACEN.modo==="local"?"guardado en este navegador":"guardado";}
+  catch{const e=$("#estado");if(e){e.textContent="no se pudo guardar; revisa la conexión";e.className="estado err";}}
+  finally{guardando=false;if(pendiente){pendiente=false;guardar();}}}
+
+/* ---------- controles y portal ---------- */
+function pintarControles(){
+  const items=[...diags.entries()].sort((a,b)=>(b[1].actualizado||"").localeCompare(a[1].actualizado||""));
+  $("#controles").innerHTML=items.map(([id,d])=>`<button class="pill" data-act="cliente" data-id="${esc(id)}" aria-pressed="${id===curId}">${esc(d.cliente||"sin nombre")}</button>`).join("")+
+   `<span class="sep"></span><button class="pill chica" data-act="modo" data-v="editar" aria-pressed="${modo==="editar"}">editar</button><button class="pill chica" data-act="modo" data-v="ver" aria-pressed="${modo==="ver"}">ver kit</button><button class="pill chica" data-act="imprimir">guardar PDF</button><span class="estado" id="estado">${ejemplo?"ejemplo · no se guarda":""}</span>`;
+}
+function pintarPortal(){
+  if(!onb){$("#portal").innerHTML="";return;}
+  const p=pendientes(),est=[["borrador","borrador"],["revision","revisión"],["listo","listo para activar"]];
+  let h=`<section class="portal" aria-label="Subir al portal"><div class="fila"><span class="label">Subir al portal</span><span class="label suave">versión ${onb.version}${onb.enviado_v?` · última enviada: v${onb.enviado_v}`:""}</span></div>
+   <div class="fila">${est.map(([v,t])=>`<button class="pill chica" data-act="estado" data-v="${v}" aria-pressed="${onb.estado===v}" ${v==="listo"&&p.length?"disabled":""}>${t}</button>`).join("")}
+   <label class="campo" style="flex-direction:row;align-items:center;gap:10px"><span>Lo llena</span><select data-k="asignado" style="width:auto">${Object.entries(PERSONAS).map(([k,v])=>`<option value="${k}" ${onb.asignado===k?"selected":""}>${v.rol}</option>`).join("")}</select></label>
+   <span class="sep"></span><button class="pill prim" data-act="enviar">subir como ${est.find(x=>x[0]===onb.estado)[1]}</button></div>
+   ${p.length?`<div class="pend no">Faltan ${p.length} datos para marcarlo como listo:<ul>${p.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:`<p class="pend ok">Sin pendientes. Puede subirse como listo.</p>`}`;
+  if(confirmando)h+=`<div class="confirmar"><span>Esto lo va a ver ${esc(diag().cliente||"el cliente")} en su portal y le llega un aviso. ¿Lo envío?</span><span class="sep"></span><button class="pill chica" data-act="confirmar-no">cancelar</button><button class="pill chica prim" data-act="confirmar-si">sí, enviar</button></div>`;
+  if(envio)h+=envio;
+  $("#portal").innerHTML=h+`</section>`;
+}
+function armarEnvio(){
+  const d=diag(),cid=slug(d.cliente),per=PERSONAS[onb.asignado]||PERSONAS.ana;
+  const contenido={...clone(onb),cliente:d.cliente||null,fecha_limite:diasHabiles(onb.kickoff,onb.dias_entrega)||null,
+    checklist:onb.pedidos.map((x,i)=>({id:`item-${i+1}`,tipo:x.tipo,item:x.item,nota:x.nota,hecho:false})),calendario:calendarioPayload(),whatsapp:{numero:waNumero()||null,mensaje:msgActual()}};
+  const campos=Object.keys(contenido).filter(k=>!["notas","enviado_v","asignado","autor","actualizado","whatsapp","cliente_whatsapp","mensaje"].includes(k));
+  return {evento:"documento.subir",id_envio:`${cid}-onboarding-v${onb.version}-${onb.estado}`,estado:onb.estado,cliente_id:cid,cliente:d.cliente||"",
+    documento_id:"onboarding",titulo:"Client Onboarding Kit",plantilla:PLANTILLA,tipo:"externo",destino:"formularios",visible_cliente:onb.estado==="listo",
+    publicar_cliente:onb.estado==="listo"?{titulo:"Bienvenida y primeros pasos",destino:"formularios",campos}:null,
+    asignado:onb.asignado,rol:per.rol,autor:onb.autor||per.nombre,revisor:onb.estado==="revision"?(onb.asignado==="ana"?"socio":"ana"):null,
+    version:onb.version,fecha:ahoraMX(),pendientes:pendientes(),contenido,archivo_nombre:`${cid}-onboarding-v${onb.version}-${onb.estado}.json`};
+}
+function descargar(obj){if(!obj)return;try{const b=new Blob([JSON.stringify(obj,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=obj.archivo_nombre;document.body.appendChild(a);a.click();a.remove();}catch{}}
+async function enviar(){
+  const obj=armarEnvio();window._ultimoEnvio=obj;
+  if(!MAKE_WEBHOOK_URL){envio=`<p class="pend no">Todavía no hay webhook de Make configurado (MAKE_WEBHOOK_URL), así que no se envió. Este es el envío que recibiría Make:</p><pre class="json">${esc(JSON.stringify(obj,null,2))}</pre><div class="fila"><button class="pill chica" data-act="descargar">descargar JSON</button></div>`;pintarPortal();return;}
+  envio=`<p class="pend ok">Enviando…</p>`;pintarPortal();
+  try{const r=await fetch(MAKE_WEBHOOK_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(obj)});const t=await r.text();if(!r.ok)throw new Error(t||("error "+r.status));
+    onb.enviado_v=onb.version;await guardar();
+    envio=`<p class="pend ok">Subí el Onboarding Kit como ${obj.estado==="revision"?"revisión":obj.estado} (v${obj.version}). ${{borrador:"Queda como borrador; no avisa a nadie.",revision:`Make crea la tarea de revisión para ${obj.revisor==="ana"?"Ana Sofía":"Daniel Colin"}.`,listo:`Make lo publica en Formularios del portal de ${esc(obj.cliente)} y le avisa.`}[obj.estado]}</p>`;}
+  catch(e){envio=`<p class="pend no">Make no recibió el envío: ${esc(e.message||"sin respuesta")}. No se reenvió.</p><div class="fila"><button class="pill chica" data-act="descargar">descargar JSON</button></div>`;}
+  pintarPortal();
+}
+
+/* ---------- editor ---------- */
+function getP(o,p){return p.split(".").reduce((a,k)=>a==null?undefined:a[k],o);}
+function setP(o,p,v){const ks=p.split(".");let a=o;for(let i=0;i<ks.length-1;i++)a=a[ks[i]];a[ks.at(-1)]=v;}
+const campo=(k,lab,type="text",req=false)=>{const v=getP(onb,k);return `<label class="campo"><span>${esc(lab)}</span><input type="${type}" data-k="${k}" value="${esc(v)}" class="${req&&esPd(v)?"pd":""}"></label>`;};
+const sec=(n,t,ayuda,body)=>`<section class="ed-sec"><h2><span class="n">${n}</span>${t}</h2>${ayuda?`<p class="ayuda">${ayuda}</p>`:""}<div class="ed-cuerpo">${body}</div></section>`;
+function botonesCal(){if(!onb.kickoff)return "";const pj=primeraJunta();
+  return `<a class="pill chica" href="${esc(gcal(tituloEv("Kickoff"),onb.kickoff,"",60))}" target="_blank" rel="noopener">kickoff a Google Calendar</a>${pj?`<a class="pill chica" href="${esc(gcal(tituloEv("Junta semanal"),pj,rruleJunta(),onb.junta.duracion))}" target="_blank" rel="noopener">junta semanal a Google Calendar</a>`:""}<button class="pill chica" data-act="ics">descargar .ics</button>`;}
+function editor(){
+  const d=diag(),lim=diasHabiles(onb.kickoff,onb.dias_entrega);
+  return `<div class="editor">
+  ${sec("00","Lo que viene de los otros documentos","El kickoff y quién firma salen del SOW; los accesos y la primera semana, de la ruta del diagnóstico.",`<div class="deriva"><strong>${esc(d.cliente||"sin nombre")}</strong> · líneas: ${lineas().map(l=>l).join(", ")||"—"} · SOW: ${sows.has(curId)?"guardado":"<span class=\"porDef\">sin guardar</span>"}</div>`)}
+  ${sec("01","Bienvenida y kickoff","",`<div class="g3">${campo("kickoff","Fecha de kickoff","date",true)}${campo("dias_entrega","Días hábiles para entregar accesos","number")}<div class="campo"><span>Fecha límite</span><p style="margin:7px 0 0">${lim?esc(fechaLarga(lim)):"—"}</p></div></div>`)}
+  ${sec("02","Tu equipo","",onb.equipo.map((e,i)=>`<div class="g3">${campo(`equipo.${i}.rol`,"Rol")}${campo(`equipo.${i}.nombre`,"Nombre","text",true)}${campo(`equipo.${i}.desc`,"Qué hace")}</div>`).join("")+
+    `<div class="g2">${campo("resp_cliente","Responsable del lado del cliente","text",true)}${campo("aprueba","Quién aprueba entregables","text",true)}</div>`)}
+  ${sec("03","Lo que necesitamos de ti","Se arma según las líneas de la ruta. Nunca pidas contraseñas por aquí: se comparten por canal seguro.",
+    onb.pedidos.map((x,i)=>`<div class="fila-a"><label class="campo"><span>Tipo</span><select data-k="pedidos.${i}.tipo"><option value="acceso" ${x.tipo==="acceso"?"selected":""}>acceso</option><option value="material" ${x.tipo==="material"?"selected":""}>material</option></select></label>${campo(`pedidos.${i}.item`,"Qué necesitamos")}${campo(`pedidos.${i}.nota`,"Cómo nos lo das")}<button class="quitar" data-act="quitar" data-i="${i}">quitar</button></div>`).join("")+
+    `<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pill chica" data-act="agregar">+ agregar</button><button class="pill chica" data-act="regenerar">volver a generar desde la ruta</button></div>`)}
+  ${sec("04","Cómo nos comunicamos","La junta semanal arma el calendario del primer mes. Agrégala a Google Calendar con un clic. Cuando conecten Make, el envío al portal ya trae los eventos listos para crearse solos.",
+    `<div class="g3">${campo("canal","Canal principal")}${campo("correo","Correo","email",true)}${campo("horario","Horario")}</div><div class="g3">${campo("respuesta","Tiempo de respuesta")}${campo("reporte","Reporte")}</div>
+    <p class="label" style="margin-top:8px">Junta semanal</p>
+    <div class="g3"><label class="campo"><span>Día</span><select data-k="junta.dia">${[1,2,3,4,5].map(i=>`<option value="${i}" ${String(onb.junta.dia)===String(i)?"selected":""}>${DIAS[i]}</option>`).join("")}</select></label>${campo("junta.hora","Hora (centro de México)","time")}${campo("junta.duracion","Duración en minutos","number")}</div>
+    <div class="g2">${campo("junta.link","Link de videollamada","url")}${campo("junta.invitados","Correos de invitados, separados por coma")}</div>
+    <div id="calendario">${calendarioHTML()}</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap" id="cal-botones">${botonesCal()}</div>`)}
+  ${sec("05","Tus primeros 30 días","",onb.semanas.map((s,i)=>`<div class="g2">${campo(`semanas.${i}.titulo`,`Semana ${i+1}`)}${campo(`semanas.${i}.desc`,"Qué pasa","text",true)}</div>`).join("")+`<button class="pill chica" data-act="regenerar-semanas" style="align-self:flex-start">volver a generar desde la ruta y el SOW</button>`)}
+  ${sec("06","Tu portal","",`<div class="g2">${campo("portal_url","Link del portal del cliente","url",true)}</div>`)}
+  ${sec("07","Mensaje de bienvenida por WhatsApp","Se arma solo con el responsable, el portal, la fecha límite y la junta. Si lo editas, deja de actualizarse solo.",
+    `<div class="g2" style="align-items:start"><div class="ed-cuerpo" style="margin:0">
+      <label class="campo"><span>WhatsApp del cliente</span><input type="tel" data-k="cliente_whatsapp" value="${esc(onb.cliente_whatsapp)}" placeholder="442 123 4567"></label>
+      <label class="campo"><span>Mensaje</span><textarea id="f-mensaje" data-k="mensaje" style="min-height:260px">${esc(msgActual())}</textarea></label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${onb.mensaje!=null?`<button class="pill chica" data-act="msg-auto">volver al mensaje automático</button>`:`<span class="estado">mensaje automático</span>`}</div></div>
+      ${ventanaWA()}</div>`)}
+  ${sec("—","Notas internas","No se publican para el cliente.",`<label class="campo"><span>Notas del equipo</span><textarea data-k="notas">${esc(onb.notas)}</textarea></label>`)}
+  </div>`;
+}
+
+/* ---------- calendario ---------- */
+const DIAS=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+const DIAS_RR=["SU","MO","TU","WE","TH","FR","SA"];
+const pad=n=>String(n).padStart(2,"0");
+function addDias(f,n){const d=new Date(f+"T12:00:00");d.setDate(d.getDate()+n);return d.toISOString().slice(0,10);}
+function primeraJunta(){if(!onb.kickoff)return "";const d=new Date(onb.kickoff+"T12:00:00");do{d.setDate(d.getDate()+1);}while(d.getDay()!==+onb.junta.dia);return d.toISOString().slice(0,10);}
+const seguimiento=()=>`Cada ${DIAS[+onb.junta.dia]} a las ${onb.junta.hora} · ${onb.junta.duracion} min`;
+function eventos(){const ev={};if(!onb.kickoff)return ev;const add=(f,t,txt)=>{(ev[f]??=[]).push({t,txt});};
+  const fin=addDias(onb.kickoff,30);add(onb.kickoff,"kickoff","Kickoff");
+  for(let f=primeraJunta();f&&f<=fin;f=addDias(f,7))add(f,"junta",onb.junta.hora);
+  const lim=diasHabiles(onb.kickoff,onb.dias_entrega);if(lim)add(lim,"limite","Accesos");
+  (sowC().entregables||[]).filter(e=>e.fecha&&e.fecha>=onb.kickoff&&e.fecha<=fin).forEach(e=>add(e.fecha,"entrega",e.entregable));
+  add(fin,"reporte","Reporte");return ev;}
+function calendarioHTML(){
+  if(!onb.kickoff)return `<p class="porDef" style="margin:0;font-size:14px">El calendario aparece al poner la fecha de kickoff.</p>`;
+  const ev=eventos(),ini=onb.kickoff,fin=addDias(ini,30),meses=[];
+  let d=new Date(+ini.slice(0,4),+ini.slice(5,7)-1,1,12);const finD=new Date(fin+"T12:00:00");
+  while(d<=finD){meses.push([d.getFullYear(),d.getMonth()]);d=new Date(d.getFullYear(),d.getMonth()+1,1,12);}
+  const html=meses.map(([y,m])=>{const primero=new Date(y,m,1,12),dias=new Date(y,m+1,0,12).getDate(),off=(primero.getDay()+6)%7;let filas="",fila="";
+    for(let i=0;i<off;i++)fila+=`<td class="vacia"></td>`;
+    for(let dd=1;dd<=dias;dd++){const f=`${y}-${pad(m+1)}-${pad(dd)}`,es=ev[f]||[],dentro=f>=ini&&f<=fin;
+      fila+=`<td class="${[dentro?"":"fuera",...es.map(e=>"ev-"+e.t)].join(" ").trim()}"${es.length?` title="${esc(es.map(e=>e.txt).join(" · "))}"`:""}><span>${dd}</span>${es.map(e=>`<span class="mk">${esc(e.txt)}</span>`).join("")}</td>`;
+      if((off+dd)%7===0){filas+=`<tr>${fila}</tr>`;fila="";}}
+    if(fila){const rest=(7-((off+dias)%7))%7;for(let i=0;i<rest;i++)fila+=`<td class="vacia"></td>`;filas+=`<tr>${fila}</tr>`;}
+    return `<div class="cal"><h4>${esc(primero.toLocaleDateString("es-MX",{month:"long",year:"numeric"}))}</h4><table><thead><tr>${["L","M","M","J","V","S","D"].map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>${filas}</tbody></table></div>`;}).join("");
+  return `<div class="cal-wrap">${html}</div><div class="leyenda"><span><i style="background:var(--tinta)"></i>kickoff</span><span><i style="border-radius:50%;border:1.5px solid var(--tinta)"></i>junta semanal</span><span><i style="box-shadow:inset 0 0 0 2px var(--rojo)"></i>fecha límite de accesos</span><span><i style="background:var(--campo)"></i>fuera de los primeros 30 días</span></div>`;}
+const stamp=(f,h)=>f.replace(/-/g,"")+"T"+String(h||"10:00").replace(":","")+"00";
+function finHora(f,h,min){const [hh,mm]=String(h||"10:00").split(":").map(Number);const d=new Date(Date.UTC(+f.slice(0,4),+f.slice(5,7)-1,+f.slice(8,10),hh,mm+(+min||0)));return d.toISOString().slice(0,10).replace(/-/g,"")+"T"+pad(d.getUTCHours())+pad(d.getUTCMinutes())+"00";}
+const invitados=()=>String(onb.junta.invitados||"").split(/[,\s;]+/).filter(x=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x));
+const rruleJunta=()=>`RRULE:FREQ=WEEKLY;BYDAY=${DIAS_RR[+onb.junta.dia]}`;
+const tituloEv=t=>`${t} · ${diag().cliente||""} × Orpheus Studio`;
+function gcal(tit,f,rrule,min){if(!f)return "";
+  const det=[`Orpheus Studio · ${diag().cliente||""}`,onb.junta.link?`Videollamada: ${onb.junta.link}`:"",onb.portal_url?`Portal: ${onb.portal_url}`:""].filter(Boolean).join("\n");
+  let u=`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(tit)}&dates=${stamp(f,onb.junta.hora)}/${finHora(f,onb.junta.hora,min)}&ctz=America/Mexico_City&details=${encodeURIComponent(det)}`;
+  if(onb.junta.link)u+=`&location=${encodeURIComponent(onb.junta.link)}`;
+  if(rrule)u+=`&recur=${encodeURIComponent(rrule)}`;
+  const inv=invitados();if(inv.length)u+=`&add=${encodeURIComponent(inv.join(","))}`;return u;}
+function calendarioPayload(){if(!onb.kickoff)return null;const pj=primeraJunta();
+  return {zona:"America/Mexico_City",invitados:invitados(),eventos:[
+    {tipo:"kickoff",titulo:tituloEv("Kickoff"),inicio:`${onb.kickoff}T${onb.junta.hora}:00-06:00`,duracion_min:60,link:onb.junta.link||null},
+    {tipo:"junta_semanal",titulo:tituloEv("Junta semanal"),inicio:pj?`${pj}T${onb.junta.hora}:00-06:00`:null,duracion_min:+onb.junta.duracion||30,rrule:rruleJunta().replace("RRULE:",""),link:onb.junta.link||null},
+    {tipo:"fecha_limite",titulo:tituloEv("Fecha límite de accesos"),fecha:diasHabiles(onb.kickoff,onb.dias_entrega)||null,todo_el_dia:true}]};}
+function ics(){if(!onb.kickoff)return;const ahora=new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z",cl=slug(diag().cliente),ie=t=>String(t).replace(/[\\;,]/g,m=>"\\"+m);
+  const ve=(uid,tit,f,min,rr)=>["BEGIN:VEVENT",`UID:${uid}-${cl}@orpheus-studio`,`DTSTAMP:${ahora}`,`DTSTART;TZID=America/Mexico_City:${stamp(f,onb.junta.hora)}`,`DTEND;TZID=America/Mexico_City:${finHora(f,onb.junta.hora,min)}`,`SUMMARY:${ie(tit)}`,rr,onb.junta.link?`LOCATION:${ie(onb.junta.link)}`:"",`DESCRIPTION:${ie("Orpheus Studio"+(onb.portal_url?" · Portal: "+onb.portal_url:""))}`,...invitados().map(m=>`ATTENDEE;RSVP=TRUE:mailto:${m}`),"END:VEVENT"].filter(Boolean).join("\r\n");
+  const txt=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Orpheus Studio//Onboarding//ES","CALSCALE:GREGORIAN","BEGIN:VTIMEZONE","TZID:America/Mexico_City","BEGIN:STANDARD","DTSTART:19700101T000000","TZOFFSETFROM:-0600","TZOFFSETTO:-0600","TZNAME:CST","END:STANDARD","END:VTIMEZONE",
+    ve("kickoff",tituloEv("Kickoff"),onb.kickoff,60,""),primeraJunta()?ve("junta",tituloEv("Junta semanal"),primeraJunta(),onb.junta.duracion,rruleJunta()):"","END:VCALENDAR"].filter(Boolean).join("\r\n");
+  try{const b=new Blob([txt],{type:"text/calendar"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=`${cl}-calendario-orpheus.ics`;document.body.appendChild(a);a.click();a.remove();}catch{}}
+
+/* ---------- WhatsApp ---------- */
+function waNumero(){let n=String(onb.cliente_whatsapp||"").replace(/\D/g,"");if(n.length===10)n="52"+n;return n;}
+function firmante(){const e=onb.asignado==="socio"?onb.equipo[1]:onb.equipo[0];const n=String(e?.nombre||"").trim();return esPd(n)?"el equipo":n.split(" ").slice(0,2).join(" ");}
+function mensajeAuto(){
+  const r=onb.resp_cliente&&!esPd(onb.resp_cliente)?onb.resp_cliente.split(",")[0].trim().split(" ")[0]:"";
+  const lim=diasHabiles(onb.kickoff,onb.dias_entrega),pj=primeraJunta(),n=onb.pedidos.length,p=[];
+  p.push(`Hola${r?", "+r:""}. Soy ${firmante()}, de Orpheus Studio. Te doy la bienvenida al club.`);
+  p.push(onb.portal_url?`Ya está listo tu portal: ${onb.portal_url}\nAhí vas a ver tu ruta, tus entregables y tus reportes.`:"En unos días te compartimos el link de tu portal, donde vas a ver tu ruta, tus entregables y tus reportes.");
+  if(n)p.push(`Para arrancar necesitamos ${n} accesos y materiales${lim?" antes del "+fechaLarga(lim):""}. La lista está en tu portal.`);
+  if(onb.kickoff)p.push(`Nuestro kickoff es el ${fechaLarga(onb.kickoff)} a las ${onb.junta.hora}. Después nos vemos cada ${DIAS[+onb.junta.dia]} a la misma hora${pj?", empezando el "+fechaLarga(pj):""}.`);
+  p.push("Cualquier duda, escríbeme por aquí.");return p.join("\n\n");}
+const msgActual=()=>onb.mensaje??mensajeAuto();
+const waLink=()=>`https://wa.me/${waNumero()}?text=${encodeURIComponent(msgActual())}`;
+function nombreWA(){return onb.resp_cliente&&!esPd(onb.resp_cliente)?onb.resp_cliente.split(",")[0].trim():(diag().cliente||"Cliente");}
+function ventanaWA(){const nom=nombreWA(),ini=(nom.match(/\p{L}+/gu)||["C"]).slice(0,2).map(w=>w[0]).join("").toUpperCase();
+  return `<div class="wa" aria-label="Vista previa del mensaje de WhatsApp"><div class="wa-top"><span class="wa-av" id="wa-av">${esc(ini)}</span><div class="stack" style="gap:0"><strong style="font-size:14px" id="wa-nom">${esc(nom)}</strong><span style="font-size:12px;opacity:.75" id="wa-num">${esc(onb.cliente_whatsapp||"sin número")}</span></div></div>
+    <div class="wa-cuerpo"><div class="wa-burbuja" id="wa-burbuja">${esc(msgActual())}</div><span class="wa-hora">vista previa · aún no se envía</span></div>
+    <div class="wa-pie"><a class="pill prim chica" id="wa-abrir" href="${esc(waLink())}" target="_blank" rel="noopener">abrir en WhatsApp</a><button class="pill chica" data-act="copiar">copiar mensaje</button></div></div>`;}
+function actualizarWA(){const b=document.getElementById("wa-burbuja");if(b)b.textContent=msgActual();const l=document.getElementById("wa-abrir");if(l)l.href=waLink();
+  const nn=document.getElementById("wa-num");if(nn)nn.textContent=onb.cliente_whatsapp||"sin número";const nm=document.getElementById("wa-nom");if(nm)nm.textContent=nombreWA();
+  const t=document.getElementById("f-mensaje");if(t&&onb.mensaje==null&&document.activeElement!==t)t.value=mensajeAuto();}
+
+/* ---------- kit ---------- */
+const LOGO_P=`<svg class="logo" viewBox="0 0 181 37" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Orpheus Studio"><path fill-rule="evenodd" clip-rule="evenodd" d="M36 18.22C36 20.31 35.98 23.06 35.96 24.49C35.93 25.91 35.89 26.12 35.84 26.79C35.78 27.45 35.72 27.97 35.64 28.48C35.56 28.99 35.47 29.43 35.36 29.85C35.25 30.28 35.13 30.65 35.00 31.01C34.86 31.37 34.71 31.69 34.55 32.00C34.38 32.31 34.20 32.59 34.01 32.86C33.81 33.13 33.60 33.37 33.37 33.60C33.14 33.83 32.90 34.04 32.63 34.23C32.37 34.43 32.08 34.61 31.77 34.77C31.47 34.94 31.14 35.09 30.78 35.22C30.43 35.36 30.05 35.48 29.63 35.59C29.21 35.69 28.77 35.79 28.25 35.87C27.74 35.95 27.22 36.01 26.56 36.06C25.89 36.12 25.68 36.16 24.26 36.18C22.83 36.21 20.08 36.22 18 36.22C15.91 36.22 13.16 36.21 11.73 36.18C10.31 36.16 10.10 36.12 9.43 36.06C8.77 36.01 8.25 35.95 7.74 35.87C7.23 35.79 6.78 35.69 6.36 35.59C5.94 35.48 5.56 35.36 5.21 35.22C4.85 35.09 4.52 34.94 4.22 34.77C3.91 34.61 3.63 34.43 3.36 34.23C3.09 34.04 2.85 33.83 2.62 33.60C2.39 33.37 2.18 33.13 1.98 32.86C1.79 32.59 1.61 32.31 1.44 32.00C1.28 31.69 1.13 31.37 0.99 31.01C0.86 30.65 0.74 30.28 0.63 29.85C0.52 29.43 0.43 28.99 0.35 28.48C0.27 27.97 0.21 27.45 0.15 26.79C0.10 26.12 0.06 25.91 0.03 24.49C0.01 23.06 0 20.31 0 18.22C0 16.13 0.01 13.39 0.03 11.96C0.06 10.53 0.10 10.33 0.15 9.66C0.21 8.99 0.27 8.47 0.35 7.96C0.43 7.45 0.52 7.01 0.63 6.59C0.74 6.17 0.86 5.79 0.99 5.43C1.13 5.08 1.28 4.75 1.44 4.44C1.61 4.13 1.79 3.85 1.98 3.59C2.18 3.32 2.39 3.07 2.62 2.85C2.85 2.62 3.09 2.41 3.36 2.21C3.63 2.01 3.91 1.84 4.22 1.67C4.52 1.51 4.85 1.36 5.21 1.22C5.56 1.09 5.94 0.97 6.36 0.86C6.78 0.75 7.23 0.66 7.74 0.58C8.25 0.50 8.77 0.43 9.43 0.38C10.10 0.33 10.31 0.29 11.73 0.26C13.16 0.24 15.91 0.22 18 0.22C20.08 0.22 22.83 0.24 24.26 0.26C25.68 0.29 25.89 0.33 26.56 0.38C27.22 0.43 27.74 0.50 28.25 0.58C28.77 0.66 29.21 0.75 29.63 0.86C30.05 0.97 30.43 1.09 30.78 1.22C31.14 1.36 31.47 1.51 31.77 1.67C32.08 1.84 32.37 2.01 32.63 2.21C32.90 2.41 33.14 2.62 33.37 2.85C33.60 3.07 33.81 3.32 34.01 3.59C34.20 3.85 34.38 4.13 34.55 4.44C34.71 4.75 34.86 5.08 35.00 5.43C35.13 5.79 35.25 6.17 35.36 6.59C35.47 7.01 35.56 7.45 35.64 7.96C35.72 8.47 35.78 8.99 35.84 9.66C35.89 10.33 35.93 10.53 35.96 11.96C35.98 13.39 36 16.13 36 18.22ZM30.11 30.34C29.79 30.66 29.42 31.00 29.10 31.26C28.77 31.52 28.47 31.72 28.15 31.90C27.83 32.09 27.51 32.25 27.18 32.38C26.85 32.52 26.51 32.63 26.16 32.72C25.81 32.80 25.45 32.87 25.09 32.91C24.73 32.95 24.35 32.96 23.98 32.96C23.60 32.95 23.21 32.92 22.82 32.87C22.43 32.82 22.03 32.75 21.63 32.65C21.22 32.55 20.81 32.43 20.40 32.29C19.99 32.15 19.57 31.99 19.15 31.80C18.72 31.62 18.30 31.41 17.87 31.18C17.44 30.95 17.01 30.70 16.58 30.43C16.14 30.15 15.71 29.86 15.26 29.54C14.82 29.22 14.38 28.88 13.93 28.51C13.47 28.13 13.04 27.76 12.54 27.31C12.05 26.85 11.46 26.29 10.94 25.76C10.41 25.23 9.85 24.65 9.39 24.15C8.93 23.65 8.56 23.22 8.19 22.77C7.82 22.32 7.48 21.88 7.16 21.43C6.84 20.99 6.54 20.56 6.27 20.12C6.00 19.69 5.75 19.26 5.52 18.83C5.29 18.40 5.08 17.97 4.89 17.55C4.71 17.13 4.55 16.71 4.40 16.30C4.26 15.89 4.14 15.48 4.05 15.07C3.95 14.67 3.88 14.27 3.83 13.88C3.78 13.49 3.75 13.10 3.74 12.72C3.73 12.34 3.75 11.97 3.79 11.61C3.83 11.24 3.89 10.89 3.98 10.54C4.07 10.19 4.18 9.85 4.31 9.52C4.45 9.19 4.61 8.86 4.79 8.54C4.98 8.22 5.18 7.93 5.44 7.60C5.70 7.27 6.03 6.91 6.36 6.58C6.68 6.26 7.05 5.92 7.37 5.66C7.70 5.40 8.00 5.21 8.32 5.02C8.64 4.83 8.96 4.68 9.29 4.54C9.62 4.40 9.96 4.30 10.31 4.21C10.66 4.12 11.02 4.06 11.38 4.02C11.74 3.98 12.12 3.96 12.49 3.97C12.87 3.97 13.26 4.00 13.65 4.05C14.04 4.10 14.44 4.18 14.85 4.27C15.25 4.37 15.66 4.49 16.07 4.63C16.48 4.77 16.90 4.94 17.32 5.12C17.75 5.31 18.17 5.51 18.60 5.74C19.03 5.97 19.46 6.22 19.89 6.50C20.33 6.77 20.76 7.07 21.21 7.39C21.65 7.71 22.09 8.05 22.54 8.42C23.00 8.79 23.43 9.16 23.93 9.62C24.42 10.08 25.01 10.64 25.53 11.17C26.06 11.69 26.62 12.27 27.08 12.77C27.54 13.27 27.91 13.70 28.28 14.16C28.65 14.61 28.99 15.05 29.31 15.49C29.63 15.93 29.93 16.37 30.20 16.80C30.47 17.24 30.72 17.67 30.95 18.10C31.18 18.53 31.39 18.95 31.58 19.37C31.76 19.79 31.92 20.21 32.07 20.63C32.21 21.04 32.33 21.45 32.42 21.85C32.52 22.26 32.59 22.65 32.64 23.05C32.7 23.44 32.72 23.83 32.73 24.20C32.74 24.58 32.72 24.95 32.68 25.32C32.64 25.68 32.58 26.04 32.49 26.39C32.40 26.73 32.29 27.07 32.16 27.41C32.02 27.74 31.86 28.06 31.68 28.38C31.49 28.70 31.29 29.00 31.03 29.32C30.77 29.65 30.44 30.02 30.11 30.34Z" fill="#FFFFFF"/><path d="M39.6 13.66V0.43H55.58C56.83 0.43 57.96 0.57 58.96 0.85C59.96 1.14 60.75 1.61 61.34 2.27C61.92 2.93 62.22 3.83 62.22 4.98C62.22 5.74 62.08 6.36 61.80 6.86C61.53 7.36 61.15 7.74 60.66 8.02C60.18 8.29 59.63 8.49 59.01 8.62C58.89 8.64 58.77 8.67 58.66 8.68C58.91 8.71 59.14 8.73 59.36 8.76C60.24 8.89 60.86 9.11 61.21 9.43C61.56 9.76 61.74 10.22 61.74 10.83V13.66H56.57V11.45C56.57 11.04 56.49 10.72 56.33 10.51C56.17 10.30 55.83 10.15 55.30 10.06C54.77 9.98 53.95 9.94 52.85 9.94H44.76V13.66H39.6ZM44.76 6.49H55.58C55.99 6.49 56.34 6.42 56.62 6.28C56.91 6.14 57.05 5.88 57.05 5.50C57.05 5.14 56.91 4.89 56.62 4.76C56.34 4.63 55.99 4.56 55.58 4.56H44.76V6.49Z" fill="#FFFFFF"/><path d="M69.06 10.25V13.66H63.9V0.43H78.24C79.28 0.43 80.25 0.50 81.15 0.65C82.05 0.79 82.84 1.05 83.52 1.42C84.19 1.79 84.72 2.32 85.11 2.99C85.50 3.67 85.69 4.54 85.69 5.60C85.69 6.66 85.50 7.50 85.11 8.12C84.72 8.74 84.19 9.20 83.52 9.51C82.84 9.81 82.05 10.01 81.15 10.11C80.25 10.20 79.28 10.25 78.24 10.25H69.06ZM69.06 6.63H79.05C79.46 6.63 79.81 6.57 80.10 6.44C80.38 6.30 80.52 6.03 80.52 5.60C80.52 5.16 80.38 4.87 80.10 4.75C79.81 4.63 79.46 4.56 79.05 4.56H69.06V6.63Z" fill="#FFFFFF"/><path d="M105.77 0.43H110.94V13.66H105.77V8.93H92.54V13.66H87.37V0.43H92.54V5.00H105.77V0.43Z" fill="#FFFFFF"/><path d="M117.79 8.08V9.73H133.51V13.66H112.62V0.43H133.46V4.36H117.79V6.01H130.61V8.08H117.79Z" fill="#FFFFFF"/><path d="M153.77 6.12V0.43H158.94V7.05C158.94 8.22 158.73 9.21 158.29 10.03C157.86 10.85 157.25 11.53 156.48 12.06C155.71 12.59 154.82 13.00 153.81 13.29C152.81 13.58 151.73 13.78 150.58 13.90C149.43 14.02 148.26 14.08 147.07 14.08C145.82 14.08 144.61 14.02 143.44 13.90C142.26 13.78 141.18 13.58 140.18 13.29C139.18 13.00 138.31 12.59 137.56 12.06C136.82 11.53 136.24 10.85 135.82 10.03C135.4 9.21 135.19 8.22 135.19 7.05V0.43H140.35V6.12C140.35 7.22 140.62 8.06 141.16 8.64C141.70 9.22 142.47 9.61 143.47 9.83C144.47 10.04 145.67 10.15 147.07 10.15C148.44 10.15 149.62 10.04 150.63 9.83C151.64 9.61 152.41 9.22 152.96 8.64C153.50 8.06 153.77 7.22 153.77 6.12Z" fill="#FFFFFF"/><path d="M160.62 8.80H166.27C166.36 9.09 166.65 9.34 167.12 9.54C167.58 9.74 168.21 9.89 169.01 9.99C169.80 10.10 170.72 10.15 171.77 10.15C172.80 10.15 173.62 10.12 174.22 10.05C174.82 9.99 175.24 9.88 175.49 9.72C175.74 9.56 175.86 9.35 175.86 9.07C175.86 8.81 175.66 8.61 175.26 8.46C174.86 8.32 174.15 8.22 173.13 8.16C172.11 8.11 170.68 8.08 168.83 8.08C167.45 8.08 166.26 8.01 165.26 7.88C164.27 7.75 163.45 7.55 162.80 7.26C162.16 6.98 161.69 6.62 161.39 6.19C161.08 5.75 160.93 5.23 160.93 4.63C160.93 3.58 161.29 2.71 162.00 2.03C162.71 1.35 163.78 0.84 165.22 0.50C166.66 0.16 168.47 0 170.63 0C173.80 0 176.22 0.45 177.90 1.37C179.57 2.29 180.41 3.61 180.41 5.33H175.06C174.99 4.87 174.56 4.53 173.77 4.29C172.99 4.04 171.87 3.92 170.42 3.92C168.99 3.92 167.93 4.01 167.23 4.17C166.53 4.34 166.18 4.62 166.18 5.02C166.18 5.23 166.28 5.39 166.47 5.52C166.67 5.64 167.00 5.74 167.48 5.82C167.95 5.89 168.62 5.94 169.49 5.97C170.36 6.00 171.46 6.01 172.80 6.01C174.28 6.01 175.53 6.08 176.56 6.23C177.60 6.37 178.44 6.59 179.08 6.88C179.72 7.17 180.18 7.54 180.47 7.99C180.76 8.43 180.91 8.96 180.91 9.57C180.91 10.62 180.58 11.47 179.91 12.13C179.25 12.79 178.20 13.28 176.77 13.60C175.34 13.92 173.46 14.08 171.15 14.08C169.84 14.08 168.64 14.00 167.54 13.85C166.44 13.70 165.47 13.47 164.61 13.18C163.76 12.88 163.04 12.51 162.44 12.08C161.85 11.65 161.40 11.16 161.09 10.61C160.78 10.07 160.62 9.47 160.62 8.80Z" fill="#FFFFFF"/><path d="M44.61 36.40C42.84 36.40 41.56 35.96 40.77 35.07C39.99 34.19 39.6 32.78 39.6 30.85V28.95H43.44V31.38C43.44 31.83 43.51 32.19 43.64 32.44C43.78 32.69 44.02 32.82 44.36 32.82C44.71 32.82 44.95 32.72 45.09 32.51C45.23 32.31 45.29 31.97 45.29 31.5C45.29 30.90 45.24 30.40 45.12 30.00C45.00 29.60 44.80 29.21 44.50 28.85C44.21 28.49 43.81 28.06 43.30 27.57L41.55 25.92C40.25 24.69 39.6 23.28 39.6 21.70C39.6 20.04 39.98 18.78 40.75 17.91C41.52 17.04 42.63 16.61 44.09 16.61C45.87 16.61 47.14 17.08 47.88 18.03C48.63 18.98 49.01 20.42 49.01 22.36H45.05V21.02C45.05 20.76 44.98 20.55 44.83 20.41C44.67 20.26 44.47 20.18 44.21 20.18C43.90 20.18 43.68 20.27 43.53 20.44C43.39 20.62 43.32 20.84 43.32 21.11C43.32 21.38 43.39 21.68 43.54 22.00C43.69 22.31 43.98 22.68 44.41 23.09L46.65 25.24C47.10 25.67 47.51 26.12 47.89 26.60C48.27 27.07 48.57 27.62 48.80 28.25C49.02 28.88 49.14 29.65 49.14 30.56C49.14 32.38 48.80 33.81 48.13 34.85C47.45 35.88 46.28 36.40 44.61 36.40Z" fill="#E63323"/><path d="M69.63 36.22V20.52H67.32V16.78H75.82V20.52H73.52V36.22H69.63Z" fill="#E63323"/><path d="M98.73 36.40C97.11 36.40 95.92 35.94 95.15 35.04C94.39 34.13 94.00 32.79 94.00 31.02V16.78H97.78V30.87C97.78 31.19 97.80 31.50 97.84 31.80C97.87 32.10 97.96 32.34 98.09 32.53C98.22 32.72 98.44 32.82 98.73 32.82C99.03 32.82 99.25 32.73 99.38 32.54C99.51 32.35 99.60 32.11 99.63 31.80C99.66 31.50 99.68 31.19 99.68 30.87V16.78H103.46V31.02C103.46 32.79 103.08 34.13 102.31 35.04C101.54 35.94 100.35 36.40 98.73 36.40Z" fill="#E63323"/><path d="M121.64 36.22V16.78H126.98C128.38 16.78 129.44 17.17 130.14 17.95C130.85 18.72 131.20 19.86 131.20 21.36V30.46C131.20 32.30 130.88 33.72 130.24 34.72C129.59 35.72 128.46 36.22 126.85 36.22H121.64ZM125.55 32.79H126.22C126.94 32.79 127.29 32.44 127.29 31.75V21.72C127.29 21.07 127.21 20.65 127.03 20.47C126.86 20.28 126.51 20.18 125.98 20.18H125.55V32.79Z" fill="#E63323"/><path d="M149.38 36.22V16.78H153.14V36.22H149.38Z" fill="#E63323"/><path d="M176.11 36.40C174.56 36.40 173.37 35.93 172.55 34.99C171.73 34.05 171.32 32.70 171.32 30.92V21.69C171.32 20.02 171.73 18.76 172.54 17.90C173.35 17.04 174.54 16.61 176.11 16.61C177.68 16.61 178.87 17.04 179.69 17.90C180.50 18.76 180.91 20.02 180.91 21.69V30.92C180.91 32.70 180.50 34.05 179.68 34.99C178.85 35.93 177.67 36.40 176.11 36.40ZM176.15 32.82C176.74 32.82 177.03 32.25 177.03 31.11V21.62C177.03 20.66 176.74 20.18 176.17 20.18C175.52 20.18 175.20 20.67 175.20 21.65V31.13C175.20 31.73 175.27 32.17 175.42 32.43C175.56 32.69 175.81 32.82 176.15 32.82Z" fill="#E63323"/></svg>`;
+const ISO=`<svg class="isotipo" viewBox="4.4 4.4 52.3 52.3" role="img" aria-label="Isotipo de Orpheus Studio"><path fill="#111111" fill-rule="evenodd" d="M45.8205 45.8205C44.0488 47.5923 41.7058 49.9128 40.4728 51.1011C39.2397 52.2894 39.0299 52.4319 38.42 52.9522C37.8101 53.4726 37.3142 53.8564 36.8132 54.223C36.3112 54.5885 35.8591 54.8838 35.4111 55.1506C34.9621 55.4184 34.5395 55.6353 34.121 55.8237C33.7025 56.012 33.2993 56.1627 32.8991 56.2839C32.498 56.4061 32.1069 56.4937 31.7139 56.5527C31.3219 56.6128 30.936 56.6423 30.547 56.6423C30.158 56.6423 29.7721 56.6128 29.3801 56.5527C28.9871 56.4937 28.5961 56.4061 28.1949 56.2839C27.7947 56.1627 27.3915 56.012 26.973 55.8237C26.5545 55.6353 26.132 55.4184 25.6829 55.1506C25.2349 54.8838 24.7828 54.5885 24.2808 54.223C23.7798 53.8564 23.284 53.4726 22.674 52.9522C22.0641 52.4319 21.8544 52.2894 20.6213 51.1011C19.3882 49.9128 17.0452 47.5923 15.2735 45.8205C13.5018 44.0488 11.1812 41.7058 9.99294 40.4728C8.80466 39.2397 8.66211 39.0299 8.1418 38.42C7.62148 37.8101 7.2376 37.3142 6.87104 36.8132C6.50549 36.3112 6.2102 35.8591 5.94343 35.4111C5.67563 34.9621 5.45875 34.5395 5.27037 34.121C5.082 33.7025 4.9313 33.2993 4.81013 32.8991C4.68795 32.498 4.60038 32.107 4.54132 31.7139C4.48125 31.3219 4.45171 30.936 4.45171 30.547C4.45171 30.1581 4.48124 29.7721 4.54132 29.3801C4.60038 28.9871 4.68795 28.5961 4.81014 28.1949C4.93131 27.7947 5.082 27.3915 5.27038 26.973C5.45875 26.5545 5.67563 26.132 5.94343 25.6829C6.21021 25.2349 6.50549 24.7828 6.87104 24.2808C7.2376 23.7798 7.62148 23.284 8.1418 22.674C8.66211 22.0641 8.80467 21.8544 9.99294 20.6213C11.1812 19.3882 13.5018 17.0452 15.2735 15.2735C17.0452 13.5018 19.3882 11.1812 20.6213 9.99295C21.8544 8.80467 22.0641 8.66212 22.674 8.1418C23.284 7.62148 23.7798 7.23761 24.2808 6.87104C24.7828 6.5055 25.2349 6.21021 25.6829 5.94343C26.132 5.67564 26.5545 5.45875 26.973 5.27038C27.3915 5.08201 27.7947 4.93131 28.1949 4.81014C28.5961 4.68795 28.9871 4.60038 29.3801 4.54132C29.7721 4.48125 30.158 4.45172 30.547 4.45172C30.936 4.45172 31.3219 4.48125 31.7139 4.54132C32.1069 4.60038 32.498 4.68795 32.8991 4.81014C33.2993 4.93131 33.7025 5.08201 34.121 5.27038C34.5395 5.45875 34.9621 5.67564 35.4111 5.94343C35.8591 6.21021 36.3112 6.5055 36.8132 6.87104C37.3142 7.23761 37.8101 7.62148 38.42 8.1418C39.0299 8.66212 39.2397 8.80467 40.4728 9.99295C41.7058 11.1812 44.0488 13.5018 45.8205 15.2735C47.5923 17.0452 49.9128 19.3882 51.1011 20.6213C52.2894 21.8544 52.4319 22.0641 52.9522 22.674C53.4725 23.284 53.8564 23.7798 54.223 24.2808C54.5885 24.7828 54.8838 25.2349 55.1506 25.6829C55.4184 26.132 55.6353 26.5545 55.8237 26.973C56.012 27.3915 56.1627 27.7947 56.2839 28.1949C56.4061 28.5961 56.4937 28.9871 56.5527 29.3801C56.6128 29.7721 56.6423 30.1581 56.6423 30.547C56.6423 30.936 56.6128 31.3219 56.5527 31.7139C56.4937 32.107 56.4061 32.498 56.2839 32.8991C56.1627 33.2993 56.012 33.7025 55.8237 34.121C55.6353 34.5395 55.4184 34.9621 55.1506 35.4111C54.8838 35.8591 54.5885 36.3112 54.223 36.8132C53.8564 37.3142 53.4725 37.8101 52.9522 38.42C52.4319 39.0299 52.2894 39.2397 51.1011 40.4728C49.9128 41.7058 47.5922 44.0488 45.8205 45.8205ZM30.547 51.1133C30.0002 51.1143 29.4015 51.0858 28.9036 51.0298C28.4057 50.9738 27.9872 50.8893 27.5575 50.7773C27.1268 50.6643 26.7205 50.5248 26.3224 50.3568C25.9253 50.1898 25.5444 49.9943 25.1748 49.7733C24.8062 49.5513 24.4508 49.3019 24.1077 49.028C23.7656 48.753 23.4346 48.4506 23.119 48.1248C22.8033 47.799 22.4999 47.4466 22.2097 47.0709C21.9205 46.6942 21.6456 46.293 21.3849 45.8694C21.1253 45.4448 20.8779 44.9958 20.6467 44.5264C20.4166 44.0559 20.1997 43.5621 19.9991 43.0479C19.7985 42.5316 19.6142 41.995 19.4452 41.437C19.2762 40.879 19.1224 40.2997 18.986 39.6989C18.8516 39.0981 18.7314 38.477 18.6276 37.8315C18.5247 37.1849 18.4382 36.522 18.37 35.8225C18.3007 35.1219 18.2488 34.4407 18.2152 33.6292C18.1806 32.8187 18.1633 31.8463 18.1633 30.9543C18.1633 30.0623 18.1806 29.0899 18.2152 28.2794C18.2488 27.4679 18.3007 26.7867 18.37 26.0861C18.4382 25.3866 18.5247 24.7237 18.6276 24.0772C18.7314 23.4316 18.8516 22.8105 18.986 22.2097C19.1224 21.609 19.2762 21.0296 19.4452 20.4716C19.6142 19.9136 19.7985 19.377 19.9991 18.8607C20.1997 18.3465 20.4166 17.8527 20.6467 17.3823C20.8779 16.9129 21.1253 16.4638 21.3849 16.0392C21.6456 15.6156 21.9205 15.2145 22.2097 14.8377C22.4999 14.462 22.8033 14.1097 23.119 13.7838C23.4346 13.458 23.7656 13.1556 24.1077 12.8807C24.4508 12.6068 24.8062 12.3573 25.1748 12.1353C25.5444 11.9144 25.9253 11.7189 26.3224 11.5519C26.7205 11.3839 27.1268 11.2444 27.5575 11.1313C27.9872 11.0193 28.4057 10.9348 28.9036 10.8788C29.4015 10.8228 30.0002 10.7943 30.547 10.7953C31.0938 10.7943 31.6925 10.8228 32.1904 10.8788C32.6884 10.9348 33.1069 11.0193 33.5365 11.1313C33.9673 11.2444 34.3735 11.3839 34.7717 11.5519C35.1688 11.7189 35.5496 11.9144 35.9192 12.1353C36.2878 12.3573 36.6432 12.6068 36.9863 12.8807C37.3285 13.1556 37.6594 13.458 37.975 13.7838C38.2907 14.1097 38.5941 14.462 38.8843 14.8377C39.1735 15.2145 39.4484 15.6156 39.7091 16.0392C39.9687 16.4638 40.2162 16.9129 40.4473 17.3823C40.6774 17.8527 40.8943 18.3465 41.0949 18.8607C41.2955 19.377 41.4798 19.9136 41.6488 20.4716C41.8178 21.0296 41.9716 21.609 42.108 22.2097C42.2424 22.8105 42.3626 23.4316 42.4665 24.0772C42.5693 24.7237 42.6559 25.3866 42.7241 26.0861C42.7933 26.7867 42.8452 27.4679 42.8788 28.2794C42.9135 29.0899 42.9308 30.0623 42.9308 30.9543C42.9308 31.8463 42.9135 32.8187 42.8788 33.6292C42.8452 34.4407 42.7933 35.1219 42.7241 35.8225C42.6559 36.522 42.5693 37.1849 42.4665 37.8315C42.3626 38.477 42.2425 39.0981 42.108 39.6989C41.9716 40.2997 41.8178 40.879 41.6488 41.437C41.4798 41.995 41.2955 42.5316 41.0949 43.0479C40.8943 43.5621 40.6774 44.0559 40.4473 44.5264C40.2162 44.9958 39.9687 45.4448 39.7091 45.8694C39.4484 46.293 39.1735 46.6942 38.8843 47.0709C38.5941 47.4466 38.2907 47.799 37.975 48.1248C37.6594 48.4506 37.3285 48.753 36.9863 49.028C36.6432 49.3019 36.2878 49.5513 35.9192 49.7733C35.5496 49.9943 35.1688 50.1898 34.7717 50.3568C34.3735 50.5248 33.9673 50.6643 33.5365 50.7773C33.1069 50.8893 32.6884 50.9738 32.1904 51.0298C31.6925 51.0858 31.0938 51.1143 30.547 51.1133Z"/></svg>`;
+const v=x=>esPd(x)?`<span class="porDef">${esc(x||"[POR DEFINIR]")}</span>`:esc(x);
+const barra=(t,oscura)=>`<div class="top"><span class="s-label">Orpheus Studio</span><span class="s-label s-suave">${t}</span></div>`;
+const pie=n=>`<div class="pie"><span class="cap">Client Onboarding Kit · ${esc(diag().cliente||"")}</span><span class="dato">${String(n).padStart(2,"0")} / 06</span></div>`;
+function kit(){
+  const d=diag(),lim=diasHabiles(onb.kickoff,onb.dias_entrega);
+  const acc=onb.pedidos.filter(x=>x.tipo==="acceso"),mat=onb.pedidos.filter(x=>x.tipo==="material");
+  const lista=xs=>xs.map(x=>`<div class="check"><i></i><div class="stack" style="gap:2px"><p class="body">${esc(x.item)}</p>${x.nota?`<span class="cap">${esc(x.nota)}</span>`:""}</div></div>`).join("");
+  return `<div class="deck">
+  <section class="slide oscura"><div class="in"><div class="top">${LOGO_P}<span class="s-label">Client Onboarding Kit · ${new Date().getFullYear()}</span></div><p class="s-label s-suave">N.º 05 · Comercial y ventas</p>
+    <h1 class="display">Bien–<span class="l2">venida</span></h1>
+    <div class="base"><div class="stack" style="gap:10px"><span class="s-label s-suave">Al club,</span><p class="h56">${esc(d.cliente||"")}</p><span class="cap">${onb.kickoff?`Arrancamos el ${esc(fechaLarga(onb.kickoff))}`:`<span class="porDef">[POR DEFINIR: fecha de kickoff]</span>`}</span></div>
+    <p class="body" style="max-width:26em">Este kit tiene todo lo que necesitas para arrancar: quién es tu equipo, qué necesitamos de ti y qué pasa en tus primeros 30 días.</p></div></div></section>
+
+  <section class="slide"><div class="in">${barra("01 · Tu equipo")}<div class="stack"><p class="s-label s-suave">Tu equipo</p><h2 class="headline">Quién está contigo</h2></div>
+    <div class="g">${onb.equipo.map(e=>`<div class="c4 stack regla"><p class="s-label s-suave">${esc(e.rol)}</p><h3 class="sub">${v(e.nombre)}</h3><p class="body">${esc(e.desc)}</p></div>`).join("")}</div>
+    <div class="stack regla fina"><p class="s-label s-suave">De tu lado</p><div class="g"><div class="c4 stack" style="gap:6px"><h3 class="sub">Responsable del proyecto</h3><p class="body">${v(onb.resp_cliente)}</p></div><div class="c4 stack" style="gap:6px"><h3 class="sub">Aprueba entregables</h3><p class="body">${v(onb.aprueba)}</p></div></div></div>
+    ${pie(2)}</div></section>
+
+  <section class="slide"><div class="in">${barra("02 · Lo que necesitamos de ti")}<div class="stack"><p class="s-label s-suave">Accesos y materiales</p><h2 class="headline">Lo que necesitamos de ti</h2>
+    <span class="cap">${lim?`Antes del ${esc(fechaLarga(lim))} · `:""}${esc(onb.dias_entrega)} días hábiles después del kickoff</span></div>
+    <div class="g">${acc.length?`<div class="c6 stack"><p class="s-label">Accesos</p>${lista(acc)}</div>`:""}${mat.length?`<div class="c6 stack"><p class="s-label">Materiales</p>${lista(mat)}</div>`:""}</div>
+    <p class="cap">Las contraseñas nunca van por correo ni por WhatsApp: se comparten por canal seguro.</p>${pie(3)}</div></section>
+
+  <section class="slide"><div class="in">${barra("03 · Cómo nos comunicamos")}<div class="stack"><p class="s-label s-suave">Comunicación</p><h2 class="headline">Cómo nos comunicamos</h2></div>
+    <div class="g"><div class="c5 stack">${[["Canal principal",onb.canal],["Correo",onb.correo],["Horario",onb.horario],["Tiempo de respuesta",onb.respuesta],["Junta semanal",seguimiento()],["Reporte",onb.reporte]].map(([k,x])=>`<div class="stack regla fina" style="gap:4px"><p class="s-label s-suave">${k}</p><p class="sub">${v(x)}</p></div>`).join("")}</div>
+    <div class="c1"></div><div class="c6 stack"><p class="s-label">Tu primer mes</p>${calendarioHTML()}</div></div>${pie(4)}</div></section>
+
+  <section class="slide"><div class="in">${barra("04 · Tus primeros 30 días")}<div class="stack"><p class="s-label s-suave">Tus primeros 30 días</p><h2 class="headline">Lo que pasa este mes</h2></div>
+    <div class="ruta">${onb.semanas.map((s,i)=>`<div><span class="s-label">Semana ${i+1}</span><span class="est"></span><h3 class="sub">${esc(s.titulo)}</h3><p class="body">${v(s.desc)}</p></div>`).join("")}</div>${pie(5)}</div></section>
+
+  <section class="slide"><div class="in">${barra("05 · Tu portal")}<div class="g" style="flex:1;align-items:stretch">
+    <div class="c7 stack" style="gap:max(22px,2.2cqw)"><p class="s-label s-suave">Tu portal</p><h2 class="headline">Todo en un solo lugar</h2>
+      <ol class="stack" style="list-style:none;padding:0;margin:0;gap:max(16px,1.6cqw)">${["Ves el avance de tu ruta y tus entregables.","Apruebas entregables y dejas comentarios.","Consultas tus reportes mensuales y KPIs.","Encuentras tus documentos: propuesta, SOW y diagnóstico."].map((t,i)=>`<li class="check" style="align-items:baseline"><span class="h56">${i+1}</span><p class="body">${t}</p></li>`).join("")}</ol></div>
+    <div class="c5 cierre">${ISO}<p class="slogan">Rooted in creativity,<br>driven by innovation.</p><span class="cta">entra a tu portal <span aria-hidden="true">→</span></span><span class="cap">${onb.portal_url?esc(onb.portal_url):`<span class="porDef">[POR DEFINIR: link del portal]</span>`}</span></div>
+  </div>${pie(6)}</div></section>
+  </div>`;
+}
+
+function pintar(){
+  pintarControles();pintarPortal();
+  if(!curId){$("#vista").innerHTML=`<p class="aviso">Todavía no hay diagnósticos. Llena primero el diagnóstico del cliente.</p>`;return;}
+  $("#vista").innerHTML=modo==="editar"?editor():kit();
+}
+function abrir(id){curId=id;onb=onbs.has(id)?{...nuevoOnb(),...clone(onbs.get(id))}:nuevoOnb();confirmando=false;envio=null;pintar();}
+
+document.addEventListener("input",e=>{const k=e.target.dataset?.k;if(!k||!onb)return;setP(onb,k,e.target.type==="number"?+e.target.value:e.target.value);programar();
+  if(e.target.classList.contains("pd")&&!esPd(e.target.value))e.target.classList.remove("pd");if(k==="asignado")pintarPortal();
+  if(["mensaje","cliente_whatsapp","portal_url","resp_cliente"].includes(k)||k.startsWith("equipo."))actualizarWA();
+  if(k==="junta.link"||k==="junta.invitados"){const cb=document.getElementById("cal-botones");if(cb)cb.innerHTML=botonesCal();}});
+document.addEventListener("change",e=>{const k=e.target.dataset?.k||"";if(["kickoff","dias_entrega","junta.dia","junta.hora","junta.duracion"].includes(k)){const y=window.scrollY;pintar();window.scrollTo(0,y);}});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.disabled)return;const a=b.dataset.act;
+  if(a==="cliente")abrir(b.dataset.id);
+  else if(a==="modo"){modo=b.dataset.v;pintar();}
+  else if(a==="imprimir"){if(modo!=="ver"){modo="ver";pintar();}setTimeout(()=>window.print(),50);}
+  else if(a==="estado"){onb.estado=b.dataset.v;confirmando=false;envio=null;programar();pintarPortal();}
+  else if(a==="enviar"){if(onb.estado==="listo"){if(pendientes().length){envio=`<p class="pend no">No se puede subir como listo con pendientes. Súbelo como revisión.</p>`;pintarPortal();return;}confirmando=true;envio=null;pintarPortal();}else enviar();}
+  else if(a==="confirmar-no"){confirmando=false;pintarPortal();}
+  else if(a==="confirmar-si"){confirmando=false;enviar();}
+  else if(a==="descargar")descargar(window._ultimoEnvio);
+  else if(a==="agregar"){onb.pedidos.push({tipo:"material",item:"",nota:""});programar();pintar();}
+  else if(a==="quitar"){onb.pedidos.splice(+b.dataset.i,1);programar();pintar();}
+  else if(a==="regenerar"){onb.pedidos=pedidosDesdeRuta();programar();pintar();}
+  else if(a==="regenerar-semanas"){onb.semanas=semanasDesdeRuta();programar();pintar();}
+  else if(a==="msg-auto"){onb.mensaje=null;programar();pintar();}
+  else if(a==="ics")ics();
+  else if(a==="copiar"){const t=msgActual();const ok=()=>{b.textContent="copiado";setTimeout(()=>{b.textContent="copiar mensaje";},1500);};
+    try{navigator.clipboard.writeText(t).then(ok).catch(()=>{const ta=document.getElementById("f-mensaje");if(ta){ta.focus();ta.select();}});}catch{const ta=document.getElementById("f-mensaje");if(ta){ta.focus();ta.select();}}}
+});
+
+(async()=>{
+  pintar();
+  try{
+    const [ds,ps,ss,os]=await Promise.all(["diagnosticos","propuestas","sows","onboardings"].map(c=>ALMACEN.listar(c)));
+    diags=new Map(ds.map(({id,...d})=>[id,d]));props=new Map(ps.map(({id,...p})=>[id,p]));sows=new Map(ss.map(({id,...s})=>[id,s]));onbs=new Map(os.map(({id,...o})=>[id,o]));
+    if(!diags.size){ejemplo=true;diags.set("ejemplo",EJEMPLO_D);
+      $("#aviso").innerHTML=`<p class="aviso">Vista de ejemplo: todavía no hay diagnósticos guardados${ALMACEN.modo==="local"?" en este navegador":""}. En cuanto llenes el diagnóstico, la propuesta y el SOW de un cliente, aparece aquí.</p>`;}
+    const prim=[...diags.entries()].sort((a,b)=>(b[1].actualizado||"").localeCompare(a[1].actualizado||""))[0];
+    abrir(prim[0]);
+  }catch{$("#aviso").innerHTML=`<p class="aviso">No pudimos cargar los datos del sitio. Revisa tu sesión o la conexión y recarga la página.</p>`;}
+})();
+
+/* ---------- impresión: si una lámina no cabe en su hoja, se reduce para que entre completa ---------- */
+function ajustarImpresion(){document.querySelectorAll(".slide").forEach(s=>{const i=s.querySelector(".in");if(!i)return;quitarUno(s,i);
+  const r=s.classList.contains("hoja")?11/8.5:9/16,obj=s.clientWidth*r,h=i.scrollHeight;if(h>obj*1.005){const f=obj/h;i.style.transformOrigin="top center";i.style.transform=`scale(${f})`;s.style.height=s.classList.contains("hoja")?"129.41vw":"56.25vw";s.style.overflow="hidden";}});}
+function quitarUno(s,i){i.style.transform="";i.style.transformOrigin="";s.style.height="";s.style.overflow="";}
+function quitarAjuste(){document.querySelectorAll(".slide").forEach(s=>{const i=s.querySelector(".in");if(i)quitarUno(s,i);});}
+window.addEventListener("beforeprint",ajustarImpresion);window.addEventListener("afterprint",quitarAjuste);
+</script>
+</body>
+</html>
