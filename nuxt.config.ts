@@ -67,13 +67,22 @@ export default defineNuxtConfig({
     databaseUrl: process.env.DATABASE_URL || '',
     public: {
       appName: process.env.NUXT_PUBLIC_APP_NAME || 'Orpheus Studio',
-      // Client Brief wizard (app/stores/useBriefStore.ts): the mock posts the
-      // finished brief directly to an external Make.com webhook from the browser,
-      // no backend route of ours involved — empty here means "don't submit yet",
-      // exactly like the mock's own default config.
-      briefWebhookUrl: process.env.NUXT_PUBLIC_BRIEF_WEBHOOK_URL || '',
+      // Client Brief wizard (app/stores/brief.ts): posts the brief straight from the
+      // browser to Make's "Orpheus · Client Brief" webhook — twice, `brief_enviado`
+      // and `cita_agendada` (see toSubmissionPayload). Both values are public by
+      // nature (they ship to the browser), so they default to the live ones; set
+      // the env var to an empty string to stop sending.
+      briefWebhookUrl:
+        process.env.NUXT_PUBLIC_BRIEF_WEBHOOK_URL ??
+        'https://hook.us2.make.com/8qpxxt8q6x3bxkfuw16fbdzt973paeyr',
       briefAgendaUrl: process.env.NUXT_PUBLIC_BRIEF_AGENDA_URL || '',
-      briefCorreoOrpheus: process.env.NUXT_PUBLIC_BRIEF_CORREO_ORPHEUS || '',
+      // Added as a guest on the client's Google Calendar event.
+      briefCorreoOrpheus: process.env.NUXT_PUBLIC_BRIEF_CORREO_ORPHEUS ?? 'admin@orpheustudio.com',
+      // /planes checkout (PlanCheckout.vue): payment gateway link and the Make webhook
+      // that receives `plan.contratado` to send the portal invitation. Both
+      // POR DEFINIR — empty disables online payment / skips the notification.
+      planesPagoUrl: process.env.NUXT_PUBLIC_PLANES_PAGO_URL || '',
+      planesWebhookUrl: process.env.NUXT_PUBLIC_PLANES_WEBHOOK_URL || '',
       // Stripe publishable key — safe to expose client-side by design. Empty
       // means the billing UI can't collect card details yet (see server/lib/stripe.ts).
       stripePublishableKey: process.env.STRIPE_PUBLISHABLE_KEY || '',

@@ -1,4 +1,4 @@
-import type { BriefCita, BriefScreen, BriefState, BriefStepId } from '~/types/brief'
+import type { BriefCita, BriefEvento, BriefScreen, BriefState, BriefStepId } from '~/types/brief'
 import { createEmptyBriefState } from '~/types/brief'
 import {
   linkCalendario,
@@ -60,9 +60,18 @@ export const useBriefStore = defineStore('brief', () => {
     screen.value = stepIndex.value === 0 ? 'intro' : STEPS[stepIndex.value - 1]!
   }
 
-  function submit() {
-    const payload = toSubmissionPayload(respuestas.value, cita.value)
+  function avisar(evento: BriefEvento) {
+    const payload = toSubmissionPayload(
+      respuestas.value,
+      cita.value,
+      evento,
+      config.public.briefCorreoOrpheus
+    )
     void submitBrief(payload, config.public.briefWebhookUrl)
+  }
+
+  function submit() {
+    avisar('brief_enviado')
     screen.value = 'schedule'
   }
 
@@ -99,7 +108,10 @@ export const useBriefStore = defineStore('brief', () => {
     cita.value.hora = hora
   }
 
+  /** The client opened the Google Calendar event: tell Make the chosen slot so
+   * the scenario can put it on Orpheus's calendar, then show the thanks screen. */
   function confirmarCita() {
+    avisar('cita_agendada')
     screen.value = 'thanks'
   }
 
