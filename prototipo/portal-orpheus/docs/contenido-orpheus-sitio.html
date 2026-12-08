@@ -1,0 +1,614 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Contenido Orpheus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Syne:wght@700&family=Inter:wght@400;500;600&family=Instrument+Serif:ital@1&family=IBM+Plex+Mono&display=swap">
+<style id="pagina">@page{size:16in 9in;margin:0}</style>
+<style>
+/* Layout: una ficha de contenido por cliente alimenta tres documentos.
+   Campañas = láminas 16:9 para el cliente. Guiones y frameworks = hojas carta para producción (interno).
+   Calendario = láminas 16:9 por mes, que se publican en el portal del cliente para aprobar cada pieza. */
+:root{
+  --papel:#FFFFFF; --tinta:#111111; --rojo:#E63323; --lime:#D8EB47; --suave:#6B675F; --suave-t:#8A857C; --linea:#D9D6D0; --campo:#F7F6F3; --fondo:#EFEEEA;
+  --display:"Anton","Impact","Arial Narrow",sans-serif;
+  --ancha:"Syne","Arial Black",sans-serif;
+  --texto:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --serif:"Instrument Serif",Georgia,serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--tinta);font-family:var(--texto);font-size:15px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+.wrap{max-width:1500px;margin:0 auto}
+.label{font-family:var(--ancha);font-weight:700;font-size:11px;letter-spacing:.2em;text-transform:uppercase;line-height:1.3;margin:0}
+.suave{color:var(--suave)}
+.barra-sup{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-block:22px 12px;border-bottom:1px solid var(--tinta)}
+.controles{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-block:14px;border-bottom:1px solid var(--linea)}
+.pill{font:500 14px/1 var(--texto);height:36px;padding:0 16px;border-radius:999px;border:1.5px solid var(--tinta);background:transparent;color:var(--tinta);cursor:pointer;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;text-decoration:none}
+.pill[aria-pressed=true],.pill.prim{background:var(--tinta);color:var(--papel)}
+.pill.chica{height:30px;font-size:13px;padding:0 12px}
+.pill[disabled]{opacity:.45;cursor:not-allowed}
+.sep{flex:1}
+.estado{font-size:13px;color:var(--suave)}
+.estado.err{color:var(--rojo)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--tinta);outline-offset:2px}
+.aviso{border:1px dashed var(--suave);padding:12px 16px;margin-top:14px;font-size:14px;background:var(--papel)}
+.docs{display:flex;flex-wrap:wrap;gap:0;border:1.5px solid var(--tinta);border-radius:999px;overflow:hidden}
+.docs button{font:500 14px/1 var(--texto);height:36px;padding:0 18px;border:0;background:transparent;color:var(--tinta);cursor:pointer}
+.docs button+button{border-left:1.5px solid var(--tinta)}
+.docs button[aria-pressed=true]{background:var(--tinta);color:var(--papel)}
+/* portal */
+.portal{background:var(--papel);margin-top:20px;padding:18px max(16px,2.4vw);display:flex;flex-direction:column;gap:12px;border:1px solid var(--linea)}
+.portal .fila{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.pend{font-size:14px;margin:0}.pend.ok{color:var(--suave)}.pend.no{color:var(--rojo)}
+.pend ul{margin:6px 0 0;padding-left:18px;color:var(--tinta);columns:2 260px}
+.confirmar{border:1.5px solid var(--tinta);padding:14px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+pre.json{white-space:pre-wrap;word-break:break-word;font:12px/1.5 var(--mono);background:var(--campo);padding:12px;max-height:280px;overflow:auto;margin:0}
+/* editor */
+.editor{background:var(--papel);margin-top:20px;padding:28px max(16px,3vw) 40px;display:flex;flex-direction:column;gap:36px}
+.ed-sec h2{font-family:var(--ancha);font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:18px;margin:0;padding-bottom:10px;border-bottom:1.5px solid var(--tinta);display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.ed-sec h2 .n{font:400 13px var(--mono);color:var(--suave);letter-spacing:0}
+.ed-sec h2 .usa{margin-left:auto;font:400 12px var(--texto);letter-spacing:0;text-transform:none;color:var(--suave)}
+.ed-sec .ayuda{color:var(--suave);font-size:14px;margin:10px 0 0;max-width:56em}
+.ed-cuerpo{display:flex;flex-direction:column;gap:18px;margin-top:18px}
+.g2,.g3,.g4,.g6{display:grid;gap:14px 24px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g6{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media (max-width:860px){.g2,.g3,.g4{grid-template-columns:1fr}.g6{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.campo{display:flex;flex-direction:column;gap:6px;min-width:0}
+.campo>span{font-family:var(--ancha);font-weight:700;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--suave)}
+input,textarea,select{font:inherit;color:var(--tinta);background:transparent;border:0;border-bottom:1px solid var(--tinta);border-radius:0;padding:7px 0;width:100%;min-width:0}
+input[type=color]{padding:0;height:36px;border:1px solid var(--linea);cursor:pointer}
+input[type=file]{border:0;font-size:13px}
+textarea{border:1px solid var(--linea);background:var(--campo);padding:10px 12px;min-height:76px;resize:vertical}
+.pd{border-bottom-color:var(--rojo)!important}
+textarea.pd{border-color:var(--rojo)!important}
+.bloque{border-top:1px solid var(--linea);padding-top:14px;display:flex;flex-direction:column;gap:12px}
+.bloque-h{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.quitar{background:none;border:0;color:var(--suave);cursor:pointer;font-size:13px;padding:6px 0;text-decoration:underline;text-underline-offset:3px}
+.quitar:hover{color:var(--rojo)}
+.deriva{background:var(--campo);padding:14px 16px;font-size:14px}
+.mas{align-self:flex-start}
+.hex{display:grid;grid-template-columns:44px 1fr;gap:8px;align-items:end}
+.logo-ed{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media (max-width:860px){.logo-ed{grid-template-columns:1fr}}
+.logo-caja{border:1px solid var(--linea);padding:12px;display:flex;flex-direction:column;gap:10px}
+.logo-prev{height:110px;display:flex;align-items:center;justify-content:center;background:var(--campo)}
+.logo-prev.osc{background:var(--tinta)}
+.logo-prev img{max-width:80%;max-height:80px}
+/* láminas y hojas */
+.deck{display:flex;flex-direction:column;gap:24px;margin-top:24px}
+.slide{background:var(--papel);container-type:inline-size;overflow:hidden;border:1px solid var(--linea);position:relative}
+.slide.oscura{background:var(--tinta);color:var(--papel);border-color:var(--tinta)}
+.in{min-height:56.25cqw;padding:max(20px,5cqw);display:flex;flex-direction:column;gap:max(18px,2.2cqw)}
+.hoja .in{min-height:129.4cqw;padding:max(20px,8cqw) max(20px,8cqw) max(20px,6cqw);gap:max(18px,3.4cqw)}
+.deck.vertical{max-width:900px;margin-inline:auto;width:100%}
+.s-label{font-family:var(--ancha);font-weight:700;font-size:max(11px,.73cqw);letter-spacing:.2em;text-transform:uppercase;line-height:1.2;margin:0}
+.hoja .s-label{font-size:max(10px,1.25cqw)}
+.s-suave{color:var(--suave)}.oscura .s-suave{color:var(--suave-t)}
+.display{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:max(72px,15.6cqw);line-height:.88;letter-spacing:-.01em;margin:0}
+.display .l2{display:block;padding-left:17cqw}
+.headline{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:max(40px,5cqw);line-height:.95;letter-spacing:-.01em;margin:0;text-wrap:balance}
+.h56{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:max(30px,2.9cqw);line-height:1;margin:0}
+.sub{font-family:var(--ancha);font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:max(16px,1.15cqw);line-height:1.2;margin:0}
+.body{font-size:max(15px,1.15cqw);line-height:1.45;margin:0;text-wrap:pretty}
+.cita{font-family:var(--serif);font-style:italic;font-size:max(24px,2.3cqw);line-height:1.12;margin:0;text-wrap:pretty}
+.cap{font-size:max(11px,.63cqw);color:var(--suave)}
+.oscura .cap{color:var(--suave-t)}
+.dato{font-family:var(--mono);font-size:max(12px,.7cqw);color:var(--suave)}
+.num{font-variant-numeric:tabular-nums}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-bottom:max(12px,1.2cqw);border-bottom:1px solid var(--linea)}
+.oscura .top{border-color:rgba(255,255,255,.3)}
+.pie{margin-top:auto;display:flex;justify-content:space-between;gap:16px;padding-top:12px}
+.g{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:max(12px,2.5cqw);row-gap:max(20px,2cqw);align-items:start}
+.c3{grid-column:span 3}.c4{grid-column:span 4}.c5{grid-column:span 5}.c6{grid-column:span 6}.c7{grid-column:span 7}.c8{grid-column:span 8}.c12{grid-column:1/-1}
+.stack{display:flex;flex-direction:column;gap:max(10px,1cqw);min-width:0}
+.regla{border-top:1.5px solid currentColor;padding-top:max(14px,1.1cqw)}
+.regla.fina{border-top:1px solid var(--linea)}
+.logo{height:max(28px,2.5cqw);width:auto;display:block}
+.base{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-top:auto}
+.slogan{font-size:max(20px,1.9cqw);line-height:1.05;letter-spacing:-.03em;margin:0}
+.slogan .acento{color:var(--lime)}
+.statement{font-weight:600;font-size:max(24px,2.1cqw);line-height:1.05;letter-spacing:-.02em;margin:0}
+.tabla{display:flex;flex-direction:column;min-width:0}
+.tabla .r{display:grid;gap:max(10px,1.4cqw);align-items:start;padding-block:max(11px,.95cqw);border-bottom:1px solid var(--linea)}
+.tabla .r.h{border-bottom:1.5px solid currentColor;padding-top:0}
+.t-voz .r{grid-template-columns:minmax(0,1.2fr) minmax(0,2fr) minmax(0,2fr)}
+.t-comp .r{grid-template-columns:minmax(0,1.3fr) minmax(0,3fr)}
+.t-esc .r{grid-template-columns:minmax(0,1fr) minmax(0,.6fr) minmax(0,.6fr) minmax(0,.6fr) minmax(0,3fr);align-items:baseline}
+.t-apl .r{grid-template-columns:minmax(0,1.2fr) minmax(0,3fr)}
+.cierre{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:max(16px,1.7cqw);border-left:1px solid var(--linea);padding-inline:2cqw}
+.isotipo{width:max(64px,5.5cqw);height:auto}
+.porDef{color:var(--rojo)}
+.falta{border:1px dashed var(--suave);padding:max(12px,1cqw);color:var(--suave);font-size:max(13px,.9cqw)}
+.chips{display:flex;flex-wrap:wrap;gap:max(8px,.6cqw)}
+.chip{border:1.5px solid currentColor;border-radius:999px;padding:max(6px,.45cqw) max(12px,1cqw);font-size:max(13px,1cqw);line-height:1}
+.pos{font-size:max(22px,2.6cqw);line-height:1.18;letter-spacing:-.02em;margin:0;font-weight:500;text-wrap:pretty}
+.pos b{font-weight:600;border-bottom:max(2px,.18cqw) solid var(--lime)}
+
+:root{--c0:#E63323;--c1:#F2711C;--c2:#D8EB47;--c3:#69E7F2;--c4:#F4C3C2;--c5:#0E5838}
+details.pieza{border:1px solid var(--linea);padding:0}
+details.pieza>summary{cursor:pointer;list-style:none;display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 14px;background:var(--campo)}
+details.pieza>summary::-webkit-details-marker{display:none}
+details.pieza>summary::before{content:"+";font:400 16px var(--mono);width:14px}
+details.pieza[open]>summary::before{content:"–"}
+details.pieza .cuerpo{padding:14px;display:flex;flex-direction:column;gap:14px}
+.punto{width:12px;height:12px;border-radius:50%;flex:none;border:1px solid rgba(0,0,0,.15)}
+.escena{display:grid;grid-template-columns:minmax(0,1fr) 90px minmax(0,2fr) minmax(0,2fr) minmax(0,1.5fr) auto;gap:10px;align-items:end;border-top:1px dashed var(--linea);padding-top:10px}
+@media (max-width:860px){.escena{grid-template-columns:1fr 1fr}}
+.filtro{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.aprob{font-size:12px;padding:3px 8px;border-radius:999px;border:1px solid var(--tinta)}
+.aprob.ok{background:var(--tinta);color:var(--papel)}
+.aprob.cambios{border-color:var(--rojo);color:var(--rojo)}
+/* campañas */
+.gantt{display:flex;flex-direction:column;gap:max(10px,1cqw)}
+.gantt .fila{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,4fr);gap:max(12px,1.6cqw);align-items:center}
+.gantt .pista{position:relative;height:max(16px,1.6cqw);background:var(--campo)}
+.gantt .bar{position:absolute;top:0;bottom:0;border-radius:max(8px,.8cqw)}
+.gantt .meses{display:flex;justify-content:space-between}
+.formatos{display:flex;flex-wrap:wrap;gap:max(6px,.5cqw)}
+/* calendario */
+.mes{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1.5px solid var(--tinta);border-left:1px solid var(--linea)}
+.mes .dsem{font-family:var(--ancha);font-weight:700;font-size:max(10px,.65cqw);letter-spacing:.16em;text-transform:uppercase;color:var(--suave);padding:max(6px,.5cqw);border-right:1px solid var(--linea);border-bottom:1px solid var(--linea)}
+.mes .dia{min-height:max(64px,6.2cqw);padding:max(4px,.4cqw);border-right:1px solid var(--linea);border-bottom:1px solid var(--linea);display:flex;flex-direction:column;gap:max(3px,.25cqw);min-width:0}
+.mes .dia.fuera{background:var(--campo)}
+.mes .n{font:400 max(10px,.7cqw)/1 var(--mono);color:var(--suave)}
+.pz{display:flex;gap:max(4px,.35cqw);align-items:flex-start;font-size:max(10px,.72cqw);line-height:1.2;padding:max(3px,.25cqw) max(4px,.35cqw);border-left:max(3px,.25cqw) solid;background:var(--campo);min-width:0}
+.pz span{overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.pz .ok{font-weight:700}
+.pz.grab{background:var(--tinta);color:var(--papel);border-color:var(--tinta)}
+.pz.ent{background:transparent;border-left-style:dashed;color:var(--suave)}
+.leyenda{display:flex;flex-wrap:wrap;gap:max(8px,1cqw) max(16px,2cqw)}
+.leyenda span{display:flex;gap:6px;align-items:center}
+.t-cal .r{grid-template-columns:minmax(0,.9fr) minmax(0,.9fr) minmax(0,.9fr) minmax(0,2.2fr) minmax(0,2.6fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}
+.t-grab .r{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.4fr) minmax(0,3fr) minmax(0,2fr)}
+.t-res .r{grid-template-columns:minmax(0,1.6fr) minmax(0,2fr) minmax(0,1.4fr) minmax(0,1.2fr) minmax(0,.6fr)}
+.t-gui .r{grid-template-columns:minmax(0,.9fr) minmax(0,.6fr) minmax(0,2fr) minmax(0,2fr) minmax(0,1.4fr)}
+.hoja .t-gui .body{font-size:max(12px,1.5cqw)}
+.fw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:max(12px,2.4cqw)}
+.fw ol{margin:0;padding-left:1.2em}
+.hoja .fw li{font-size:max(11px,1.35cqw);margin-bottom:max(3px,.4cqw)}
+@media (max-width:760px){.mes .dsem{display:none}.mes{grid-template-columns:1fr}.mes .dia.fuera,.mes .dia.vacio{display:none}.fw{grid-template-columns:1fr}.gantt .fila{grid-template-columns:1fr}}
+@media print{
+  body{background:#fff;padding:0}.wrap{max-width:none}
+  .barra-sup,.controles,.editor,.portal,#aviso{display:none!important}
+  .deck{gap:0;margin:0;max-width:none!important;width:100%}
+  .slide{border:0;break-after:page;break-inside:avoid}.slide:last-child{break-after:auto}.porDef{color:inherit}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="barra-sup"><span class="label">Orpheus Studio</span><span class="label suave">Contenido · uso interno</span></header>
+  <nav class="controles" id="controles" aria-label="Clientes, documento y vista"></nav>
+  <div id="aviso"></div>
+  <div id="portal"></div>
+  <main id="vista"></main>
+</div>
+
+<script>
+/* =====================================================================
+   CONEXIÓN CON TU SITIO (la misma de los demás documentos)
+   API_URL vacío → modo prueba en este navegador.
+   API_URL lleno → GET {API_URL}/diagnosticos · /estrategias · /marcas
+                   GET {API_URL}/contenidos · PUT {API_URL}/contenidos/{id}   (id = id del diagnóstico)
+   MAKE_WEBHOOK_URL → webhook del portal ("documento.subir").
+     · Campañas → entregable externo (Entregables).
+     · Guiones y frameworks → interno, para producción (no lo ve el cliente).
+     · Calendario → externo (Calendario del portal). Lleva "publicaciones": una por pieza, con id.
+   GRABACIÓN Y EDICIÓN: "grabaciones" (días de grabación acordados) y, por pieza, "grabacion_id" y
+   "entrega_edicion" (fecha acordada en que producción entrega la pieza editada). Van en el calendario.
+   APROBACIONES DEL CLIENTE: cuando el cliente aprueba o pide cambios a una pieza en su portal,
+   el sitio guarda en contenidos/{id} → piezas[n].aprobacion ("pendiente" | "aprobada" | "cambios")
+   y piezas[n].comentario_cliente, buscando la pieza por su "id". Esta página solo las muestra.
+   ===================================================================== */
+const API_URL = "";
+const AUTH_HEADERS = {};
+const MAKE_WEBHOOK_URL = "https://hook.us2.make.com/ttwt6o6pcrv75j9w1frbp6n8crqmxwn8";
+const PLANTILLA = "contenido-orpheus-sitio.html";
+
+const ALMACEN = API_URL ? {
+  modo:"api",
+  async listar(c){const r=await fetch(`${API_URL}/${c}`,{headers:AUTH_HEADERS});if(!r.ok)throw new Error(r.status);return r.json();},
+  async guardar(c,id,d){const r=await fetch(`${API_URL}/${c}/${encodeURIComponent(id)}`,{method:"PUT",headers:{...AUTH_HEADERS,"Content-Type":"application/json"},body:JSON.stringify(d)});if(!r.ok)throw new Error(r.status);}
+} : {
+  modo:"local",
+  leer(c){try{return JSON.parse(localStorage.getItem("orpheus-"+c)||"{}");}catch{return {};}},
+  async listar(c){return Object.entries(this.leer(c)).map(([id,d])=>({id,...d}));},
+  async guardar(c,id,d){const o=this.leer(c);o[id]=d;try{localStorage.setItem("orpheus-"+c,JSON.stringify(o));}catch{throw new Error("lleno");}}
+};
+
+const DOCS={
+  campanas:{nombre:"Campañas de contenido",titulo:"Content Campaigns",id:"campanas-contenido",corto:"campañas",tipo:"externo",destino:"entregables",asignado:"ana"},
+  guiones:{nombre:"Guiones y frameworks",titulo:"Scripts & Frameworks",id:"guiones-produccion",corto:"guiones",tipo:"interno",destino:"documentos_internos",asignado:"prod"},
+  calendario:{nombre:"Calendario de contenido",titulo:"Content Calendar",id:"calendario-contenido",corto:"calendario",tipo:"externo",destino:"calendario",asignado:"ana"}
+};
+const PERSONAS={ana:{rol:"fundadora",nombre:"Ana Sofía Urrutia"},socio:{rol:"cofundador",nombre:"Daniel Colin"},prod:{rol:"produccion",nombre:"Renzu Media"}};
+const FORMATOS=["Reel","Carrusel","Post","Historia","TikTok","Short","Anuncio","En vivo","Email","Blog"];
+const VIDEO=new Set(["Reel","Historia","TikTok","Short","Anuncio","En vivo"]);
+const ETAPAS=["Atracción","Consideración","Conversión","Retención"];
+const RESPONSABLES=["Producción","Diseño y estrategia","Desarrollo","Cliente"];
+const ESTADOS_PROD=["Idea","Guion","En producción","Edición","Lista para aprobar","Programada","Publicada"];
+const APROB={pendiente:"pendiente",aprobada:"aprobada",cambios:"pidió cambios"};
+const DIAS=["lun","mar","mié","jue","vie","sáb","dom"];
+/* Biblioteca de frameworks. Cada paso: [parte, tiempo sugerido, indicación para producción]. */
+const FRAMEWORKS={
+  "Gancho · historia · oferta":[["Gancho","0–3 s","Una frase o imagen que detenga el scroll. Sin logo al inicio."],["Historia","3–20 s","Una situación real del cliente o del negocio, con un conflicto."],["Oferta","20–30 s","Qué ofrecemos y por qué ahora."],["Llamado a la acción","últimos 3 s","Una sola acción: escribir, guardar, comprar."]],
+  "AIDA":[["Atención","0–3 s","Gancho visual o pregunta."],["Interés","3–10 s","Dato o detalle que haga querer saber más."],["Deseo","10–22 s","El beneficio en uso, mostrado, no contado."],["Acción","22–30 s","Llamado a la acción claro."]],
+  "Problema · agitación · solución":[["Problema","0–4 s","Nombrar el problema como lo diría el cliente."],["Agitación","4–12 s","Qué pasa si no se resuelve."],["Solución","12–25 s","Cómo lo resolvemos, en uso."],["Llamado a la acción","25–30 s","Siguiente paso."]],
+  "Antes · después · puente":[["Antes","0–5 s","Cómo es hoy."],["Después","5–12 s","Cómo se ve resuelto."],["Puente","12–25 s","Qué lo hace posible: el producto o servicio."],["Llamado a la acción","25–30 s","Siguiente paso."]],
+  "Tutorial en pasos":[["Resultado primero","0–3 s","Mostrar el resultado final."],["Paso 1","3–10 s",""],["Paso 2","10–17 s",""],["Paso 3","17–24 s",""],["Cierre","24–30 s","Invitar a guardar o compartir."]],
+  "Detrás de cámaras":[["Gancho","0–3 s","Un detalle del proceso que nadie ve."],["Proceso","3–15 s","Cómo se hace, con manos y sonido real."],["Persona","15–22 s","Quién lo hace y por qué."],["Resultado","22–27 s","El producto terminado."],["Cierre","27–30 s","Llamado a la acción suave."]],
+  "Testimonio":[["Resultado del cliente","0–4 s","La frase más fuerte del cliente."],["Antes","4–10 s","Su situación antes."],["Experiencia","10–20 s","Qué vivió con la marca."],["Después","20–26 s","Qué cambió."],["Llamado a la acción","26–30 s",""]],
+  "Lista o top":[["Gancho con número","0–3 s","“3 cosas que…”"],["Punto 1","3–10 s",""],["Punto 2","10–17 s",""],["Punto 3","17–24 s",""],["Cierre","24–30 s","Pregunta para comentarios."]],
+  "Carrusel educativo":[["Portada","lámina 1","Promesa clara en pocas palabras."],["Problema","lámina 2",""],["Idea 1","lámina 3",""],["Idea 2","lámina 4",""],["Idea 3","lámina 5",""],["Resumen y llamado a la acción","lámina 6","Guardar, compartir o escribir."]]
+};
+const PD="[POR DEFINIR";
+const EJEMPLO_D={cliente:"[Ejemplo] Panadería La Espiga",giro:"Panadería artesanal",fecha:"2026-10-30",actualizado:"2026-10-30T22:00:00Z"};
+
+let diags=new Map(),ests=new Map(),marcas=new Map(),conts=new Map(),curId=null,c=null,doc="campanas",modo="editar",timer=null,guardando=false,pendiente=false,ejemplo=false,confirmando=false,envio=null,filtroCamp="todas";
+{const q=new URLSearchParams(location.search).get("doc");if(q&&DOCS[q])doc=q;}
+const abiertos=new Set();
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
+const clone=o=>JSON.parse(JSON.stringify(o));
+const slug=s=>String(s||"cliente").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\[.*?\]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"cliente";
+const ahoraMX=()=>new Date(Date.now()-6*3600e3).toISOString().slice(0,19)+"-06:00";
+const esPd=v=>v==null||String(v).trim()===""||String(v).includes(PD);
+const pd=t=>`${PD}: ${t}]`;
+const diag=()=>diags.get(curId)||{};
+const uid=()=>"p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+/* fechas como texto AAAA-MM-DD, sin zonas horarias */
+const hoyTxt=()=>ahoraMX().slice(0,10);
+const sumarDias=(f,n)=>{const [y,mo,d]=f.split("-").map(Number);return new Date(Date.UTC(y,mo-1,d+n)).toISOString().slice(0,10);};
+const fechaOk=f=>/^\d{4}-\d{2}-\d{2}$/.test(f||"");
+const fCorta=f=>{if(!fechaOk(f))return "—";const [y,mo,d]=f.split("-").map(Number);return new Date(Date.UTC(y,mo-1,d)).toLocaleDateString("es-MX",{day:"numeric",month:"short",timeZone:"UTC"});};
+const fLarga=f=>{if(!fechaOk(f))return "";const [y,mo,d]=f.split("-").map(Number);return new Date(Date.UTC(y,mo-1,d)).toLocaleDateString("es-MX",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"});};
+const nomMes=(y,mo)=>new Date(Date.UTC(y,mo,1)).toLocaleDateString("es-MX",{month:"long",year:"numeric",timeZone:"UTC"});
+const diaSem=f=>{const [y,mo,d]=f.split("-").map(Number);return (new Date(Date.UTC(y,mo-1,d)).getUTCDay()+6)%7;};
+const diasEntre=(a,b)=>(Date.parse(b+"T00:00:00Z")-Date.parse(a+"T00:00:00Z"))/864e5;
+const camp=id=>c.campanas.find(x=>x.id===id);
+const grab=id=>(c.grabaciones||[]).find(g=>g.id===id);
+const grabTxt=g=>g?`${fCorta(g.fecha)} ${g.inicio||""}`.trim():"";
+const colorCamp=id=>`var(--c${(camp(id)?.color??0)%6})`;
+const piezasDe=id=>c.piezas.filter(p=>p.campana_id===id);
+const ordenadas=()=>[...c.piezas].sort((a,b)=>((a.fecha||"9")+(a.hora||"")).localeCompare((b.fecha||"9")+(b.hora||"")));
+
+/* ---------- datos ---------- */
+const estadoDoc=dc=>({estado:"borrador",version:1,enviado_v:0,asignado:DOCS[dc].asignado});
+function nuevaPieza(cid,fecha,formato="Reel",fw="Gancho · historia · oferta"){
+  return {id:uid(),campana_id:cid,titulo:pd("de qué trata la pieza"),formato,canal:"Instagram",fecha,hora:"12:00",framework:fw,gancho:"",
+    escenas:(FRAMEWORKS[fw]||[]).map(([parte,tiempo,ind])=>({parte,tiempo,visual:"",audio:"",texto:"",ind})),
+    copy:"",cta:"",hashtags:"",referencias:"",duracion:VIDEO.has(formato)?"30 s":"",responsable:"Producción",estado_prod:"Idea",notas_prod:"",grabacion_id:"",entrega_edicion:"",aprobacion:"pendiente",comentario_cliente:""};
+}
+function nuevaFicha(){
+  const em=ests.get(curId)||{},mk=marcas.get(curId)||{},ini=sumarDias(hoyTxt(),7);
+  const seg=(em.segmentos||[]).find(s=>!esPd(s.nombre)),obj=(em.objetivos||[]).find(o=>o.tipo==="Marketing"&&o.kpi);
+  const cid="c"+Date.now().toString(36);
+  const cp={id:cid,nombre:pd("nombre de la campaña"),objetivo:pd("qué queremos lograr"),segmento:seg?.nombre||"",etapa:"Atracción",
+    mensaje:esPd(em.mensaje)?pd("mensaje de la campaña"):em.mensaje,pilar:(mk.pilares||[]).find(p=>!esPd(p.titulo))?.titulo||"",
+    concepto:pd("la idea creativa en una frase"),kpi:obj?.kpi||"",meta:obj?.meta3||"",inicio:ini,fin:sumarDias(ini,27),canales:"Instagram, TikTok",cta:"",presupuesto:0,color:0};
+  return {docs:{campanas:estadoDoc("campanas"),guiones:estadoDoc("guiones"),calendario:estadoDoc("calendario")},autor:"Ana Sofía Urrutia",fecha:hoyTxt(),
+    campanas:[cp],piezas:[nuevaPieza(cid,ini,"Reel"),nuevaPieza(cid,sumarDias(ini,3),"Carrusel","Carrusel educativo"),nuevaPieza(cid,sumarDias(ini,7),"Reel","Detrás de cámaras")],
+    grabaciones:[{id:"g"+Date.now().toString(36),fecha:sumarDias(ini,-5),inicio:"10:00",fin:"14:00",lugar:pd("lugar de la grabación"),asisten:"Producción",notas:""}],dias_entrega:3,
+    voz:(mk.voz||[]).filter(v=>!esPd(v.principio)).map(v=>v.principio).join(" · "),notas:"",actualizado:new Date().toISOString()};
+}
+const nuevaGrab=f=>({id:"g"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),fecha:f,inicio:"10:00",fin:"14:00",lugar:"",asisten:"Producción",notas:""});
+function asignarEntregas(soloVacias){let n=0;c.piezas.forEach(p=>{if(!fechaOk(p.fecha))return;if(soloVacias&&p.entrega_edicion)return;p.entrega_edicion=sumarDias(p.fecha,-(+c.dias_entrega||0));n++;});return n;}
+function ejemploFicha(){
+  const f=nuevaFicha(),a=f.campanas[0];
+  Object.assign(a,{nombre:"Pan de casa",objetivo:"Que el barrio sepa que llevamos pan caliente a domicilio.",segmento:"Familias del barrio",mensaje:"Pan de masa madre en tu puerta antes del desayuno.",pilar:"El ritual",concepto:"El desayuno como el momento de la casa.",kpi:"Pedidos por WhatsApp",meta:"50 al mes",inicio:"2026-11-09",fin:"2026-12-06",cta:"Pide por WhatsApp"});
+  const b={...clone(a),id:"cej2",nombre:"Manos en la masa",objetivo:"Mostrar el oficio para justificar el precio.",etapa:"Consideración",pilar:"El oficio",concepto:"18 horas de reposo en 30 segundos.",kpi:"Guardados",meta:"300",inicio:"2026-11-23",fin:"2026-12-20",color:3};
+  f.campanas.push(b);
+  const P=(cid,fecha,formato,fw,titulo,gancho,ap)=>{const p=nuevaPieza(cid,fecha,formato,fw);Object.assign(p,{titulo,gancho,copy:`${titulo}. Pide tu pan por WhatsApp.`,cta:"Escríbenos por WhatsApp",hashtags:"#Querétaro #PanArtesanal",estado_prod:"Guion",aprobacion:ap||"pendiente"});
+    p.escenas.forEach((e,i)=>{e.visual=i?"Plano cerrado de manos y horno":"Puerta que se abre con la bolsa de pan";e.audio=i?"Voz en off cálida":"Sonido del timbre";e.texto=i?"":gancho;});return p;};
+  f.piezas=[P(a.id,"2026-11-10","Reel","Gancho · historia · oferta","El timbre de las 7:40","¿Y si el pan llegara antes que el café?","aprobada"),
+    P(a.id,"2026-11-13","Carrusel","Carrusel educativo","Cómo guardar tu pan para que dure","Tu pan dura 3 días más si haces esto","aprobada"),
+    P(a.id,"2026-11-17","Historia","AIDA","Encuesta: ¿concha o bolillo?","¿Concha o bolillo?"),
+    P(a.id,"2026-11-20","Reel","Testimonio","Doña Mari y su pedido de los viernes","“Ya no salgo por pan”","cambios"),
+    P(b.id,"2026-11-24","Reel","Detrás de cámaras","18 horas en 30 segundos","Esta masa empezó ayer"),
+    P(b.id,"2026-11-27","TikTok","Lista o top","3 errores al comprar pan","No compres pan si ves esto"),
+    P(b.id,"2026-12-03","Carrusel","Carrusel educativo","Qué es la masa madre","Lo que nadie te dice de la masa madre")];
+  f.piezas[3].comentario_cliente="Mejor con su nieta, ella sí quiere salir.";
+  f.grabaciones=[{id:"gej1",fecha:"2026-11-05",inicio:"07:00",fin:"11:00",lugar:"Panadería, sucursal Juriquilla",asisten:"Producción y Doña Mari",notas:"Llegar antes de que salga el primer horneado."},{id:"gej2",fecha:"2026-11-19",inicio:"06:30",fin:"10:30",lugar:"Panadería, área de hornos",asisten:"Producción",notas:"Tomas del proceso de la masa."}];
+  f.piezas.forEach((p,i)=>{p.grabacion_id=i<4?"gej1":"gej2";p.entrega_edicion=sumarDias(p.fecha,-3);});
+  f.voz="Hablamos como vecinos · Contamos el oficio";return f;
+}
+
+function pendientes(dc=doc){
+  const p=[],chk=(v,n)=>{if(esPd(v))p.push(n);};
+  if(dc==="campanas"){c.campanas.forEach((x,i)=>{const n=esPd(x.nombre)?`campaña ${i+1}`:x.nombre;chk(x.nombre,`Nombre de la campaña ${i+1}`);chk(x.objetivo,`Objetivo de ${n}`);chk(x.mensaje,`Mensaje de ${n}`);chk(x.concepto,`Idea creativa de ${n}`);
+    if(!fechaOk(x.inicio)||!fechaOk(x.fin))p.push(`Fechas de ${n}`);else if(x.fin<x.inicio)p.push(`La fecha de fin de ${n} es antes del inicio`);if(!piezasDe(x.id).length)p.push(`Al menos una pieza en ${n}`);});}
+  if(dc==="guiones"){c.piezas.forEach(x=>{const n=esPd(x.titulo)?`una pieza del ${fCorta(x.fecha)}`:`“${x.titulo}”`;chk(x.titulo,`Título de ${n}`);
+    if(VIDEO.has(x.formato)||x.formato==="Carrusel"){chk(x.gancho,`Gancho de ${n}`);if(!x.escenas.some(e=>e.visual||e.audio||e.texto))p.push(`Guion de ${n}`);}chk(x.copy,`Copy de ${n}`);});}
+  if(dc==="calendario"){if(!c.piezas.length)p.push("Al menos una pieza");c.piezas.forEach(x=>{const n=esPd(x.titulo)?`una pieza`:`“${x.titulo}”`;chk(x.titulo,`Título de ${n}`);if(!fechaOk(x.fecha))p.push(`Fecha de ${n}`);chk(x.canal,`Red de ${n}`);chk(x.copy,`Copy de ${n}`);
+    if((VIDEO.has(x.formato)||x.formato==="Carrusel")&&!fechaOk(x.entrega_edicion))p.push(`Entrega de edición de ${n}`);
+    if(fechaOk(x.entrega_edicion)&&fechaOk(x.fecha)&&x.entrega_edicion>x.fecha)p.push(`La entrega de ${n} es después de publicarse`);
+    const g=grab(x.grabacion_id);if(g&&fechaOk(g.fecha)&&fechaOk(x.entrega_edicion)&&x.entrega_edicion<g.fecha)p.push(`La entrega de ${n} es antes de grabarse`);});
+    (c.grabaciones||[]).forEach((g,i)=>{if(!fechaOk(g.fecha))p.push(`Fecha del día de grabación ${i+1}`);if(esPd(g.lugar))p.push(`Lugar del día de grabación ${i+1}`);});}
+  return [...new Set(p)];
+}
+
+/* ---------- guardado ---------- */
+function programar(){if(ejemplo)return;const s=c.docs[doc];if(s.enviado_v&&s.enviado_v===s.version)s.version++;const t=$("#estado");if(t){t.textContent="cambios sin guardar";t.className="estado";}clearTimeout(timer);timer=setTimeout(guardar,800);}
+async function guardar(){if(guardando){pendiente=true;return;}guardando=true;
+  try{c.actualizado=new Date().toISOString();await ALMACEN.guardar("contenidos",curId,clone(c));conts.set(curId,clone(c));const s=$("#estado");if(s){s.textContent=ALMACEN.modo==="local"?"guardado en este navegador":"guardado";s.className="estado";}}
+  catch{const s=$("#estado");if(s){s.textContent="no se pudo guardar; revisa la conexión";s.className="estado err";}}
+  finally{guardando=false;if(pendiente){pendiente=false;guardar();}}}
+
+/* ---------- exportar calendario ---------- */
+function bajar(texto,nombre,tipo){try{const b=new Blob([texto],{type:tipo});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=nombre;document.body.appendChild(a);a.click();a.remove();}catch{}}
+const icsTxt=t=>String(t||"").replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\n/g,"\\n");
+function ics(){
+  const st=ahoraMX().replace(/[-:]/g,"").slice(0,15);
+  const ev=ordenadas().filter(p=>fechaOk(p.fecha)).map(p=>{const h=(p.hora||"12:00").replace(":","").padEnd(4,"0").slice(0,4),f=p.fecha.replace(/-/g,"");
+    const [hh,mm]=[+h.slice(0,2),+h.slice(2)],fin=String(Math.min(23,hh+(mm+30>=60?1:0))).padStart(2,"0")+String((mm+30)%60).padStart(2,"0");
+    return ["BEGIN:VEVENT",`UID:${p.id}@orpheus-studio`,`DTSTAMP:${st}`,`DTSTART;TZID=America/Mexico_City:${f}T${h}00`,`DTEND;TZID=America/Mexico_City:${f}T${fin}00`,
+      `SUMMARY:${icsTxt(`${p.formato} · ${p.canal} · ${esPd(p.titulo)?"pieza":p.titulo}`)}`,`DESCRIPTION:${icsTxt(`${camp(p.campana_id)?.nombre||""}\n${p.copy||""}\n${p.hashtags||""}`)}`,"END:VEVENT"].join("\r\n");});
+  const evG=(c.grabaciones||[]).filter(g=>fechaOk(g.fecha)).map(g=>{const f=g.fecha.replace(/-/g,""),hi=(g.inicio||"09:00").replace(":",""),hf=(g.fin||g.inicio||"10:00").replace(":","");const ps=c.piezas.filter(p=>p.grabacion_id===g.id);
+    return ["BEGIN:VEVENT",`UID:${g.id}@orpheus-studio`,`DTSTAMP:${st}`,`DTSTART;TZID=America/Mexico_City:${f}T${hi}00`,`DTEND;TZID=America/Mexico_City:${f}T${hf}00`,`SUMMARY:${icsTxt("Grabación · "+(diag().cliente||""))}`,`LOCATION:${icsTxt(esPd(g.lugar)?"":g.lugar)}`,
+      `DESCRIPTION:${icsTxt(`Asisten: ${g.asisten||""}\nPiezas: ${ps.map(p=>p.titulo).join(", ")}\n${g.notas||""}`)}`,"END:VEVENT"].join("\r\n");});
+  const evE=c.piezas.filter(p=>fechaOk(p.entrega_edicion)).map(p=>{const f=p.entrega_edicion.replace(/-/g,""),f2=sumarDias(p.entrega_edicion,1).replace(/-/g,"");
+    return ["BEGIN:VEVENT",`UID:${p.id}-entrega@orpheus-studio`,`DTSTAMP:${st}`,`DTSTART;VALUE=DATE:${f}`,`DTEND;VALUE=DATE:${f2}`,`SUMMARY:${icsTxt(`Entrega de edición · ${esPd(p.titulo)?"pieza":p.titulo}`)}`,"END:VEVENT"].join("\r\n");});
+  return ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Orpheus Studio//Calendario de contenido//ES","CALSCALE:GREGORIAN",
+    "BEGIN:VTIMEZONE","TZID:America/Mexico_City","BEGIN:STANDARD","DTSTART:19700101T000000","TZOFFSETFROM:-0600","TZOFFSETTO:-0600","TZNAME:CST","END:STANDARD","END:VTIMEZONE",...evG,...ev,...evE,"END:VCALENDAR"].join("\r\n");
+}
+const csvCel=v=>`"${String(v??"").replace(/"/g,'""')}"`;
+function csv(){const cab=["Fecha","Hora","Red","Formato","Campaña","Título","Copy","Llamado a la acción","Hashtags","Estado de producción","Día de grabación","Entrega de edición","Aprobación del cliente"];
+  return "\uFEFF"+[cab,...ordenadas().map(p=>[p.fecha,p.hora,p.canal,p.formato,camp(p.campana_id)?.nombre||"",p.titulo,p.copy,p.cta,p.hashtags,p.estado_prod,grabTxt(grab(p.grabacion_id)),p.entrega_edicion,APROB[p.aprobacion]||p.aprobacion])].map(r=>r.map(csvCel).join(",")).join("\r\n");}
+
+/* ---------- controles y portal ---------- */
+function pintarControles(){
+  const items=[...diags.entries()].sort((a,b)=>(b[1].actualizado||"").localeCompare(a[1].actualizado||""));
+  $("#controles").innerHTML=items.map(([id,d])=>`<button class="pill" data-act="cliente" data-id="${esc(id)}" aria-pressed="${id===curId}">${esc(d.cliente||"sin nombre")}</button>`).join("")+
+   `<span class="sep"></span><div class="docs" role="group" aria-label="Documento">${Object.entries(DOCS).map(([k,v])=>`<button data-act="doc" data-v="${k}" aria-pressed="${doc===k}">${v.corto}</button>`).join("")}</div>
+   <button class="pill chica" data-act="modo" data-v="editar" aria-pressed="${modo==="editar"}">editar</button><button class="pill chica" data-act="modo" data-v="ver" aria-pressed="${modo==="ver"}">ver documento</button>
+   <button class="pill chica" data-act="imprimir">guardar PDF</button>${doc==="calendario"?`<button class="pill chica" data-act="ics">.ics</button><button class="pill chica" data-act="csv">CSV</button>`:""}<span class="estado" id="estado">${ejemplo?"ejemplo · no se guarda":""}</span>`;
+}
+function pintarPortal(){
+  if(!c){$("#portal").innerHTML="";return;}
+  const s=c.docs[doc],D=DOCS[doc],p=pendientes(),est=[["borrador","borrador"],["revision","revisión"],["listo",D.tipo==="interno"?"listo para producción":"listo para el cliente"]];
+  let h=`<section class="portal" aria-label="Subir al portal"><div class="fila"><span class="label">Subir al portal · ${D.nombre}</span><span class="label suave">${D.tipo==="interno"?"interno · no lo ve el cliente":"lo ve el cliente"} · versión ${s.version}${s.enviado_v?` · última enviada: v${s.enviado_v}`:""}</span></div>
+   <div class="fila">${est.map(([v,t])=>`<button class="pill chica" data-act="estado" data-v="${v}" aria-pressed="${s.estado===v}" ${v==="listo"&&p.length?"disabled":""}>${t}</button>`).join("")}
+   <label class="campo" style="flex-direction:row;align-items:center;gap:10px"><span>Lo llena</span><select data-doc-asignado style="width:auto">${Object.entries(PERSONAS).map(([k,v])=>`<option value="${k}" ${s.asignado===k?"selected":""}>${v.rol}</option>`).join("")}</select></label>
+   <span class="sep"></span><button class="pill prim" data-act="enviar">subir como ${est.find(x=>x[0]===s.estado)[1]}</button></div>
+   ${p.length?`<div class="pend no">Faltan ${p.length} datos para marcarlo como listo:<ul>${p.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:`<p class="pend ok">Sin pendientes. Puede subirse como listo.</p>`}`;
+  if(doc==="calendario"){const n={aprobada:0,cambios:0,pendiente:0};c.piezas.forEach(x=>n[x.aprobacion in n?x.aprobacion:"pendiente"]++);h+=`<p class="pend ok">Aprobación del cliente: ${n.aprobada} aprobadas · ${n.cambios} con cambios · ${n.pendiente} pendientes.</p>`;}
+  if(confirmando)h+=`<div class="confirmar"><span>Esto lo va a ver ${esc(diag().cliente||"el cliente")} en su portal y le llega un aviso. ¿Lo envío?</span><span class="sep"></span><button class="pill chica" data-act="confirmar-no">cancelar</button><button class="pill chica prim" data-act="confirmar-si">sí, enviar</button></div>`;
+  if(envio)h+=envio;
+  $("#portal").innerHTML=h+`</section>`;
+}
+const pub=p=>({id:p.id,fecha:p.fecha,hora:p.hora,canal:p.canal,formato:p.formato,campana:camp(p.campana_id)?.nombre||"",titulo:p.titulo,copy:p.copy,cta:p.cta,hashtags:p.hashtags,estado_produccion:p.estado_prod,grabacion:grab(p.grabacion_id)?.fecha||null,entrega_edicion:p.entrega_edicion||null,aprobacion:p.aprobacion,comentario_cliente:p.comentario_cliente||""});
+function armarEnvio(){
+  const d=diag(),cid=slug(d.cliente),s=c.docs[doc],per=PERSONAS[s.asignado]||PERSONAS.ana,D=DOCS[doc];
+  let contenido;
+  if(doc==="campanas")contenido={campanas:c.campanas.map(x=>({...x,piezas:piezasDe(x.id).map(p=>({id:p.id,titulo:p.titulo,formato:p.formato,canal:p.canal,fecha:p.fecha}))}))};
+  else if(doc==="guiones")contenido={voz:c.voz,piezas:ordenadas().map(p=>({...p,campana:camp(p.campana_id)?.nombre||""})),frameworks_usados:[...new Set(c.piezas.map(p=>p.framework).filter(Boolean))]};
+  else contenido={zona_horaria:"America/Mexico_City",desde:ordenadas()[0]?.fecha||null,hasta:ordenadas().at(-1)?.fecha||null,campanas:c.campanas.map(x=>({id:x.id,nombre:x.nombre,inicio:x.inicio,fin:x.fin})),grabaciones:(c.grabaciones||[]).map(g=>({...g,piezas:c.piezas.filter(p=>p.grabacion_id===g.id).map(p=>p.id)})),dias_entrega_antes:+c.dias_entrega||0,publicaciones:ordenadas().map(pub),ics:ics(),ics_nombre:`${cid}-calendario.ics`};
+  contenido.cliente=d.cliente||null;
+  const ext=D.tipo==="externo";
+  return {evento:"documento.subir",id_envio:`${cid}-${D.id}-v${s.version}-${s.estado}`,estado:s.estado,cliente_id:cid,cliente:d.cliente||"",
+    documento_id:D.id,titulo:D.titulo,plantilla:PLANTILLA,tipo:D.tipo,destino:D.destino,visible_cliente:ext&&s.estado==="listo",
+    publicar_cliente:ext&&s.estado==="listo"?{titulo:D.nombre,destino:D.destino,campos:Object.keys(contenido)}:null,
+    asignado:s.asignado,rol:per.rol,autor:c.autor||per.nombre,revisor:s.estado==="revision"?(s.asignado==="ana"?"socio":"ana"):null,
+    version:s.version,fecha:ahoraMX(),pendientes:pendientes(),contenido,archivo_nombre:`${cid}-${D.id}-v${s.version}-${s.estado}.json`};
+}
+async function enviar(){
+  const obj=armarEnvio();window._ultimoEnvio=obj;
+  if(!MAKE_WEBHOOK_URL){envio=`<p class="pend no">Todavía no hay webhook de Make configurado (MAKE_WEBHOOK_URL), así que no se envió. Este es el envío que recibiría Make:</p><pre class="json">${esc(JSON.stringify(obj,null,2))}</pre><div class="fila"><button class="pill chica" data-act="descargar">descargar JSON</button></div>`;pintarPortal();return;}
+  envio=`<p class="pend ok">Enviando…</p>`;pintarPortal();
+  try{const r=await fetch(MAKE_WEBHOOK_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(obj)});const t=await r.text();if(!r.ok)throw new Error(t||("error "+r.status));
+    c.docs[doc].enviado_v=c.docs[doc].version;await guardar();
+    const dest={entregables:"Entregables",calendario:"Calendario",documentos_internos:"Documentos internos"}[obj.destino];
+    envio=`<p class="pend ok">Subí ${DOCS[doc].nombre.toLowerCase()} como ${obj.estado==="revision"?"revisión":obj.estado} (v${obj.version}). ${{borrador:"Queda como borrador; no avisa a nadie.",revision:`Make crea la tarea de revisión para ${obj.revisor==="ana"?"Ana Sofía":"Daniel Colin"}.`,listo:obj.tipo==="interno"?"Make se lo asigna a producción.":`Make lo publica en ${dest} del portal de ${esc(obj.cliente)} y le avisa.`}[obj.estado]}</p>`;}
+  catch(err){envio=`<p class="pend no">Make no recibió el envío: ${esc(err.message||"sin respuesta")}. No se reenvió.</p><div class="fila"><button class="pill chica" data-act="descargar">descargar JSON</button></div>`;}
+  pintarPortal();
+}
+
+/* ---------- editor ---------- */
+function getP(o,p){return p.split(".").reduce((a,k)=>a==null?undefined:a[k],o);}
+function setP(o,p,v){const ks=p.split(".");let a=o;for(let i=0;i<ks.length-1;i++)a=a[ks[i]];a[ks.at(-1)]=v;}
+const campo=(k,lab,type="text",req=false,ph="")=>{const v=getP(c,k);return `<label class="campo"><span>${esc(lab)}</span><input type="${type}" data-k="${k}" value="${esc(v)}" placeholder="${esc(ph)}" class="${req&&esPd(v)?"pd":""}"></label>`;};
+const area=(k,lab,req=false,ph="")=>{const v=getP(c,k);return `<label class="campo"><span>${esc(lab)}</span><textarea data-k="${k}" placeholder="${esc(ph)}" class="${req&&esPd(v)?"pd":""}">${esc(v)}</textarea></label>`;};
+const sel=(k,lab,ops)=>`<label class="campo"><span>${esc(lab)}</span><select data-k="${k}">${ops.map(o=>{const[val,t]=Array.isArray(o)?o:[o,o];return `<option value="${esc(val)}" ${String(getP(c,k))===String(val)?"selected":""}>${esc(t||"—")}</option>`;}).join("")}</select></label>`;
+const sec=(n,t,ayuda,body)=>`<section class="ed-sec"><h2><span class="n">${n}</span>${t}</h2>${ayuda?`<p class="ayuda">${ayuda}</p>`:""}<div class="ed-cuerpo">${body}</div></section>`;
+function edCampanas(){
+  const segs=(ests.get(curId)?.segmentos||[]).map(s=>s.nombre).filter(x=>!esPd(x));
+  return c.campanas.map((x,i)=>`<div class="bloque"><div class="bloque-h"><span class="label" style="display:flex;gap:8px;align-items:center"><span class="punto" style="background:${colorCamp(x.id)}"></span>Campaña ${i+1}</span><button class="quitar" data-act="quitar-camp" data-id="${x.id}">quitar campaña y sus piezas</button></div>
+    <div class="g3">${campo(`campanas.${i}.nombre`,"Nombre","text",true)}${campo(`campanas.${i}.inicio`,"Inicio","date",true)}${campo(`campanas.${i}.fin`,"Fin","date",true)}</div>
+    ${area(`campanas.${i}.objetivo`,"Objetivo",true)}
+    <div class="g4">${segs.length?sel(`campanas.${i}.segmento`,"Segmento",["",...segs]):campo(`campanas.${i}.segmento`,"Segmento")}${sel(`campanas.${i}.etapa`,"Etapa del embudo",ETAPAS)}${campo(`campanas.${i}.pilar`,"Pilar de contenido")}${sel(`campanas.${i}.color`,"Color en calendario",[0,1,2,3,4,5].map(n=>[n,["rojo","naranja","lima","aqua","rosa","verde"][n]]))}</div>
+    <div class="g2">${campo(`campanas.${i}.mensaje`,"Mensaje","text",true)}${campo(`campanas.${i}.concepto`,"Idea creativa","text",true)}</div>
+    <div class="g4">${campo(`campanas.${i}.kpi`,"KPI")}${campo(`campanas.${i}.meta`,"Meta")}${campo(`campanas.${i}.canales`,"Canales")}${campo(`campanas.${i}.cta`,"Llamado a la acción")}</div>
+    ${campo(`campanas.${i}.presupuesto`,"Presupuesto de anuncios (MXN, opcional)","number")}</div>`).join("")+`<button class="pill chica mas" data-act="agregar-camp">+ agregar campaña</button>`;
+}
+function edGrab(){
+  return (c.grabaciones||[]).map((g,i)=>`<div class="bloque"><div class="bloque-h"><span class="label">Día de grabación ${i+1} · ${c.piezas.filter(p=>p.grabacion_id===g.id).length} piezas</span><button class="quitar" data-act="quitar-grab" data-i="${i}">quitar</button></div>
+    <div class="g4">${campo(`grabaciones.${i}.fecha`,"Fecha","date",true)}${campo(`grabaciones.${i}.inicio`,"De","time")}${campo(`grabaciones.${i}.fin`,"A","time")}${campo(`grabaciones.${i}.asisten`,"Quién asiste")}</div>
+    <div class="g2">${campo(`grabaciones.${i}.lugar`,"Lugar","text",true)}${campo(`grabaciones.${i}.notas`,"Notas","text",false,"Qué llevar, qué debe tener listo el cliente")}</div></div>`).join("")+
+  `<button class="pill chica mas" data-act="agregar-grab">+ agregar día de grabación</button>
+  <div class="bloque"><span class="label">Entrega de edición</span><div class="filtro" style="align-items:flex-end">${campo("dias_entrega","Días antes de publicar","number")}<button class="pill chica" data-act="entregas" data-v="vacias">poner fecha a las que no tienen</button><button class="pill chica" data-act="entregas" data-v="todas">recalcular todas</button></div>
+  <p class="ayuda" style="margin:0">Calcula la entrega como la fecha de publicación menos esos días. Puedes cambiar cualquiera a mano en su pieza.</p></div>`;
+}
+function edPieza(p,i){
+  const det=doc==="guiones",cal=doc==="calendario",ab=abiertos.has(p.id);
+  const ap=p.aprobacion||"pendiente";
+  return `<details class="pieza" data-pid="${p.id}" ${ab?"open":""}><summary><span class="punto" style="background:${colorCamp(p.campana_id)}"></span><span class="dato">${fCorta(p.fecha)}</span><strong>${esc(p.formato)}</strong><span>${esPd(p.titulo)?`<span class="porDef">sin título</span>`:esc(p.titulo)}</span><span class="sep"></span><span class="dato">${esc(p.estado_prod)}</span><span class="aprob ${ap==="aprobada"?"ok":ap}">${APROB[ap]||ap}</span></summary>
+  <div class="cuerpo">
+    <div class="g4">${sel(`piezas.${i}.campana_id`,"Campaña",c.campanas.map(x=>[x.id,esPd(x.nombre)?"campaña sin nombre":x.nombre]))}${campo(`piezas.${i}.titulo`,"Título","text",true)}${sel(`piezas.${i}.formato`,"Formato",FORMATOS)}${campo(`piezas.${i}.canal`,"Red")}</div>
+    <div class="g4">${campo(`piezas.${i}.fecha`,"Fecha de publicación","date",true)}${campo(`piezas.${i}.hora`,"Hora","time")}${sel(`piezas.${i}.responsable`,"Responsable",RESPONSABLES)}${sel(`piezas.${i}.estado_prod`,"Estado",ESTADOS_PROD)}</div>
+    ${det||cal?`<div class="g4">${sel(`piezas.${i}.grabacion_id`,"Día de grabación",[["","sin grabación"],...(c.grabaciones||[]).map(g=>[g.id,`${fCorta(g.fecha)} · ${esPd(g.lugar)?"lugar por definir":g.lugar}`])])}${campo(`piezas.${i}.entrega_edicion`,"Entrega de edición acordada","date",(VIDEO.has(p.formato)||p.formato==="Carrusel")&&!fechaOk(p.entrega_edicion))}</div>`:""}
+    ${det?`<div class="g4">${sel(`piezas.${i}.framework`,"Framework",["",...Object.keys(FRAMEWORKS)])}<div style="grid-column:span 2">${campo(`piezas.${i}.gancho`,"Gancho (primeros 3 segundos o portada)","text",true)}</div>${campo(`piezas.${i}.duracion`,"Duración o láminas")}</div>
+      <div class="filtro"><button class="pill chica" data-act="aplicar-fw" data-i="${i}">usar la estructura del framework</button><span class="suave" style="font-size:13px">Reemplaza las escenas por los pasos del framework elegido.</span></div>
+      <div class="stack" style="gap:10px">${p.escenas.map((e,j)=>`<div class="escena">${campo(`piezas.${i}.escenas.${j}.parte`,"Parte")}${campo(`piezas.${i}.escenas.${j}.tiempo`,"Tiempo")}${campo(`piezas.${i}.escenas.${j}.visual`,"Qué se ve",)}${campo(`piezas.${i}.escenas.${j}.audio`,"Qué se oye / voz")}${campo(`piezas.${i}.escenas.${j}.texto`,"Texto en pantalla")}<button class="quitar" data-act="quitar-escena" data-i="${i}" data-j="${j}">quitar</button></div>`).join("")}
+      <button class="pill chica mas" data-act="agregar-escena" data-i="${i}">+ escena</button></div>
+      <div class="g2">${area(`piezas.${i}.referencias`,"Referencias (links)")}${area(`piezas.${i}.notas_prod`,"Indicaciones para producción","", "Locación, props, música, subtítulos, formato de entrega")}</div>`:""}
+    ${area(`piezas.${i}.copy`,"Copy de la publicación",!det||cal)}<div class="g2">${campo(`piezas.${i}.cta`,"Llamado a la acción")}${campo(`piezas.${i}.hashtags`,"Hashtags")}</div>
+    ${p.comentario_cliente?`<div class="deriva"><strong>Comentario del cliente:</strong> ${esc(p.comentario_cliente)}</div>`:""}
+    <div class="filtro"><button class="pill chica" data-act="duplicar" data-i="${i}">duplicar</button><button class="quitar" data-act="quitar-pieza" data-i="${i}">quitar pieza</button></div>
+  </div></details>`;
+}
+function edPiezas(){
+  const lista=c.piezas.map((p,i)=>[p,i]).filter(([p])=>filtroCamp==="todas"||p.campana_id===filtroCamp).sort((a,b)=>((a[0].fecha||"9")+a[0].hora).localeCompare((b[0].fecha||"9")+b[0].hora));
+  return `<div class="filtro"><span class="label suave">Ver</span><button class="pill chica" data-act="filtro" data-v="todas" aria-pressed="${filtroCamp==="todas"}">todas (${c.piezas.length})</button>${c.campanas.map(x=>`<button class="pill chica" data-act="filtro" data-v="${x.id}" aria-pressed="${filtroCamp===x.id}"><span class="punto" style="background:${colorCamp(x.id)}"></span>${esc(esPd(x.nombre)?"sin nombre":x.nombre)} (${piezasDe(x.id).length})</button>`).join("")}
+    <span class="sep"></span><button class="pill chica" data-act="abrir-todo">abrir todo</button><button class="pill chica" data-act="cerrar-todo">cerrar todo</button></div>
+    <div class="stack" style="gap:10px">${lista.map(([p,i])=>edPieza(p,i)).join("")||`<p class="suave">Sin piezas.</p>`}</div>
+    <button class="pill chica mas" data-act="agregar-pieza">+ agregar pieza</button>`;
+}
+function editor(){
+  const d=diag(),em=ests.get(curId),mk=marcas.get(curId);
+  const txt={campanas:"Define las campañas y qué piezas lleva cada una. Los detalles de cada pieza se trabajan en guiones y la fecha en calendario.",guiones:"Para producción. Elige un framework por pieza y escribe escena por escena qué se ve, qué se oye y qué texto va en pantalla.",calendario:"Fecha, hora, red y copy de cada pieza. El cliente aprueba o pide cambios desde su portal; aquí ves su respuesta."}[doc];
+  return `<div class="editor">
+  ${sec("00",`Contenido de ${esc(d.cliente||"sin nombre")}`,txt,`<div class="deriva">${em?"Segmentos, mensaje y KPI vienen de la estrategia de marketing.":"Sin estrategia de marketing todavía."} ${mk?"Pilares y voz vienen de la ficha de marca.":"Sin ficha de marca todavía."}</div>${doc==="guiones"?campo("voz","Voz de la marca (para guionistas)"):""}`)}
+  ${doc==="campanas"?sec("01","Campañas","",edCampanas()):""}
+  ${doc==="calendario"?sec("01","Grabación y entregas","Los días de grabación y la fecha en que producción entrega cada pieza editada, como se acordó con el cliente. Aparecen en el calendario y en el .ics.",edGrab()):""}
+  ${sec(doc==="guiones"?"01":"02","Piezas","",edPiezas())}
+  <section class="ed-sec"><h2><span class="n">—</span>Notas internas</h2><p class="ayuda">No se publican para el cliente.</p><div class="ed-cuerpo">${area("notas","Notas del equipo")}</div></section></div>`;
+}
+
+/* ---------- vistas ---------- */
+const v=x=>esPd(x)?`<span class="porDef">${esc(x||"[POR DEFINIR]")}</span>`:esc(x);
+const barra=t=>`<div class="top"><span class="s-label">Orpheus Studio</span><span class="s-label s-suave">${t}</span></div>`;
+const tit=(lab,t)=>`<div class="stack"><p class="s-label s-suave">${lab}</p><h2 class="headline">${t}</h2></div>`;
+const portada=(lab,l1,l2,fecha)=>`<section class="slide oscura"><div class="in"><div class="top"><svg class="logo" viewBox="0 0 181 37" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Orpheus Studio"><path fill-rule="evenodd" clip-rule="evenodd" d="M36 18.22C36 20.31 35.98 23.06 35.96 24.49C35.93 25.91 35.89 26.12 35.84 26.79C35.78 27.45 35.72 27.97 35.64 28.48C35.56 28.99 35.47 29.43 35.36 29.85C35.25 30.28 35.13 30.65 35.00 31.01C34.86 31.37 34.71 31.69 34.55 32.00C34.38 32.31 34.20 32.59 34.01 32.86C33.81 33.13 33.60 33.37 33.37 33.60C33.14 33.83 32.90 34.04 32.63 34.23C32.37 34.43 32.08 34.61 31.77 34.77C31.47 34.94 31.14 35.09 30.78 35.22C30.43 35.36 30.05 35.48 29.63 35.59C29.21 35.69 28.77 35.79 28.25 35.87C27.74 35.95 27.22 36.01 26.56 36.06C25.89 36.12 25.68 36.16 24.26 36.18C22.83 36.21 20.08 36.22 18 36.22C15.91 36.22 13.16 36.21 11.73 36.18C10.31 36.16 10.10 36.12 9.43 36.06C8.77 36.01 8.25 35.95 7.74 35.87C7.23 35.79 6.78 35.69 6.36 35.59C5.94 35.48 5.56 35.36 5.21 35.22C4.85 35.09 4.52 34.94 4.22 34.77C3.91 34.61 3.63 34.43 3.36 34.23C3.09 34.04 2.85 33.83 2.62 33.60C2.39 33.37 2.18 33.13 1.98 32.86C1.79 32.59 1.61 32.31 1.44 32.00C1.28 31.69 1.13 31.37 0.99 31.01C0.86 30.65 0.74 30.28 0.63 29.85C0.52 29.43 0.43 28.99 0.35 28.48C0.27 27.97 0.21 27.45 0.15 26.79C0.10 26.12 0.06 25.91 0.03 24.49C0.01 23.06 0 20.31 0 18.22C0 16.13 0.01 13.39 0.03 11.96C0.06 10.53 0.10 10.33 0.15 9.66C0.21 8.99 0.27 8.47 0.35 7.96C0.43 7.45 0.52 7.01 0.63 6.59C0.74 6.17 0.86 5.79 0.99 5.43C1.13 5.08 1.28 4.75 1.44 4.44C1.61 4.13 1.79 3.85 1.98 3.59C2.18 3.32 2.39 3.07 2.62 2.85C2.85 2.62 3.09 2.41 3.36 2.21C3.63 2.01 3.91 1.84 4.22 1.67C4.52 1.51 4.85 1.36 5.21 1.22C5.56 1.09 5.94 0.97 6.36 0.86C6.78 0.75 7.23 0.66 7.74 0.58C8.25 0.50 8.77 0.43 9.43 0.38C10.10 0.33 10.31 0.29 11.73 0.26C13.16 0.24 15.91 0.22 18 0.22C20.08 0.22 22.83 0.24 24.26 0.26C25.68 0.29 25.89 0.33 26.56 0.38C27.22 0.43 27.74 0.50 28.25 0.58C28.77 0.66 29.21 0.75 29.63 0.86C30.05 0.97 30.43 1.09 30.78 1.22C31.14 1.36 31.47 1.51 31.77 1.67C32.08 1.84 32.37 2.01 32.63 2.21C32.90 2.41 33.14 2.62 33.37 2.85C33.60 3.07 33.81 3.32 34.01 3.59C34.20 3.85 34.38 4.13 34.55 4.44C34.71 4.75 34.86 5.08 35.00 5.43C35.13 5.79 35.25 6.17 35.36 6.59C35.47 7.01 35.56 7.45 35.64 7.96C35.72 8.47 35.78 8.99 35.84 9.66C35.89 10.33 35.93 10.53 35.96 11.96C35.98 13.39 36 16.13 36 18.22ZM30.11 30.34C29.79 30.66 29.42 31.00 29.10 31.26C28.77 31.52 28.47 31.72 28.15 31.90C27.83 32.09 27.51 32.25 27.18 32.38C26.85 32.52 26.51 32.63 26.16 32.72C25.81 32.80 25.45 32.87 25.09 32.91C24.73 32.95 24.35 32.96 23.98 32.96C23.60 32.95 23.21 32.92 22.82 32.87C22.43 32.82 22.03 32.75 21.63 32.65C21.22 32.55 20.81 32.43 20.40 32.29C19.99 32.15 19.57 31.99 19.15 31.80C18.72 31.62 18.30 31.41 17.87 31.18C17.44 30.95 17.01 30.70 16.58 30.43C16.14 30.15 15.71 29.86 15.26 29.54C14.82 29.22 14.38 28.88 13.93 28.51C13.47 28.13 13.04 27.76 12.54 27.31C12.05 26.85 11.46 26.29 10.94 25.76C10.41 25.23 9.85 24.65 9.39 24.15C8.93 23.65 8.56 23.22 8.19 22.77C7.82 22.32 7.48 21.88 7.16 21.43C6.84 20.99 6.54 20.56 6.27 20.12C6.00 19.69 5.75 19.26 5.52 18.83C5.29 18.40 5.08 17.97 4.89 17.55C4.71 17.13 4.55 16.71 4.40 16.30C4.26 15.89 4.14 15.48 4.05 15.07C3.95 14.67 3.88 14.27 3.83 13.88C3.78 13.49 3.75 13.10 3.74 12.72C3.73 12.34 3.75 11.97 3.79 11.61C3.83 11.24 3.89 10.89 3.98 10.54C4.07 10.19 4.18 9.85 4.31 9.52C4.45 9.19 4.61 8.86 4.79 8.54C4.98 8.22 5.18 7.93 5.44 7.60C5.70 7.27 6.03 6.91 6.36 6.58C6.68 6.26 7.05 5.92 7.37 5.66C7.70 5.40 8.00 5.21 8.32 5.02C8.64 4.83 8.96 4.68 9.29 4.54C9.62 4.40 9.96 4.30 10.31 4.21C10.66 4.12 11.02 4.06 11.38 4.02C11.74 3.98 12.12 3.96 12.49 3.97C12.87 3.97 13.26 4.00 13.65 4.05C14.04 4.10 14.44 4.18 14.85 4.27C15.25 4.37 15.66 4.49 16.07 4.63C16.48 4.77 16.90 4.94 17.32 5.12C17.75 5.31 18.17 5.51 18.60 5.74C19.03 5.97 19.46 6.22 19.89 6.50C20.33 6.77 20.76 7.07 21.21 7.39C21.65 7.71 22.09 8.05 22.54 8.42C23.00 8.79 23.43 9.16 23.93 9.62C24.42 10.08 25.01 10.64 25.53 11.17C26.06 11.69 26.62 12.27 27.08 12.77C27.54 13.27 27.91 13.70 28.28 14.16C28.65 14.61 28.99 15.05 29.31 15.49C29.63 15.93 29.93 16.37 30.20 16.80C30.47 17.24 30.72 17.67 30.95 18.10C31.18 18.53 31.39 18.95 31.58 19.37C31.76 19.79 31.92 20.21 32.07 20.63C32.21 21.04 32.33 21.45 32.42 21.85C32.52 22.26 32.59 22.65 32.64 23.05C32.7 23.44 32.72 23.83 32.73 24.20C32.74 24.58 32.72 24.95 32.68 25.32C32.64 25.68 32.58 26.04 32.49 26.39C32.40 26.73 32.29 27.07 32.16 27.41C32.02 27.74 31.86 28.06 31.68 28.38C31.49 28.70 31.29 29.00 31.03 29.32C30.77 29.65 30.44 30.02 30.11 30.34Z" fill="#FFFFFF"/><path d="M39.6 13.66V0.43H55.58C56.83 0.43 57.96 0.57 58.96 0.85C59.96 1.14 60.75 1.61 61.34 2.27C61.92 2.93 62.22 3.83 62.22 4.98C62.22 5.74 62.08 6.36 61.80 6.86C61.53 7.36 61.15 7.74 60.66 8.02C60.18 8.29 59.63 8.49 59.01 8.62C58.89 8.64 58.77 8.67 58.66 8.68C58.91 8.71 59.14 8.73 59.36 8.76C60.24 8.89 60.86 9.11 61.21 9.43C61.56 9.76 61.74 10.22 61.74 10.83V13.66H56.57V11.45C56.57 11.04 56.49 10.72 56.33 10.51C56.17 10.30 55.83 10.15 55.30 10.06C54.77 9.98 53.95 9.94 52.85 9.94H44.76V13.66H39.6ZM44.76 6.49H55.58C55.99 6.49 56.34 6.42 56.62 6.28C56.91 6.14 57.05 5.88 57.05 5.50C57.05 5.14 56.91 4.89 56.62 4.76C56.34 4.63 55.99 4.56 55.58 4.56H44.76V6.49Z" fill="#FFFFFF"/><path d="M69.06 10.25V13.66H63.9V0.43H78.24C79.28 0.43 80.25 0.50 81.15 0.65C82.05 0.79 82.84 1.05 83.52 1.42C84.19 1.79 84.72 2.32 85.11 2.99C85.50 3.67 85.69 4.54 85.69 5.60C85.69 6.66 85.50 7.50 85.11 8.12C84.72 8.74 84.19 9.20 83.52 9.51C82.84 9.81 82.05 10.01 81.15 10.11C80.25 10.20 79.28 10.25 78.24 10.25H69.06ZM69.06 6.63H79.05C79.46 6.63 79.81 6.57 80.10 6.44C80.38 6.30 80.52 6.03 80.52 5.60C80.52 5.16 80.38 4.87 80.10 4.75C79.81 4.63 79.46 4.56 79.05 4.56H69.06V6.63Z" fill="#FFFFFF"/><path d="M105.77 0.43H110.94V13.66H105.77V8.93H92.54V13.66H87.37V0.43H92.54V5.00H105.77V0.43Z" fill="#FFFFFF"/><path d="M117.79 8.08V9.73H133.51V13.66H112.62V0.43H133.46V4.36H117.79V6.01H130.61V8.08H117.79Z" fill="#FFFFFF"/><path d="M153.77 6.12V0.43H158.94V7.05C158.94 8.22 158.73 9.21 158.29 10.03C157.86 10.85 157.25 11.53 156.48 12.06C155.71 12.59 154.82 13.00 153.81 13.29C152.81 13.58 151.73 13.78 150.58 13.90C149.43 14.02 148.26 14.08 147.07 14.08C145.82 14.08 144.61 14.02 143.44 13.90C142.26 13.78 141.18 13.58 140.18 13.29C139.18 13.00 138.31 12.59 137.56 12.06C136.82 11.53 136.24 10.85 135.82 10.03C135.4 9.21 135.19 8.22 135.19 7.05V0.43H140.35V6.12C140.35 7.22 140.62 8.06 141.16 8.64C141.70 9.22 142.47 9.61 143.47 9.83C144.47 10.04 145.67 10.15 147.07 10.15C148.44 10.15 149.62 10.04 150.63 9.83C151.64 9.61 152.41 9.22 152.96 8.64C153.50 8.06 153.77 7.22 153.77 6.12Z" fill="#FFFFFF"/><path d="M160.62 8.80H166.27C166.36 9.09 166.65 9.34 167.12 9.54C167.58 9.74 168.21 9.89 169.01 9.99C169.80 10.10 170.72 10.15 171.77 10.15C172.80 10.15 173.62 10.12 174.22 10.05C174.82 9.99 175.24 9.88 175.49 9.72C175.74 9.56 175.86 9.35 175.86 9.07C175.86 8.81 175.66 8.61 175.26 8.46C174.86 8.32 174.15 8.22 173.13 8.16C172.11 8.11 170.68 8.08 168.83 8.08C167.45 8.08 166.26 8.01 165.26 7.88C164.27 7.75 163.45 7.55 162.80 7.26C162.16 6.98 161.69 6.62 161.39 6.19C161.08 5.75 160.93 5.23 160.93 4.63C160.93 3.58 161.29 2.71 162.00 2.03C162.71 1.35 163.78 0.84 165.22 0.50C166.66 0.16 168.47 0 170.63 0C173.80 0 176.22 0.45 177.90 1.37C179.57 2.29 180.41 3.61 180.41 5.33H175.06C174.99 4.87 174.56 4.53 173.77 4.29C172.99 4.04 171.87 3.92 170.42 3.92C168.99 3.92 167.93 4.01 167.23 4.17C166.53 4.34 166.18 4.62 166.18 5.02C166.18 5.23 166.28 5.39 166.47 5.52C166.67 5.64 167.00 5.74 167.48 5.82C167.95 5.89 168.62 5.94 169.49 5.97C170.36 6.00 171.46 6.01 172.80 6.01C174.28 6.01 175.53 6.08 176.56 6.23C177.60 6.37 178.44 6.59 179.08 6.88C179.72 7.17 180.18 7.54 180.47 7.99C180.76 8.43 180.91 8.96 180.91 9.57C180.91 10.62 180.58 11.47 179.91 12.13C179.25 12.79 178.20 13.28 176.77 13.60C175.34 13.92 173.46 14.08 171.15 14.08C169.84 14.08 168.64 14.00 167.54 13.85C166.44 13.70 165.47 13.47 164.61 13.18C163.76 12.88 163.04 12.51 162.44 12.08C161.85 11.65 161.40 11.16 161.09 10.61C160.78 10.07 160.62 9.47 160.62 8.80Z" fill="#FFFFFF"/><path d="M44.61 36.40C42.84 36.40 41.56 35.96 40.77 35.07C39.99 34.19 39.6 32.78 39.6 30.85V28.95H43.44V31.38C43.44 31.83 43.51 32.19 43.64 32.44C43.78 32.69 44.02 32.82 44.36 32.82C44.71 32.82 44.95 32.72 45.09 32.51C45.23 32.31 45.29 31.97 45.29 31.5C45.29 30.90 45.24 30.40 45.12 30.00C45.00 29.60 44.80 29.21 44.50 28.85C44.21 28.49 43.81 28.06 43.30 27.57L41.55 25.92C40.25 24.69 39.6 23.28 39.6 21.70C39.6 20.04 39.98 18.78 40.75 17.91C41.52 17.04 42.63 16.61 44.09 16.61C45.87 16.61 47.14 17.08 47.88 18.03C48.63 18.98 49.01 20.42 49.01 22.36H45.05V21.02C45.05 20.76 44.98 20.55 44.83 20.41C44.67 20.26 44.47 20.18 44.21 20.18C43.90 20.18 43.68 20.27 43.53 20.44C43.39 20.62 43.32 20.84 43.32 21.11C43.32 21.38 43.39 21.68 43.54 22.00C43.69 22.31 43.98 22.68 44.41 23.09L46.65 25.24C47.10 25.67 47.51 26.12 47.89 26.60C48.27 27.07 48.57 27.62 48.80 28.25C49.02 28.88 49.14 29.65 49.14 30.56C49.14 32.38 48.80 33.81 48.13 34.85C47.45 35.88 46.28 36.40 44.61 36.40Z" fill="#E63323"/><path d="M69.63 36.22V20.52H67.32V16.78H75.82V20.52H73.52V36.22H69.63Z" fill="#E63323"/><path d="M98.73 36.40C97.11 36.40 95.92 35.94 95.15 35.04C94.39 34.13 94.00 32.79 94.00 31.02V16.78H97.78V30.87C97.78 31.19 97.80 31.50 97.84 31.80C97.87 32.10 97.96 32.34 98.09 32.53C98.22 32.72 98.44 32.82 98.73 32.82C99.03 32.82 99.25 32.73 99.38 32.54C99.51 32.35 99.60 32.11 99.63 31.80C99.66 31.50 99.68 31.19 99.68 30.87V16.78H103.46V31.02C103.46 32.79 103.08 34.13 102.31 35.04C101.54 35.94 100.35 36.40 98.73 36.40Z" fill="#E63323"/><path d="M121.64 36.22V16.78H126.98C128.38 16.78 129.44 17.17 130.14 17.95C130.85 18.72 131.20 19.86 131.20 21.36V30.46C131.20 32.30 130.88 33.72 130.24 34.72C129.59 35.72 128.46 36.22 126.85 36.22H121.64ZM125.55 32.79H126.22C126.94 32.79 127.29 32.44 127.29 31.75V21.72C127.29 21.07 127.21 20.65 127.03 20.47C126.86 20.28 126.51 20.18 125.98 20.18H125.55V32.79Z" fill="#E63323"/><path d="M149.38 36.22V16.78H153.14V36.22H149.38Z" fill="#E63323"/><path d="M176.11 36.40C174.56 36.40 173.37 35.93 172.55 34.99C171.73 34.05 171.32 32.70 171.32 30.92V21.69C171.32 20.02 171.73 18.76 172.54 17.90C173.35 17.04 174.54 16.61 176.11 16.61C177.68 16.61 178.87 17.04 179.69 17.90C180.50 18.76 180.91 20.02 180.91 21.69V30.92C180.91 32.70 180.50 34.05 179.68 34.99C178.85 35.93 177.67 36.40 176.11 36.40ZM176.15 32.82C176.74 32.82 177.03 32.25 177.03 31.11V21.62C177.03 20.66 176.74 20.18 176.17 20.18C175.52 20.18 175.20 20.67 175.20 21.65V31.13C175.20 31.73 175.27 32.17 175.42 32.43C175.56 32.69 175.81 32.82 176.15 32.82Z" fill="#E63323"/></svg><span class="s-label">${lab}</span></div><p class="s-label s-suave">Estrategia y consultoría</p>
+    <h1 class="display">${l1}<span class="l2">${l2}</span></h1>
+    <div class="base"><div class="stack" style="gap:10px"><span class="s-label s-suave">Preparado para</span><p class="h56">${esc(diag().cliente||"")}</p><span class="cap">${esc(fecha)}</span></div>
+    <p class="slogan">Rooted in creativity,<br><span class="acento">driven by innovation.</span></p></div></div></section>`;
+const conteo=ps=>Object.entries(ps.reduce((a,p)=>(a[p.formato]=(a[p.formato]||0)+1,a),{})).map(([f,n])=>`<span class="chip">${n} ${esc(f.toLowerCase())}${n>1&&!/s$/.test(f)?"s":""}</span>`).join("");
+function campanasVista(){
+  const cs=c.campanas,T=cs.length+4,pie=n=>`<div class="pie"><span class="cap">Campañas de contenido · ${esc(diag().cliente||"")}</span><span class="dato">${String(n).padStart(2,"0")} / ${T}</span></div>`;
+  const fs=cs.flatMap(x=>[x.inicio,x.fin]).filter(fechaOk).sort(),a=fs[0],b=fs.at(-1),tot=a&&b?Math.max(1,diasEntre(a,b)):1;
+  const meses=[];if(a){let [y,m]=a.split("-").map(Number);m--;const [yb,mb]=b.split("-").map(Number);while(y<yb||(y===yb&&m<=mb-1)){meses.push(nomMes(y,m).split(" ")[0]);m++;if(m>11){m=0;y++;}if(meses.length>12)break;}}
+  return `<div class="deck">${portada("Campañas de contenido","Cam–","pañas",a?`${fLarga(a)} a ${fLarga(b)}`:"")}
+  <section class="slide"><div class="in">${barra("01 · Resumen")}${tit("Resumen",`${cs.length} campaña${cs.length>1?"s":""}, ${c.piezas.length} piezas`)}
+    <div class="tabla t-res"><div class="r h"><span class="s-label s-suave">Campaña</span><span class="s-label s-suave">Objetivo</span><span class="s-label s-suave">Fechas</span><span class="s-label s-suave">KPI</span><span class="s-label s-suave">Piezas</span></div>
+    ${cs.map(x=>`<div class="r"><span class="sub" style="display:flex;gap:max(8px,.6cqw);align-items:center"><span class="punto" style="background:${colorCamp(x.id)}"></span>${v(x.nombre)}</span><span class="body">${v(x.objetivo)}</span><span class="body">${fCorta(x.inicio)} – ${fCorta(x.fin)}</span><span class="body">${esc(x.kpi||"—")}${x.meta?` · ${esc(x.meta)}`:""}</span><span class="sub num">${piezasDe(x.id).length}</span></div>`).join("")}</div>${pie(2)}</div></section>
+  ${cs.map((x,i)=>{const ps=piezasDe(x.id).sort((p,q)=>(p.fecha||"").localeCompare(q.fecha||""));return `<section class="slide"><div class="in">${barra(`${String(i+2).padStart(2,"0")} · Campaña ${i+1}`)}
+    <div class="g"><div class="c5 stack"><p class="s-label s-suave" style="display:flex;gap:8px;align-items:center"><span class="punto" style="background:${colorCamp(x.id)}"></span>${esc(x.etapa)}${x.pilar?" · pilar "+esc(x.pilar).toLowerCase():""}</p><h2 class="headline">${v(x.nombre)}</h2><p class="cita">${esPd(x.concepto)?v(x.concepto):"“"+esc(x.concepto)+"”"}</p>
+      <div class="formatos">${conteo(ps)}</div></div>
+    <div class="c7 stack" style="gap:max(14px,1.4cqw)">${[["Objetivo",x.objetivo],["A quién",x.segmento],["Mensaje",x.mensaje],["Canales",x.canales],["Llamado a la acción",x.cta]].map(([k,y])=>`<div class="stack regla fina" style="gap:4px"><p class="s-label s-suave">${k}</p><p class="body">${y?v(y):"—"}</p></div>`).join("")}
+      <div class="g" style="grid-template-columns:repeat(3,minmax(0,1fr))">${[["Fechas",`${fCorta(x.inicio)} – ${fCorta(x.fin)}`],["KPI",x.kpi||"—"],["Meta",x.meta||"—"]].map(([k,y])=>`<div class="stack regla fina" style="gap:4px"><p class="s-label s-suave">${k}</p><p class="sub">${esc(y)}</p></div>`).join("")}</div></div></div>
+    ${ps.length?`<p class="cap">Piezas: ${ps.map(p=>`${fCorta(p.fecha)} ${esc(p.formato.toLowerCase())} “${esPd(p.titulo)?"por definir":esc(p.titulo)}”`).join(" · ")}</p>`:`<p class="falta">Sin piezas todavía.</p>`}${pie(i+3)}</div></section>`;}).join("")}
+  <section class="slide"><div class="in">${barra(`${String(cs.length+2).padStart(2,"0")} · Cronograma`)}${tit("Cronograma","Cuándo corre cada campaña")}
+    ${a?`<div class="gantt"><div class="fila"><span></span><div class="meses">${meses.map(mn=>`<span class="s-label s-suave">${esc(mn)}</span>`).join("")}</div></div>
+    ${cs.map(x=>{const ok=fechaOk(x.inicio)&&fechaOk(x.fin),l=ok?diasEntre(a,x.inicio)/tot*100:0,w=ok?Math.max(2,diasEntre(x.inicio,x.fin)/tot*100):0;
+      return `<div class="fila"><span class="sub">${v(x.nombre)}</span><div class="pista">${ok?`<div class="bar" style="left:${l}%;width:${w}%;background:${colorCamp(x.id)}"></div>`:""}${piezasDe(x.id).filter(p=>fechaOk(p.fecha)).map(p=>`<span title="${esc(p.titulo)}" style="position:absolute;top:50%;left:${diasEntre(a,p.fecha)/tot*100}%;width:max(6px,.5cqw);height:max(6px,.5cqw);margin:calc(max(6px,.5cqw)/-2);border-radius:50%;background:var(--tinta)"></span>`).join("")}</div></div>`;}).join("")}
+    <p class="cap">Cada punto es una pieza publicada.</p></div>`:`<p class="falta">Pon fechas a las campañas.</p>`}${pie(cs.length+3)}</div></section>
+  <section class="slide"><div class="in">${barra(`${String(cs.length+3).padStart(2,"0")} · Siguientes pasos`)}<div class="g" style="flex:1;align-items:stretch">
+    <div class="c6 stack" style="gap:max(22px,2.2cqw)">${tit("Siguientes pasos","Lo que sigue")}
+      <ol class="stack" style="list-style:none;padding:0;margin:0;gap:max(16px,1.6cqw)">${["Validamos las campañas contigo.","Producción escribe los guiones y graba.","Publicamos el calendario en tu portal para que apruebes cada pieza."].map((t,i)=>`<li style="display:grid;grid-template-columns:auto 1fr;gap:max(16px,1.7cqw)"><span class="h56">${i+1}</span><p class="body">${t}</p></li>`).join("")}</ol></div>
+    <div class="c6 cierre"><svg class="isotipo" viewBox="4.4 4.4 52.3 52.3" role="img" aria-label="Isotipo de Orpheus Studio"><path fill="#111111" fill-rule="evenodd" d="M45.8205 45.8205C44.0488 47.5923 41.7058 49.9128 40.4728 51.1011C39.2397 52.2894 39.0299 52.4319 38.42 52.9522C37.8101 53.4726 37.3142 53.8564 36.8132 54.223C36.3112 54.5885 35.8591 54.8838 35.4111 55.1506C34.9621 55.4184 34.5395 55.6353 34.121 55.8237C33.7025 56.012 33.2993 56.1627 32.8991 56.2839C32.498 56.4061 32.1069 56.4937 31.7139 56.5527C31.3219 56.6128 30.936 56.6423 30.547 56.6423C30.158 56.6423 29.7721 56.6128 29.3801 56.5527C28.9871 56.4937 28.5961 56.4061 28.1949 56.2839C27.7947 56.1627 27.3915 56.012 26.973 55.8237C26.5545 55.6353 26.132 55.4184 25.6829 55.1506C25.2349 54.8838 24.7828 54.5885 24.2808 54.223C23.7798 53.8564 23.284 53.4726 22.674 52.9522C22.0641 52.4319 21.8544 52.2894 20.6213 51.1011C19.3882 49.9128 17.0452 47.5923 15.2735 45.8205C13.5018 44.0488 11.1812 41.7058 9.99294 40.4728C8.80466 39.2397 8.66211 39.0299 8.1418 38.42C7.62148 37.8101 7.2376 37.3142 6.87104 36.8132C6.50549 36.3112 6.2102 35.8591 5.94343 35.4111C5.67563 34.9621 5.45875 34.5395 5.27037 34.121C5.082 33.7025 4.9313 33.2993 4.81013 32.8991C4.68795 32.498 4.60038 32.107 4.54132 31.7139C4.48125 31.3219 4.45171 30.936 4.45171 30.547C4.45171 30.1581 4.48124 29.7721 4.54132 29.3801C4.60038 28.9871 4.68795 28.5961 4.81014 28.1949C4.93131 27.7947 5.082 27.3915 5.27038 26.973C5.45875 26.5545 5.67563 26.132 5.94343 25.6829C6.21021 25.2349 6.50549 24.7828 6.87104 24.2808C7.2376 23.7798 7.62148 23.284 8.1418 22.674C8.66211 22.0641 8.80467 21.8544 9.99294 20.6213C11.1812 19.3882 13.5018 17.0452 15.2735 15.2735C17.0452 13.5018 19.3882 11.1812 20.6213 9.99295C21.8544 8.80467 22.0641 8.66212 22.674 8.1418C23.284 7.62148 23.7798 7.23761 24.2808 6.87104C24.7828 6.5055 25.2349 6.21021 25.6829 5.94343C26.132 5.67564 26.5545 5.45875 26.973 5.27038C27.3915 5.08201 27.7947 4.93131 28.1949 4.81014C28.5961 4.68795 28.9871 4.60038 29.3801 4.54132C29.7721 4.48125 30.158 4.45172 30.547 4.45172C30.936 4.45172 31.3219 4.48125 31.7139 4.54132C32.1069 4.60038 32.498 4.68795 32.8991 4.81014C33.2993 4.93131 33.7025 5.08201 34.121 5.27038C34.5395 5.45875 34.9621 5.67564 35.4111 5.94343C35.8591 6.21021 36.3112 6.5055 36.8132 6.87104C37.3142 7.23761 37.8101 7.62148 38.42 8.1418C39.0299 8.66212 39.2397 8.80467 40.4728 9.99295C41.7058 11.1812 44.0488 13.5018 45.8205 15.2735C47.5923 17.0452 49.9128 19.3882 51.1011 20.6213C52.2894 21.8544 52.4319 22.0641 52.9522 22.674C53.4725 23.284 53.8564 23.7798 54.223 24.2808C54.5885 24.7828 54.8838 25.2349 55.1506 25.6829C55.4184 26.132 55.6353 26.5545 55.8237 26.973C56.012 27.3915 56.1627 27.7947 56.2839 28.1949C56.4061 28.5961 56.4937 28.9871 56.5527 29.3801C56.6128 29.7721 56.6423 30.1581 56.6423 30.547C56.6423 30.936 56.6128 31.3219 56.5527 31.7139C56.4937 32.107 56.4061 32.498 56.2839 32.8991C56.1627 33.2993 56.012 33.7025 55.8237 34.121C55.6353 34.5395 55.4184 34.9621 55.1506 35.4111C54.8838 35.8591 54.5885 36.3112 54.223 36.8132C53.8564 37.3142 53.4725 37.8101 52.9522 38.42C52.4319 39.0299 52.2894 39.2397 51.1011 40.4728C49.9128 41.7058 47.5922 44.0488 45.8205 45.8205ZM30.547 51.1133C30.0002 51.1143 29.4015 51.0858 28.9036 51.0298C28.4057 50.9738 27.9872 50.8893 27.5575 50.7773C27.1268 50.6643 26.7205 50.5248 26.3224 50.3568C25.9253 50.1898 25.5444 49.9943 25.1748 49.7733C24.8062 49.5513 24.4508 49.3019 24.1077 49.028C23.7656 48.753 23.4346 48.4506 23.119 48.1248C22.8033 47.799 22.4999 47.4466 22.2097 47.0709C21.9205 46.6942 21.6456 46.293 21.3849 45.8694C21.1253 45.4448 20.8779 44.9958 20.6467 44.5264C20.4166 44.0559 20.1997 43.5621 19.9991 43.0479C19.7985 42.5316 19.6142 41.995 19.4452 41.437C19.2762 40.879 19.1224 40.2997 18.986 39.6989C18.8516 39.0981 18.7314 38.477 18.6276 37.8315C18.5247 37.1849 18.4382 36.522 18.37 35.8225C18.3007 35.1219 18.2488 34.4407 18.2152 33.6292C18.1806 32.8187 18.1633 31.8463 18.1633 30.9543C18.1633 30.0623 18.1806 29.0899 18.2152 28.2794C18.2488 27.4679 18.3007 26.7867 18.37 26.0861C18.4382 25.3866 18.5247 24.7237 18.6276 24.0772C18.7314 23.4316 18.8516 22.8105 18.986 22.2097C19.1224 21.609 19.2762 21.0296 19.4452 20.4716C19.6142 19.9136 19.7985 19.377 19.9991 18.8607C20.1997 18.3465 20.4166 17.8527 20.6467 17.3823C20.8779 16.9129 21.1253 16.4638 21.3849 16.0392C21.6456 15.6156 21.9205 15.2145 22.2097 14.8377C22.4999 14.462 22.8033 14.1097 23.119 13.7838C23.4346 13.458 23.7656 13.1556 24.1077 12.8807C24.4508 12.6068 24.8062 12.3573 25.1748 12.1353C25.5444 11.9144 25.9253 11.7189 26.3224 11.5519C26.7205 11.3839 27.1268 11.2444 27.5575 11.1313C27.9872 11.0193 28.4057 10.9348 28.9036 10.8788C29.4015 10.8228 30.0002 10.7943 30.547 10.7953C31.0938 10.7943 31.6925 10.8228 32.1904 10.8788C32.6884 10.9348 33.1069 11.0193 33.5365 11.1313C33.9673 11.2444 34.3735 11.3839 34.7717 11.5519C35.1688 11.7189 35.5496 11.9144 35.9192 12.1353C36.2878 12.3573 36.6432 12.6068 36.9863 12.8807C37.3285 13.1556 37.6594 13.458 37.975 13.7838C38.2907 14.1097 38.5941 14.462 38.8843 14.8377C39.1735 15.2145 39.4484 15.6156 39.7091 16.0392C39.9687 16.4638 40.2162 16.9129 40.4473 17.3823C40.6774 17.8527 40.8943 18.3465 41.0949 18.8607C41.2955 19.377 41.4798 19.9136 41.6488 20.4716C41.8178 21.0296 41.9716 21.609 42.108 22.2097C42.2424 22.8105 42.3626 23.4316 42.4665 24.0772C42.5693 24.7237 42.6559 25.3866 42.7241 26.0861C42.7933 26.7867 42.8452 27.4679 42.8788 28.2794C42.9135 29.0899 42.9308 30.0623 42.9308 30.9543C42.9308 31.8463 42.9135 32.8187 42.8788 33.6292C42.8452 34.4407 42.7933 35.1219 42.7241 35.8225C42.6559 36.522 42.5693 37.1849 42.4665 37.8315C42.3626 38.477 42.2425 39.0981 42.108 39.6989C41.9716 40.2997 41.8178 40.879 41.6488 41.437C41.4798 41.995 41.2955 42.5316 41.0949 43.0479C40.8943 43.5621 40.6774 44.0559 40.4473 44.5264C40.2162 44.9958 39.9687 45.4448 39.7091 45.8694C39.4484 46.293 39.1735 46.6942 38.8843 47.0709C38.5941 47.4466 38.2907 47.799 37.975 48.1248C37.6594 48.4506 37.3285 48.753 36.9863 49.028C36.6432 49.3019 36.2878 49.5513 35.9192 49.7733C35.5496 49.9943 35.1688 50.1898 34.7717 50.3568C34.3735 50.5248 33.9673 50.6643 33.5365 50.7773C33.1069 50.8893 32.6884 50.9738 32.1904 51.0298C31.6925 51.0858 31.0938 51.1143 30.547 51.1133Z"/></svg><p class="statement">Build today, to inspire tomorrow.</p></div></div>${pie(T)}</div></section></div>`;
+}
+function guionesVista(){
+  const ps=ordenadas(),T=ps.length+1,usados=[...new Set(ps.map(p=>p.framework).filter(f=>FRAMEWORKS[f]))];
+  const cab=t=>`<div class="top"><span class="s-label">Orpheus Studio · producción</span><span class="s-label s-suave">${t}</span></div>`,pie=n=>`<div class="pie"><span class="cap">Guiones · ${esc(diag().cliente||"")} · uso interno</span><span class="dato">${String(n).padStart(2,"0")} / ${T}</span></div>`;
+  return `<div class="deck vertical">
+  <section class="slide hoja"><div class="in">${cab("Frameworks")}<h1 class="headline">Guiones de ${esc(String(diag().cliente||"").replace(/^\[Ejemplo\]\s*/,""))}</h1>
+    <p class="body">${ps.length} piezas · ${fCorta(ps[0]?.fecha)} a ${fCorta(ps.at(-1)?.fecha)}${c.voz?` · Voz: ${esc(c.voz)}`:""}</p>
+    <div class="fw">${(usados.length?usados:Object.keys(FRAMEWORKS).slice(0,3)).map(f=>`<div class="stack regla" style="gap:6px"><p class="sub">${esc(f)}</p><ol>${FRAMEWORKS[f].map(([p,t,ind])=>`<li><strong>${esc(p)}</strong> <span class="dato">${esc(t)}</span>${ind?`<br><span class="cap">${esc(ind)}</span>`:""}</li>`).join("")}</ol></div>`).join("")}</div>
+    <div class="tabla t-res"><div class="r h"><span class="s-label s-suave">Pieza</span><span class="s-label s-suave">Framework</span><span class="s-label s-suave">Fecha</span><span class="s-label s-suave">Responsable</span><span class="s-label s-suave">Estado</span></div>
+    ${ps.map(p=>`<div class="r"><span class="body">${esc(p.formato)} · ${v(p.titulo)}</span><span class="cap">${esc(p.framework||"—")}</span><span class="cap">${fCorta(p.fecha)}</span><span class="cap">${esc(p.responsable)}</span><span class="cap">${esc(p.estado_prod)}</span></div>`).join("")}</div>${pie(1)}</div></section>
+  ${ps.map((p,n)=>`<section class="slide hoja"><div class="in">${cab(`${fCorta(p.fecha)} · ${esc(p.hora||"")} · ${esc(p.canal)}`)}
+    <div class="stack" style="gap:6px"><p class="s-label s-suave" style="display:flex;gap:8px;align-items:center"><span class="punto" style="background:${colorCamp(p.campana_id)}"></span>${esc(camp(p.campana_id)?.nombre||"")} · ${esc(p.formato)}${p.duracion?" · "+esc(p.duracion):""} · ${esc(p.framework||"sin framework")}</p><h2 class="headline">${v(p.titulo)}</h2></div>
+    <div class="stack regla" style="gap:4px"><p class="s-label s-suave">Gancho</p><p class="cita">${p.gancho?"“"+esc(p.gancho)+"”":`<span class="porDef">[POR DEFINIR]</span>`}</p></div>
+    <div class="tabla t-gui"><div class="r h"><span class="s-label s-suave">Parte</span><span class="s-label s-suave">Tiempo</span><span class="s-label s-suave">Qué se ve</span><span class="s-label s-suave">Qué se oye</span><span class="s-label s-suave">Texto</span></div>
+    ${p.escenas.map(e=>`<div class="r"><span class="body"><strong>${esc(e.parte)}</strong></span><span class="dato">${esc(e.tiempo)}</span><span class="body">${esc(e.visual||"—")}</span><span class="body">${esc(e.audio||"—")}</span><span class="body">${esc(e.texto||"—")}</span></div>`).join("")||`<p class="falta">Sin escenas.</p>`}</div>
+    <div class="g" style="grid-template-columns:1fr 1fr"><div class="stack regla fina" style="gap:4px"><p class="s-label s-suave">Copy</p><p class="body" style="white-space:pre-line">${v(p.copy)}</p>${p.cta?`<p class="cap">CTA: ${esc(p.cta)}</p>`:""}${p.hashtags?`<p class="cap">${esc(p.hashtags)}</p>`:""}</div>
+      <div class="stack regla fina" style="gap:4px"><p class="s-label s-suave">Producción</p><p class="body">${esc(p.responsable)} · ${esc(p.estado_prod)}</p>${grab(p.grabacion_id)||p.entrega_edicion?`<p class="cap">${grab(p.grabacion_id)?`Grabación: ${esc(grabTxt(grab(p.grabacion_id)))} · ${esc(grab(p.grabacion_id).lugar||"")}`:""}${p.entrega_edicion?` · Entrega de edición: ${fCorta(p.entrega_edicion)}`:""}</p>`:""}${p.notas_prod?`<p class="body" style="white-space:pre-line">${esc(p.notas_prod)}</p>`:""}${p.referencias?`<p class="cap" style="word-break:break-all">${esc(p.referencias)}</p>`:""}${p.comentario_cliente?`<p class="cap"><strong>Cliente:</strong> ${esc(p.comentario_cliente)}</p>`:""}</div></div>${pie(n+2)}</div></section>`).join("")}</div>`;
+}
+function mesesCal(){const fs=[...ordenadas().flatMap(p=>[p.fecha,p.entrega_edicion]),...(c.grabaciones||[]).map(g=>g.fecha)].filter(fechaOk).sort();if(!fs.length)return [];const out=[];let [y,m]=fs[0].split("-").map(Number);m--;const [yb,mb]=fs.at(-1).split("-").map(Number);while((y<yb||(y===yb&&m<=mb-1))&&out.length<6){out.push([y,m]);m++;if(m>11){m=0;y++;}}return out;}
+function calendarioVista(){
+  const ms=mesesCal(),gr=(c.grabaciones||[]).filter(g=>fechaOk(g.fecha)).sort((a,b)=>a.fecha.localeCompare(b.fecha)),T=ms.length+2+(gr.length?1:0),pie=n=>`<div class="pie"><span class="cap">Calendario de contenido · ${esc(diag().cliente||"")}</span><span class="dato">${String(n).padStart(2,"0")} / ${T}</span></div>`;
+  const ley=`<div class="leyenda">${c.campanas.map(x=>`<span class="cap"><span class="punto" style="background:${colorCamp(x.id)}"></span>${esc(esPd(x.nombre)?"campaña":x.nombre)}</span>`).join("")}<span class="cap"><span class="punto" style="background:var(--tinta)"></span>grabación</span><span class="cap">┆ entrega de edición</span><span class="cap">✓ aprobada · ↺ con cambios</span></div>`;
+  const grid=(y,m)=>{const pri=`${y}-${String(m+1).padStart(2,"0")}-01`,off=diaSem(pri),dias=new Date(Date.UTC(y,m+1,0)).getUTCDate(),celdas=Math.ceil((off+dias)/7)*7;
+    return `<div class="mes">${DIAS.map(d=>`<div class="dsem">${d}</div>`).join("")}${Array.from({length:celdas},(_,k)=>{const n=k-off+1;if(n<1||n>dias)return `<div class="dia fuera vacio"></div>`;
+      const f=`${y}-${String(m+1).padStart(2,"0")}-${String(n).padStart(2,"0")}`,ps=ordenadas().filter(p=>p.fecha===f),gs=(c.grabaciones||[]).filter(g=>g.fecha===f),es=ordenadas().filter(p=>p.entrega_edicion===f),hay=ps.length+gs.length+es.length;
+      return `<div class="dia${hay?"":" vacio"}"><span class="n">${n}${hay?` · ${DIAS[diaSem(f)]}`:""}</span>${gs.map(g=>`<div class="pz grab"><span><b>Grabación</b> ${esc(g.inicio||"")}${esPd(g.lugar)?"":" · "+esc(g.lugar)}</span></div>`).join("")}${es.map(p=>`<div class="pz ent" style="border-color:${colorCamp(p.campana_id)}"><span>Entrega: ${esc(esPd(p.titulo)?"pieza":p.titulo)}</span></div>`).join("")}${ps.map(p=>`<div class="pz" style="border-color:${colorCamp(p.campana_id)}"><span>${p.aprobacion==="aprobada"?`<b class="ok">✓</b> `:p.aprobacion==="cambios"?`<b>↺</b> `:""}<b>${esc(p.formato)}</b> ${esc(esPd(p.titulo)?"por definir":p.titulo)}</span></div>`).join("")}</div>`;}).join("")}</div>`;};
+  return `<div class="deck">${portada("Calendario de contenido","Calen–","dario",ms.length?ms.map(([y,m])=>nomMes(y,m)).join(" · "):"")}
+  ${ms.map(([y,m],i)=>`<section class="slide"><div class="in">${barra(`${String(i+1).padStart(2,"0")} · ${nomMes(y,m)}`)}<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap"><h2 class="headline">${esc(nomMes(y,m))}</h2>${ley}</div>${grid(y,m)}${pie(i+2)}</div></section>`).join("")||`<section class="slide"><div class="in">${barra("Calendario")}<p class="falta">Pon fecha a las piezas.</p></div></section>`}
+  ${gr.length?`<section class="slide"><div class="in">${barra("Grabación")}${tit("Grabación y entregas","Cuándo grabamos y cuándo entregamos")}
+    <div class="tabla t-grab"><div class="r h"><span class="s-label s-suave">Fecha</span><span class="s-label s-suave">Horario</span><span class="s-label s-suave">Lugar</span><span class="s-label s-suave">Piezas y entrega de edición</span><span class="s-label s-suave">Notas</span></div>
+    ${gr.map(g=>`<div class="r"><span class="sub">${fCorta(g.fecha)}</span><span class="body">${esc(g.inicio||"")}–${esc(g.fin||"")}</span><span class="body">${v(g.lugar)}${g.asisten?`<br><span class="cap">${esc(g.asisten)}</span>`:""}</span><span class="body">${c.piezas.filter(p=>p.grabacion_id===g.id).map(p=>`${esc(esPd(p.titulo)?"pieza":p.titulo)} <span class="dato">→ ${fCorta(p.entrega_edicion)}</span>`).join("<br>")||"—"}</span><span class="cap">${esc(g.notas||"—")}</span></div>`).join("")}</div>
+    <p class="cap">La entrega es el día en que producción entrega la pieza editada para tu aprobación, ${+c.dias_entrega||0} días antes de publicarse.</p>${pie(ms.length+2)}</div></section>`:""}
+  <section class="slide"><div class="in">${barra("Detalle")}${tit("Detalle","Cada publicación")}
+    <div class="tabla t-cal"><div class="r h"><span class="s-label s-suave">Fecha</span><span class="s-label s-suave">Red</span><span class="s-label s-suave">Formato</span><span class="s-label s-suave">Título</span><span class="s-label s-suave">Copy</span><span class="s-label s-suave">Grabación</span><span class="s-label s-suave">Entrega</span><span class="s-label s-suave">Aprobación</span></div>
+    ${ordenadas().map(p=>`<div class="r"><span class="body">${fCorta(p.fecha)} ${esc(p.hora||"")}</span><span class="body">${esc(p.canal)}</span><span class="body">${esc(p.formato)}</span><span class="body">${v(p.titulo)}</span><span class="cap" style="display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${esc(p.copy||"—")}</span><span class="cap">${esc(grabTxt(grab(p.grabacion_id))||"—")}</span><span class="cap">${fCorta(p.entrega_edicion)}</span><span class="cap">${esc(APROB[p.aprobacion]||"pendiente")}</span></div>`).join("")}</div>${pie(T)}</div></section></div>`;
+}
+
+/* ---------- pintar ---------- */
+function pintar(){
+  pintarControles();pintarPortal();
+  if(!curId){$("#vista").innerHTML=`<p class="aviso">Todavía no hay diagnósticos. Llena primero el diagnóstico del cliente.</p>`;return;}
+  $("#pagina").textContent=modo==="ver"&&doc==="guiones"?"@page{size:8.5in 11in;margin:0}":"@page{size:16in 9in;margin:0}";
+  $("#vista").innerHTML=modo==="editar"?editor():doc==="campanas"?campanasVista():doc==="guiones"?guionesVista():calendarioVista();
+}
+function repintar(){const y=window.scrollY;pintar();window.scrollTo(0,y);}
+function abrir(id){curId=id;const g=conts.get(id);
+  if(g){const base=nuevaFicha();c={...base,...clone(g),docs:{...base.docs,...(g.docs||{})}};if(!g.grabaciones)c.grabaciones=[];}else c=ejemplo?ejemploFicha():nuevaFicha();
+  filtroCamp="todas";confirmando=false;envio=null;pintar();}
+
+document.addEventListener("toggle",ev=>{const d=ev.target;if(d.matches?.("details.pieza")){d.open?abiertos.add(d.dataset.pid):abiertos.delete(d.dataset.pid);}},true);
+document.addEventListener("input",ev=>{const t=ev.target,k=t.dataset?.k;if(!k||!c)return;
+  setP(c,k,t.type==="number"?(+t.value||0):t.value);programar();
+  if(t.classList.contains("pd")&&!esPd(t.value))t.classList.remove("pd");});
+document.addEventListener("change",ev=>{const t=ev.target;
+  if(t.dataset?.docAsignado!==undefined&&c){c.docs[doc].asignado=t.value;programar();pintarPortal();return;}
+  const k=t.dataset?.k||"";if(!c)return;
+  if(/^campanas\.\d+\.color$/.test(k)){setP(c,k,+t.value);repintar();return;}
+  if(/^(campanas\.\d+\.nombre|piezas\.\d+\.(campana_id|fecha|formato|titulo|estado_prod|grabacion_id|entrega_edicion)|grabaciones\.\d+\.(fecha|lugar))$/.test(k))repintar();else pintarPortal();});
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-act]");if(!b||b.disabled)return;const a=b.dataset.act,i=+b.dataset.i;
+  if(a==="cliente")abrir(b.dataset.id);
+  else if(a==="doc"){doc=b.dataset.v;confirmando=false;envio=null;pintar();}
+  else if(a==="modo"){modo=b.dataset.v;pintar();}
+  else if(a==="imprimir"){if(modo!=="ver"){modo="ver";pintar();}setTimeout(()=>window.print(),300);}
+  else if(a==="ics")bajar(ics(),`${slug(diag().cliente)}-calendario.ics`,"text/calendar;charset=utf-8");
+  else if(a==="csv")bajar(csv(),`${slug(diag().cliente)}-calendario.csv`,"text/csv;charset=utf-8");
+  else if(a==="filtro"){filtroCamp=b.dataset.v;repintar();}
+  else if(a==="abrir-todo"){c.piezas.forEach(p=>abiertos.add(p.id));repintar();}
+  else if(a==="cerrar-todo"){abiertos.clear();repintar();}
+  else if(a==="estado"){c.docs[doc].estado=b.dataset.v;confirmando=false;envio=null;programar();pintarPortal();}
+  else if(a==="enviar"){if(c.docs[doc].estado==="listo"){if(pendientes().length){envio=`<p class="pend no">No se puede subir como listo con pendientes. Súbelo como revisión.</p>`;pintarPortal();return;}
+      if(DOCS[doc].tipo==="externo"){confirmando=true;envio=null;pintarPortal();}else enviar();}else enviar();}
+  else if(a==="confirmar-no"){confirmando=false;pintarPortal();}
+  else if(a==="confirmar-si"){confirmando=false;enviar();}
+  else if(a==="descargar"){const o=window._ultimoEnvio;if(o)bajar(JSON.stringify(o,null,2),o.archivo_nombre,"application/json");}
+  else if(a==="agregar-camp"){const ini=c.campanas.map(x=>x.fin).filter(fechaOk).sort().at(-1);const f=ini?sumarDias(ini,1):sumarDias(hoyTxt(),7);
+    c.campanas.push({id:"c"+Date.now().toString(36),nombre:"",objetivo:"",segmento:"",etapa:"Atracción",mensaje:"",pilar:"",concepto:"",kpi:"",meta:"",inicio:f,fin:sumarDias(f,27),canales:"",cta:"",presupuesto:0,color:c.campanas.length%6});programar();repintar();}
+  else if(a==="quitar-camp"){if(c.campanas.length<2){$("#estado").textContent="debe quedar al menos una campaña";return;}c.campanas=c.campanas.filter(x=>x.id!==b.dataset.id);c.piezas=c.piezas.filter(p=>p.campana_id!==b.dataset.id);if(filtroCamp===b.dataset.id)filtroCamp="todas";programar();repintar();}
+  else if(a==="agregar-pieza"){const cid=filtroCamp!=="todas"?filtroCamp:c.campanas[0].id,ult=piezasDe(cid).map(p=>p.fecha).filter(fechaOk).sort().at(-1),f=ult?sumarDias(ult,3):(camp(cid).inicio||hoyTxt());
+    const p=nuevaPieza(cid,f);p.titulo="";c.piezas.push(p);abiertos.add(p.id);programar();repintar();}
+  else if(a==="duplicar"){const p={...clone(c.piezas[i]),id:uid(),aprobacion:"pendiente",comentario_cliente:"",estado_prod:"Idea"};p.fecha=fechaOk(p.fecha)?sumarDias(p.fecha,7):p.fecha;c.piezas.push(p);abiertos.add(p.id);programar();repintar();}
+  else if(a==="quitar-pieza"){c.piezas.splice(i,1);programar();repintar();}
+  else if(a==="aplicar-fw"){const p=c.piezas[i],fw=FRAMEWORKS[p.framework];if(!fw){$("#estado").textContent="elige primero un framework";return;}
+    p.escenas=fw.map(([parte,tiempo,ind])=>({parte,tiempo,visual:"",audio:"",texto:"",ind}));programar();repintar();}
+  else if(a==="agregar-grab"){c.grabaciones=c.grabaciones||[];const ult=c.grabaciones.map(g=>g.fecha).filter(fechaOk).sort().at(-1);c.grabaciones.push(nuevaGrab(ult?sumarDias(ult,14):hoyTxt()));programar();repintar();}
+  else if(a==="quitar-grab"){const g=c.grabaciones[i];c.piezas.forEach(p=>{if(p.grabacion_id===g.id)p.grabacion_id="";});c.grabaciones.splice(i,1);programar();repintar();}
+  else if(a==="entregas"){const n=asignarEntregas(b.dataset.v==="vacias");programar();repintar();const s=$("#estado");if(s)s.textContent=`${n} entrega${n===1?"":"s"} calculada${n===1?"":"s"}`;}
+  else if(a==="agregar-escena"){c.piezas[i].escenas.push({parte:"",tiempo:"",visual:"",audio:"",texto:""});programar();repintar();}
+  else if(a==="quitar-escena"){c.piezas[i].escenas.splice(+b.dataset.j,1);programar();repintar();}
+});
+
+(async()=>{
+  pintar();
+  try{
+    const [ds,es,ms,cs]=await Promise.all(["diagnosticos","estrategias","marcas","contenidos"].map(x=>ALMACEN.listar(x)));
+    diags=new Map(ds.map(({id,...d})=>[id,d]));ests=new Map(es.map(({id,...x})=>[id,x]));marcas=new Map(ms.map(({id,...x})=>[id,x]));conts=new Map(cs.map(({id,...x})=>[id,x]));
+    if(!diags.size){ejemplo=true;diags.set("ejemplo",EJEMPLO_D);
+      $("#aviso").innerHTML=`<p class="aviso">Vista de ejemplo: todavía no hay diagnósticos guardados${ALMACEN.modo==="local"?" en este navegador":""}. En cuanto llenes el diagnóstico de un cliente, aparece aquí con su ficha de contenido.</p>`;}
+    const prim=[...diags.entries()].sort((a,b)=>(b[1].actualizado||"").localeCompare(a[1].actualizado||""))[0];
+    abrir(prim[0]);
+  }catch{$("#aviso").innerHTML=`<p class="aviso">No pudimos cargar los datos del sitio. Revisa tu sesión o la conexión y recarga la página.</p>`;}
+})();
+
+/* ---------- impresión: si una lámina no cabe en su hoja, se reduce para que entre completa ---------- */
+function ajustarImpresion(){document.querySelectorAll(".slide").forEach(s=>{const i=s.querySelector(".in");if(!i)return;quitarUno(s,i);
+  const r=s.classList.contains("hoja")?11/8.5:9/16,obj=s.clientWidth*r,h=i.scrollHeight;if(h>obj*1.005){const f=obj/h;i.style.transformOrigin="top center";i.style.transform=`scale(${f})`;s.style.height=s.classList.contains("hoja")?"129.41vw":"56.25vw";s.style.overflow="hidden";}});}
+function quitarUno(s,i){i.style.transform="";i.style.transformOrigin="";s.style.height="";s.style.overflow="";}
+function quitarAjuste(){document.querySelectorAll(".slide").forEach(s=>{const i=s.querySelector(".in");if(i)quitarUno(s,i);});}
+window.addEventListener("beforeprint",ajustarImpresion);window.addEventListener("afterprint",quitarAjuste);
+</script>
+</body>
+</html>

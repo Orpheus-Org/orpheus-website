@@ -1,0 +1,704 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sistema de Marca Orpheus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Syne:wght@700&family=Inter:wght@400;500;600&family=Instrument+Serif:ital@1&family=IBM+Plex+Mono&display=swap">
+<style id="pagina">@page{size:16in 9in;margin:0}</style>
+<style>
+/* Layout: una sola ficha de marca del cliente alimenta tres documentos.
+   Estrategia de marca = láminas 16:9 con la marca de Orpheus Studio.
+   Identidad de marca = hojas carta verticales con la marca del cliente.
+   Manual de marca = láminas 16:9 con la marca del cliente.
+   Todo escala con el ancho (cqw) y se apila en celular. */
+:root{
+  --papel:#FFFFFF; --tinta:#111111; --rojo:#E63323; --lime:#D8EB47; --suave:#6B675F; --suave-t:#8A857C; --linea:#D9D6D0; --campo:#F7F6F3; --fondo:#EFEEEA;
+  --display:"Anton","Impact","Arial Narrow",sans-serif;
+  --ancha:"Syne","Arial Black",sans-serif;
+  --texto:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --serif:"Instrument Serif",Georgia,serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--tinta);font-family:var(--texto);font-size:15px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+.wrap{max-width:1500px;margin:0 auto}
+.label{font-family:var(--ancha);font-weight:700;font-size:11px;letter-spacing:.2em;text-transform:uppercase;line-height:1.3;margin:0}
+.suave{color:var(--suave)}
+.barra-sup{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-block:22px 12px;border-bottom:1px solid var(--tinta)}
+.controles{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-block:14px;border-bottom:1px solid var(--linea)}
+.pill{font:500 14px/1 var(--texto);height:36px;padding:0 16px;border-radius:999px;border:1.5px solid var(--tinta);background:transparent;color:var(--tinta);cursor:pointer;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;text-decoration:none}
+.pill[aria-pressed=true],.pill.prim{background:var(--tinta);color:var(--papel)}
+.pill.chica{height:30px;font-size:13px;padding:0 12px}
+.pill[disabled]{opacity:.45;cursor:not-allowed}
+.sep{flex:1}
+.estado{font-size:13px;color:var(--suave)}
+.estado.err{color:var(--rojo)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--tinta);outline-offset:2px}
+.aviso{border:1px dashed var(--suave);padding:12px 16px;margin-top:14px;font-size:14px;background:var(--papel)}
+.docs{display:flex;flex-wrap:wrap;gap:0;border:1.5px solid var(--tinta);border-radius:999px;overflow:hidden}
+.docs button{font:500 14px/1 var(--texto);height:36px;padding:0 18px;border:0;background:transparent;color:var(--tinta);cursor:pointer}
+.docs button+button{border-left:1.5px solid var(--tinta)}
+.docs button[aria-pressed=true]{background:var(--tinta);color:var(--papel)}
+/* portal */
+.portal{background:var(--papel);margin-top:20px;padding:18px max(16px,2.4vw);display:flex;flex-direction:column;gap:12px;border:1px solid var(--linea)}
+.portal .fila{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.pend{font-size:14px;margin:0}.pend.ok{color:var(--suave)}.pend.no{color:var(--rojo)}
+.pend ul{margin:6px 0 0;padding-left:18px;color:var(--tinta);columns:2 260px}
+.confirmar{border:1.5px solid var(--tinta);padding:14px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+pre.json{white-space:pre-wrap;word-break:break-word;font:12px/1.5 var(--mono);background:var(--campo);padding:12px;max-height:280px;overflow:auto;margin:0}
+/* editor */
+.editor{background:var(--papel);margin-top:20px;padding:28px max(16px,3vw) 40px;display:flex;flex-direction:column;gap:36px}
+.ed-sec h2{font-family:var(--ancha);font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:18px;margin:0;padding-bottom:10px;border-bottom:1.5px solid var(--tinta);display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.ed-sec h2 .n{font:400 13px var(--mono);color:var(--suave);letter-spacing:0}
+.ed-sec h2 .usa{margin-left:auto;font:400 12px var(--texto);letter-spacing:0;text-transform:none;color:var(--suave)}
+.ed-sec .ayuda{color:var(--suave);font-size:14px;margin:10px 0 0;max-width:56em}
+.ed-cuerpo{display:flex;flex-direction:column;gap:18px;margin-top:18px}
+.g2,.g3,.g4,.g6{display:grid;gap:14px 24px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g6{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media (max-width:860px){.g2,.g3,.g4{grid-template-columns:1fr}.g6{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.campo{display:flex;flex-direction:column;gap:6px;min-width:0}
+.campo>span{font-family:var(--ancha);font-weight:700;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--suave)}
+input,textarea,select{font:inherit;color:var(--tinta);background:transparent;border:0;border-bottom:1px solid var(--tinta);border-radius:0;padding:7px 0;width:100%;min-width:0}
+input[type=color]{padding:0;height:36px;border:1px solid var(--linea);cursor:pointer}
+input[type=file]{border:0;font-size:13px}
+textarea{border:1px solid var(--linea);background:var(--campo);padding:10px 12px;min-height:76px;resize:vertical}
+.pd{border-bottom-color:var(--rojo)!important}
+textarea.pd{border-color:var(--rojo)!important}
+.bloque{border-top:1px solid var(--linea);padding-top:14px;display:flex;flex-direction:column;gap:12px}
+.bloque-h{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.quitar{background:none;border:0;color:var(--suave);cursor:pointer;font-size:13px;padding:6px 0;text-decoration:underline;text-underline-offset:3px}
+.quitar:hover{color:var(--rojo)}
+.deriva{background:var(--campo);padding:14px 16px;font-size:14px}
+.mas{align-self:flex-start}
+.hex{display:grid;grid-template-columns:44px 1fr;gap:8px;align-items:end}
+.logo-ed{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media (max-width:860px){.logo-ed{grid-template-columns:1fr}}
+.logo-caja{border:1px solid var(--linea);padding:12px;display:flex;flex-direction:column;gap:10px}
+.logo-prev{height:110px;display:flex;align-items:center;justify-content:center;background:var(--campo)}
+.logo-prev.osc{background:var(--tinta)}
+.logo-prev img{max-width:80%;max-height:80px}
+/* láminas y hojas */
+.deck{display:flex;flex-direction:column;gap:24px;margin-top:24px}
+.slide{background:var(--papel);container-type:inline-size;overflow:hidden;border:1px solid var(--linea);position:relative}
+.slide.oscura{background:var(--tinta);color:var(--papel);border-color:var(--tinta)}
+.in{min-height:56.25cqw;padding:max(20px,5cqw);display:flex;flex-direction:column;gap:max(18px,2.2cqw)}
+.hoja .in{min-height:129.4cqw;padding:max(20px,8cqw) max(20px,8cqw) max(20px,6cqw);gap:max(18px,3.4cqw)}
+.deck.vertical{max-width:900px;margin-inline:auto;width:100%}
+.s-label{font-family:var(--ancha);font-weight:700;font-size:max(11px,.73cqw);letter-spacing:.2em;text-transform:uppercase;line-height:1.2;margin:0}
+.hoja .s-label{font-size:max(10px,1.25cqw)}
+.s-suave{color:var(--suave)}.oscura .s-suave{color:var(--suave-t)}
+.display{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:max(72px,15.6cqw);line-height:.88;letter-spacing:-.01em;margin:0}
+.display .l2{display:block;padding-left:17cqw}
+.headline{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:max(40px,5cqw);line-height:.95;letter-spacing:-.01em;margin:0;text-wrap:balance}
+.h56{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:max(30px,2.9cqw);line-height:1;margin:0}
+.sub{font-family:var(--ancha);font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:max(16px,1.15cqw);line-height:1.2;margin:0}
+.body{font-size:max(15px,1.15cqw);line-height:1.45;margin:0;text-wrap:pretty}
+.cita{font-family:var(--serif);font-style:italic;font-size:max(24px,2.3cqw);line-height:1.12;margin:0;text-wrap:pretty}
+.cap{font-size:max(11px,.63cqw);color:var(--suave)}
+.oscura .cap{color:var(--suave-t)}
+.dato{font-family:var(--mono);font-size:max(12px,.7cqw);color:var(--suave)}
+.num{font-variant-numeric:tabular-nums}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-bottom:max(12px,1.2cqw);border-bottom:1px solid var(--linea)}
+.oscura .top{border-color:rgba(255,255,255,.3)}
+.pie{margin-top:auto;display:flex;justify-content:space-between;gap:16px;padding-top:12px}
+.g{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:max(12px,2.5cqw);row-gap:max(20px,2cqw);align-items:start}
+.c3{grid-column:span 3}.c4{grid-column:span 4}.c5{grid-column:span 5}.c6{grid-column:span 6}.c7{grid-column:span 7}.c8{grid-column:span 8}.c12{grid-column:1/-1}
+.stack{display:flex;flex-direction:column;gap:max(10px,1cqw);min-width:0}
+.regla{border-top:1.5px solid currentColor;padding-top:max(14px,1.1cqw)}
+.regla.fina{border-top:1px solid var(--linea)}
+.logo{height:max(28px,2.5cqw);width:auto;display:block}
+.base{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-top:auto}
+.slogan{font-size:max(20px,1.9cqw);line-height:1.05;letter-spacing:-.03em;margin:0}
+.slogan .acento{color:var(--lime)}
+.statement{font-weight:600;font-size:max(24px,2.1cqw);line-height:1.05;letter-spacing:-.02em;margin:0}
+.tabla{display:flex;flex-direction:column;min-width:0}
+.tabla .r{display:grid;gap:max(10px,1.4cqw);align-items:start;padding-block:max(11px,.95cqw);border-bottom:1px solid var(--linea)}
+.tabla .r.h{border-bottom:1.5px solid currentColor;padding-top:0}
+.t-voz .r{grid-template-columns:minmax(0,1.2fr) minmax(0,2fr) minmax(0,2fr)}
+.t-comp .r{grid-template-columns:minmax(0,1.3fr) minmax(0,3fr)}
+.t-esc .r{grid-template-columns:minmax(0,1fr) minmax(0,.6fr) minmax(0,.6fr) minmax(0,.6fr) minmax(0,3fr);align-items:baseline}
+.t-apl .r{grid-template-columns:minmax(0,1.2fr) minmax(0,3fr)}
+.cierre{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:max(16px,1.7cqw);border-left:1px solid var(--linea);padding-inline:2cqw}
+.isotipo{width:max(64px,5.5cqw);height:auto}
+.porDef{color:var(--rojo)}
+.falta{border:1px dashed var(--suave);padding:max(12px,1cqw);color:var(--suave);font-size:max(13px,.9cqw)}
+.chips{display:flex;flex-wrap:wrap;gap:max(8px,.6cqw)}
+.chip{border:1.5px solid currentColor;border-radius:999px;padding:max(6px,.45cqw) max(12px,1cqw);font-size:max(13px,1cqw);line-height:1}
+.pos{font-size:max(22px,2.6cqw);line-height:1.18;letter-spacing:-.02em;margin:0;font-weight:500;text-wrap:pretty}
+.pos b{font-weight:600;border-bottom:max(2px,.18cqw) solid var(--lime)}
+/* marca del cliente (identidad y manual) */
+.cli{--c1:#111111;--c1t:#FFFFFF;--cf:#FFFFFF;--ct:#111111;--fd:var(--display);--ft:var(--texto)}
+.cli .slide{font-family:var(--ft);color:var(--ct);background:var(--cf)}
+.cli .slide.color{background:var(--c1);color:var(--c1t);border-color:var(--c1)}
+.cli .slide.color .s-suave,.cli .slide.color .cap{color:inherit;opacity:.72}
+.cli .headline,.cli .display,.cli .h56{font-family:var(--fd);text-transform:none;letter-spacing:-.02em}
+.cli .display{font-size:max(56px,10cqw);line-height:.92}
+.hoja .display{font-size:max(48px,13cqw)}
+.hoja .headline{font-size:max(32px,6.4cqw)}
+.hoja .body{font-size:max(14px,1.9cqw)}
+.hoja .cap{font-size:max(11px,1.3cqw)}
+.hoja .dato{font-size:max(11px,1.3cqw)}
+.hoja .sub{font-size:max(14px,1.9cqw)}
+.hoja .cita{font-size:max(20px,3.4cqw)}
+.credito{font-size:max(10px,.6cqw);opacity:.6}
+.hoja .credito{font-size:max(10px,1.1cqw)}
+.logo-cli{display:block;max-width:100%;object-fit:contain}
+.escenario{display:flex;align-items:center;justify-content:center;border:1px solid var(--linea);position:relative;overflow:hidden}
+.paleta{display:grid;gap:max(10px,1.4cqw)}
+.color-ficha{display:flex;flex-direction:column;min-width:0;border:1px solid var(--linea)}
+.color-ficha .mu{aspect-ratio:4/3;display:flex;align-items:flex-end;padding:max(8px,.8cqw);font-weight:600}
+.color-ficha .dt{flex:1;padding:max(8px,.8cqw);display:flex;flex-direction:column;gap:3px;background:var(--papel);color:var(--tinta)}
+.proporcion{display:flex;height:max(14px,1.6cqw);border:1px solid var(--linea)}
+.especimen{font-size:max(56px,7cqw);line-height:1;margin:0}
+.hoja .especimen{font-size:max(48px,11cqw)}
+.mal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:max(12px,1.6cqw)}
+.mal figure{margin:0;display:flex;flex-direction:column;gap:6px}
+.mal .escenario{aspect-ratio:16/10;background:var(--papel)}
+.mal img{max-width:56%;max-height:56%}
+.mal figcaption{display:flex;gap:8px;align-items:baseline}
+.x{color:var(--rojo);font-weight:700}
+.proteccion{outline:max(1px,.1cqw) dashed var(--rojo);outline-offset:max(18px,2.4cqw)}
+.lista-si li,.lista-no li{margin-bottom:max(6px,.5cqw)}
+@media (max-width:760px){
+  .in,.hoja .in{min-height:0}.c3,.c4,.c5,.c6,.c7,.c8{grid-column:1/-1}.display .l2{padding-left:0}
+  .tabla .r{grid-template-columns:1fr!important}.tabla .r.h{display:none}
+  .cierre{border-left:0;border-top:1px solid var(--linea);padding-top:28px}
+  .mal{grid-template-columns:1fr 1fr}
+  .paleta{grid-template-columns:1fr 1fr!important}
+}
+@media print{
+  body{background:#fff;padding:0}.barra-sup,.controles,.editor,.portal,#aviso{display:none!important}
+  .deck{gap:0;margin:0;max-width:none}.slide{border:0;break-after:page}.slide:last-child{break-after:auto}.porDef{color:inherit}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="barra-sup"><span class="label">Orpheus Studio</span><span class="label suave">Sistema de marca · uso interno</span></header>
+  <nav class="controles" id="controles" aria-label="Clientes, documento y vista"></nav>
+  <div id="aviso"></div>
+  <div id="portal"></div>
+  <main id="vista"></main>
+</div>
+
+<script>
+/* =====================================================================
+   CONEXIÓN CON TU SITIO (la misma de los demás documentos)
+   API_URL vacío → modo prueba en este navegador.
+   API_URL lleno → GET {API_URL}/diagnosticos · /estrategias
+                   GET {API_URL}/marcas · PUT {API_URL}/marcas/{id}   (id = id del diagnóstico)
+                   POST {API_URL}/archivos  multipart, campo "archivo" → { url }   (logos)
+   MAKE_WEBHOOK_URL → webhook del portal ("documento.subir", entregables externos).
+   Una sola ficha de marca alimenta tres documentos: estrategia de marca,
+   identidad de marca y manual de marca. Identidad y manual se descargan
+   en PDF y en DESIGN.md.
+   ===================================================================== */
+const API_URL = "";
+const AUTH_HEADERS = {};
+const MAKE_WEBHOOK_URL = "https://hook.us2.make.com/ttwt6o6pcrv75j9w1frbp6n8crqmxwn8";
+const PLANTILLA = "marca-orpheus-sitio.html";
+
+const ALMACEN = API_URL ? {
+  modo:"api",
+  async listar(c){const r=await fetch(`${API_URL}/${c}`,{headers:AUTH_HEADERS});if(!r.ok)throw new Error(r.status);return r.json();},
+  async guardar(c,id,d){const r=await fetch(`${API_URL}/${c}/${encodeURIComponent(id)}`,{method:"PUT",headers:{...AUTH_HEADERS,"Content-Type":"application/json"},body:JSON.stringify(d)});if(!r.ok)throw new Error(r.status);},
+  async subirArchivo(f){const fd=new FormData();fd.append("archivo",f);const r=await fetch(`${API_URL}/archivos`,{method:"POST",headers:AUTH_HEADERS,body:fd});if(!r.ok)throw new Error(r.status);return (await r.json()).url;}
+} : {
+  modo:"local",
+  leer(c){try{return JSON.parse(localStorage.getItem("orpheus-"+c)||"{}");}catch{return {};}},
+  async listar(c){return Object.entries(this.leer(c)).map(([id,d])=>({id,...d}));},
+  async guardar(c,id,d){const o=this.leer(c);o[id]=d;try{localStorage.setItem("orpheus-"+c,JSON.stringify(o));}catch{throw new Error("lleno");}},
+  subirArchivo(f){return new Promise((ok,no)=>{if(f.size>1.5e6)return no(new Error("grande"));const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no(new Error("lectura"));r.readAsDataURL(f);});}
+};
+
+const DOCS={
+  estrategia:{nombre:"Estrategia de marca",titulo:"Brand Strategy",id:"estrategia-marca",corto:"estrategia"},
+  identidad:{nombre:"Identidad de marca",titulo:"Brand Identity",id:"identidad-marca",corto:"identidad"},
+  manual:{nombre:"Manual de marca",titulo:"Brand Manual",id:"manual-marca",corto:"manual"}
+};
+const PERSONAS={ana:{rol:"fundadora",nombre:"Ana Sofía Urrutia"},socio:{rol:"cofundador",nombre:"Daniel Colin"},prod:{rol:"produccion",nombre:"Renzu Media"}};
+const ARQUETIPOS=["","Creador","Explorador","Sabio","Héroe","Rebelde","Mago","Gobernante","Cuidador","Inocente","Amante","Bufón","Persona común"];
+const ROLES_COLOR=["Principal","Secundario","Acento","Fondo","Texto","Apoyo"];
+const ROLES_TIPO=["Títulos","Texto","Apoyo"];
+const PD="[POR DEFINIR";
+const EJEMPLO_D={cliente:"[Ejemplo] Panadería La Espiga",giro:"Panadería artesanal",ciudad:"Querétaro",fecha:"2026-10-30",resumen:"El pan es bueno y los clientes regresan, pero las ventas dependen de recomendaciones y los pedidos por WhatsApp se pierden.",actualizado:"2026-10-30T22:00:00Z"};
+const EJEMPLO_M={proposito:"Que el pan del día vuelva a ser un momento de la casa.",vision:"Ser la panadería de barrio que todo Querétaro conoce por nombre.",mision:"Hornear todos los días con masa madre y recetas propias, y llevar el pan caliente a la puerta.",
+  valores:[{nombre:"Oficio",como:"Cada pieza se hace a mano y se hornea el mismo día."},{nombre:"Cercanía",como:"Conocemos a nuestros clientes por su nombre y su pan favorito."},{nombre:"Constancia",como:"El mismo sabor todos los días, a la misma hora."}],
+  audiencia:[{nombre:"Familias del barrio",quien:"Mamás y papás de 30 a 50 años en Juriquilla y El Refugio",necesita:"Pan fresco para el desayuno sin salir de casa"}],
+  posicionamiento:{para:"familias que quieren pan de verdad en su mesa",categoria:"una panadería artesanal de barrio",beneficio:"lleva pan de masa madre recién horneado a tu puerta",porque:"horneamos cada mañana con recetas propias y repartimos antes de las 8"},
+  propuesta_valor:"Pan de masa madre recién horneado, en tu puerta antes del desayuno.",arquetipo:"Cuidador",rasgos:"Cálida, honesta, constante, sencilla",es:"Cercana, clara, con olor a casa",no_es:"Gourmet inalcanzable, fría, de cadena",
+  voz:[{principio:"Hablamos como vecinos",si:"¿Te apartamos tu concha de siempre?",no:"Estimado cliente, le informamos…"},{principio:"Contamos el oficio",si:"Esta masa reposó 18 horas.",no:"Producto premium de alta calidad."}],
+  tagline:"Pan de casa, todos los días.",pilares:[{titulo:"El oficio",mensaje:"Cómo y quién hace el pan."},{titulo:"El barrio",mensaje:"Las personas que lo comen."},{titulo:"El ritual",mensaje:"El desayuno como momento de la casa."}],
+  historia:"La Espiga empezó en 2014 en una cocina de Juriquilla con una receta de la abuela y un horno de piso.",
+  concepto:"Una espiga que también es una sonrisa: el trigo y la gente que lo comparte.",
+  colores:[{nombre:"Trigo",hex:"#E3A848",rol:"Principal",uso:"Portadas, empaques y botones",pantone:"",pct:50},{nombre:"Horno",hex:"#5A2E1A",rol:"Texto",uso:"Textos y logo sobre fondos claros",pantone:"",pct:20},{nombre:"Harina",hex:"#FAF6EE",rol:"Fondo",uso:"Fondos de piezas y web",pct:25},{nombre:"Jamaica",hex:"#B8324F",rol:"Acento",uso:"Promociones y detalles",pct:5}],
+  tipos:[{rol:"Títulos",familia:"Fraunces",pesos:"600",uso:"Titulares y nombre de productos",fuente:"Google Fonts"},{rol:"Texto",familia:"Inter",pesos:"400, 600",uso:"Textos, precios y menús",fuente:"Google Fonts"}]};
+
+let diags=new Map(), ests=new Map(), marcas=new Map(), curId=null, m=null, doc="estrategia", modo="editar", timer=null, guardando=false, pendiente=false, ejemplo=false, confirmando=false, envio=null;
+{const q=new URLSearchParams(location.search).get("doc");if(q&&DOCS[q])doc=q;}
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const clone=o=>JSON.parse(JSON.stringify(o));
+const fechaLarga=f=>{if(!f)return "";try{return new Date(f+"T12:00:00").toLocaleDateString("es-MX",{day:"numeric",month:"long",year:"numeric"});}catch{return f;}};
+const slug=s=>String(s||"cliente").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/\[.*?\]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"cliente";
+const ahoraMX=()=>new Date(Date.now()-6*3600e3).toISOString().slice(0,19)+"-06:00";
+const esPd=v=>v==null||String(v).trim()===""||String(v).includes(PD);
+const diag=()=>diags.get(curId)||{};
+const nombreCli=()=>String(diag().cliente||"").replace(/^\[Ejemplo\]\s*/,"")||"la marca";
+const pd=t=>`${PD}: ${t}]`;
+
+/* ---------- color ---------- */
+const hexOk=h=>/^#[0-9a-f]{6}$/i.test(String(h||"").trim());
+const rgb=h=>{h=h.replace("#","");return [0,2,4].map(i=>parseInt(h.slice(i,i+2),16));};
+const lum=h=>{const [r,g,b]=rgb(h).map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4);});return .2126*r+.7152*g+.0722*b;};
+const contraste=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);};
+const nivel=r=>r>=7?"AAA":r>=4.5?"AA":r>=3?"AA grande":"no pasa";
+const sobre=h=>hexOk(h)&&contraste(h,"#FFFFFF")>=contraste(h,"#111111")?"#FFFFFF":"#111111";
+const colores=()=>(m.colores||[]).filter(c=>hexOk(c.hex));
+const colorRol=(r,def)=>(colores().find(c=>c.rol===r)||{}).hex||def;
+const tipoRol=r=>(m.tipos||[]).find(t=>t.rol===r&&!esPd(t.familia));
+
+/* ---------- datos ---------- */
+function estadoDoc(){return {estado:"borrador",version:1,enviado_v:0,asignado:"ana"};}
+function nuevaMarca(){
+  const d=diag(),em=ests.get(curId)||{};
+  const segs=(em.segmentos||[]).filter(s=>!esPd(s.nombre));
+  return {docs:{estrategia:estadoDoc(),identidad:estadoDoc(),manual:estadoDoc()},autor:"Ana Sofía Urrutia",fecha:new Date().toISOString().slice(0,10),version_marca:"1.0",
+    proposito:pd("por qué existe la marca, más allá de vender"),vision:"",mision:"",historia:"",
+    valores:[1,2,3].map(n=>({nombre:pd(`valor ${n}`),como:""})),
+    audiencia:segs.length?segs.map(s=>({nombre:s.nombre,quien:esPd(s.quien)?"":s.quien,necesita:esPd(s.dolor)?"":s.dolor})):[{nombre:pd("segmento principal"),quien:"",necesita:""}],
+    posicionamiento:{para:pd("a quién le hablamos"),categoria:pd(d.giro?`categoría con artículo, p. ej. “una ${String(d.giro).toLowerCase()}”`:"en qué categoría compite, con artículo"),beneficio:pd("qué le resolvemos"),porque:pd("la razón para creernos")},
+    propuesta_valor:esPd(em.propuesta_valor)?pd("propuesta de valor en una frase"):em.propuesta_valor,
+    competidores:(em.competidores||[]).filter(c=>!esPd(c.nombre)).map(c=>({nombre:c.nombre,espacio:c.espacio||""})),
+    arquetipo:"",rasgos:pd("tres a cinco rasgos de personalidad"),es:"",no_es:"",
+    voz:[{principio:pd("principio de voz"),si:"",no:""}],
+    tagline:esPd(em.mensaje)?pd("frase de marca"):em.mensaje,pilares:[1,2,3].map(n=>({titulo:pd(`pilar ${n}`),mensaje:""})),
+    concepto:pd("la idea detrás del logo y la identidad"),
+    logos:{principal:{src:"",nombre:""},negativo:{src:"",nombre:""},isotipo:{src:"",nombre:""}},logo_desc:"",
+    proteccion:"La altura de la primera letra del logo, en los cuatro lados.",min_digital:"120 px de ancho",min_impreso:"25 mm de ancho",
+    incorrectos:"",
+    colores:[{nombre:pd("color principal"),hex:"",rol:"Principal",uso:"",pantone:"",pct:60},{nombre:pd("color de texto"),hex:"",rol:"Texto",uso:"",pantone:"",pct:30},{nombre:pd("color de acento"),hex:"",rol:"Acento",uso:"",pantone:"",pct:10}],
+    tipos:[{rol:"Títulos",familia:pd("tipografía de títulos"),pesos:"",uso:"",fuente:"Google Fonts"},{rol:"Texto",familia:pd("tipografía de texto"),pesos:"",uso:"",fuente:"Google Fonts"}],
+    escala:[{nivel:"Display",tam:64,inter:1.0,peso:"Títulos"},{nivel:"Título 1",tam:40,inter:1.1,peso:"Títulos"},{nivel:"Título 2",tam:28,inter:1.2,peso:"Títulos"},{nivel:"Cuerpo",tam:16,inter:1.5,peso:"Texto"},{nivel:"Pie",tam:12,inter:1.4,peso:"Texto"}],
+    graficos:"",foto_estilo:"",foto_si:"",foto_no:"",iconos:"",
+    reticula:"12 columnas en horizontal, 6 en vertical. Medianil del 2 % del ancho.",margenes:"5 % del ancho de la pieza en los cuatro lados.",movimiento:"",
+    aplicaciones:[{pieza:"Redes sociales",nota:""},{pieza:"Papelería",nota:""},{pieza:"Empaque",nota:""}],
+    reglas_si:"",reglas_no:"",contacto:"Ana Sofía Urrutia · Orpheus Studio",
+    pasos:"Validamos esta estrategia contigo.\nDiseñamos la identidad a partir de estas decisiones.\nEntregamos el manual de marca y los archivos finales.",
+    notas:"",actualizado:new Date().toISOString()};
+}
+
+function pendientes(dc=doc){
+  const p=[],chk=(v,n)=>{if(esPd(v))p.push(n);};
+  const est=()=>{chk(m.proposito,"Propósito");if(!m.valores.some(x=>!esPd(x.nombre)))p.push("Al menos un valor");
+    ["para","categoria","beneficio","porque"].forEach(k=>chk(m.posicionamiento[k],{para:"Posicionamiento: para quién",categoria:"Posicionamiento: categoría",beneficio:"Posicionamiento: beneficio",porque:"Posicionamiento: razón para creer"}[k]));
+    chk(m.propuesta_valor,"Propuesta de valor");chk(m.rasgos,"Rasgos de personalidad");
+    if(!m.voz.some(x=>!esPd(x.principio)))p.push("Al menos un principio de voz");chk(m.tagline,"Frase de marca");};
+  const ide=()=>{chk(m.concepto,"Concepto de la identidad");if(!m.logos.principal.src)p.push("Logo principal");
+    if(!colores().length)p.push("Al menos un color con HEX válido");m.colores.forEach((c,i)=>{if(esPd(c.nombre))p.push(`Nombre del color ${i+1}`);else if(!hexOk(c.hex))p.push(`HEX de ${c.nombre}`);});
+    if(!tipoRol("Títulos"))p.push("Tipografía de títulos");if(!tipoRol("Texto"))p.push("Tipografía de texto");};
+  if(dc==="estrategia")est();
+  if(dc==="identidad"){ide();chk(m.tagline,"Frase de marca");chk(m.rasgos,"Rasgos de personalidad");}
+  if(dc==="manual"){est();ide();if(!m.logos.negativo.src)p.push("Logo para fondos oscuros");chk(m.proteccion,"Área de protección del logo");chk(m.min_digital,"Tamaño mínimo digital");chk(m.min_impreso,"Tamaño mínimo impreso");}
+  return [...new Set(p)];
+}
+
+/* ---------- guardado ---------- */
+function programar(){if(ejemplo)return;const s=m.docs[doc];if(s.enviado_v&&s.enviado_v===s.version)s.version++;const t=$("#estado");if(t){t.textContent="cambios sin guardar";t.className="estado";}clearTimeout(timer);timer=setTimeout(guardar,800);}
+async function guardar(){if(guardando){pendiente=true;return;}guardando=true;
+  try{m.actualizado=new Date().toISOString();await ALMACEN.guardar("marcas",curId,clone(m));marcas.set(curId,clone(m));const s=$("#estado");if(s){s.textContent=ALMACEN.modo==="local"?"guardado en este navegador":"guardado";s.className="estado";}}
+  catch{const s=$("#estado");if(s){s.textContent="no se pudo guardar; revisa la conexión o el tamaño de los logos";s.className="estado err";}}
+  finally{guardando=false;if(pendiente){pendiente=false;guardar();}}}
+
+/* ---------- fuentes del cliente ---------- */
+const cargadas=new Set();
+function cargarFuentes(){
+  (m.tipos||[]).forEach(t=>{const f=String(t.familia||"").trim();if(esPd(f)||!f||cargadas.has(f)||!/google/i.test(t.fuente||""))return;cargadas.add(f);
+    const l=document.createElement("link");l.rel="stylesheet";l.href=`https://fonts.googleapis.com/css2?family=${encodeURIComponent(f).replace(/%20/g,"+")}:wght@400;500;600;700&display=swap`;document.head.appendChild(l);});
+}
+function varsCliente(){
+  const c1=colorRol("Principal",colores()[0]?.hex||"#111111"),cf=colorRol("Fondo","#FFFFFF"),ct=colorRol("Texto",sobre(cf));
+  const fd=tipoRol("Títulos"),ft=tipoRol("Texto");
+  return `--c1:${c1};--c1t:${sobre(c1)};--cf:${cf};--ct:${ct};${fd?`--fd:"${fd.familia.replace(/"/g,"")}",var(--display);`:""}${ft?`--ft:"${ft.familia.replace(/"/g,"")}",var(--texto);`:""}`;
+}
+
+/* ---------- DESIGN.md ---------- */
+const q=v=>JSON.stringify(String(v));
+function yaml(o,ind=""){let s="";
+  for(const [k,v] of Object.entries(o)){
+    if(v==null||v===""||(Array.isArray(v)&&!v.length))continue;
+    if(Array.isArray(v)){s+=`${ind}${k}:\n`;v.forEach(x=>{if(x&&typeof x==="object"){const inner=yaml(x,ind+"    ");if(inner)s+=`${ind}  - `+inner.slice(ind.length+4);}else s+=`${ind}  - ${typeof x==="number"?x:q(x)}\n`;});}
+    else if(typeof v==="object"){const inner=yaml(v,ind+"  ");if(inner)s+=`${ind}${k}:\n${inner}`;}
+    else s+=`${ind}${k}: ${typeof v==="number"?v:q(v)}\n`;
+  }return s;}
+const lista=t=>String(t||"").split(/\n|,/).map(x=>x.trim()).filter(Boolean);
+const md=v=>esPd(v)?(v&&String(v).trim()?String(v):"[POR DEFINIR]"):String(v);
+const archivoLogo=k=>{const l=m.logos[k];if(!l.src)return null;return l.src.startsWith("data:")?(l.nombre||`logo-${k}`):l.src;};
+function posicionamientoTxt(){const p=m.posicionamiento;return `Para ${md(p.para)}, ${nombreCli()} es ${md(p.categoria)} que ${md(p.beneficio)}, porque ${md(p.porque)}.`;}
+function designMd(dc){
+  const completo=dc==="manual",d=diag();
+  const fm={name:nombreCli(),document:DOCS[dc].nombre,version:m.version_marca||"1.0",updated:new Date().toISOString().slice(0,10),made_by:"Orpheus Studio",template:PLANTILLA,
+    brand:{tagline:md(m.tagline),purpose:completo?md(m.proposito):undefined,positioning:posicionamientoTxt(),value_proposition:md(m.propuesta_valor),archetype:m.arquetipo||undefined,
+      personality:lista(m.rasgos).filter(x=>!esPd(x)),is:lista(m.es),is_not:lista(m.no_es),
+      tone_of_voice:m.voz.filter(v=>!esPd(v.principio)).map(v=>({principle:v.principio,do:v.si||undefined,dont:v.no||undefined})),
+      values:completo?m.valores.filter(v=>!esPd(v.nombre)).map(v=>({name:v.nombre,how:v.como||undefined})):undefined},
+    colors:Object.fromEntries(m.colores.filter(c=>!esPd(c.nombre)).map(c=>[slug(c.rol+"-"+c.nombre),{name:c.nombre,hex:hexOk(c.hex)?c.hex.toUpperCase():"[POR DEFINIR]",role:c.rol,usage:c.uso||undefined,
+      pantone:c.pantone||undefined,proportion:completo&&+c.pct?+c.pct:undefined,
+      contrast_on_white:hexOk(c.hex)?+contraste(c.hex,"#FFFFFF").toFixed(2):undefined,contrast_on_black:hexOk(c.hex)?+contraste(c.hex,"#111111").toFixed(2):undefined,text_on_color:hexOk(c.hex)?sobre(c.hex):undefined}])),
+    typography:Object.fromEntries(m.tipos.map(t=>[slug(t.rol),{family:md(t.familia),weights:t.pesos||undefined,usage:t.uso||undefined,source:t.fuente||undefined}])),
+    type_scale:completo?m.escala.map(x=>({level:x.nivel,size_px:+x.tam||undefined,line_height:+x.inter||undefined,font:slug(x.peso)})):undefined,
+    logo:{concept:md(m.concepto),files:{primary:archivoLogo("principal")||"[POR DEFINIR]",on_dark:archivoLogo("negativo")||undefined,symbol:archivoLogo("isotipo")||undefined},
+      clear_space:completo?m.proteccion:undefined,min_size:completo?{digital:m.min_digital,print:m.min_impreso}:undefined},
+    layout:completo?{grid:m.reticula||undefined,margins:m.margenes||undefined}:undefined,
+    motion:completo&&m.movimiento?m.movimiento:undefined};
+  const tabla=(cab,filas)=>filas.length?`| ${cab.join(" | ")} |\n|${cab.map(()=>"---").join("|")}|\n`+filas.map(f=>`| ${f.map(x=>String(x??"").replace(/\|/g,"/").replace(/\n/g," ")).join(" | ")} |`).join("\n")+"\n":"_Sin datos._\n";
+  const cs=m.colores.filter(c=>!esPd(c.nombre));
+  let s=`---\n${yaml(JSON.parse(JSON.stringify(fm)))}---\n\n# ${nombreCli()} · ${DOCS[dc].nombre}\n\n`;
+  s+=`> Archivo de diseño generado por Orpheus Studio. Los tokens del encabezado son la fuente de verdad: úsalos para diseñar en Claude Design, Figma o código. Lo marcado como [POR DEFINIR] todavía no está decidido.\n\n`;
+  s+=`## 1. Resumen\n\n${md(m.concepto)}\n\n**Frase de marca:** ${md(m.tagline)}\n\n**Posicionamiento:** ${posicionamientoTxt()}\n\n`;
+  if(completo)s+=`**Propósito:** ${md(m.proposito)}\n\n${m.vision?`**Visión:** ${m.vision}\n\n`:""}${m.mision?`**Misión:** ${m.mision}\n\n`:""}`;
+  s+=`## 2. Personalidad y voz\n\n${m.arquetipo?`Arquetipo: **${m.arquetipo}**. `:""}Rasgos: ${md(m.rasgos)}.\n\n${m.es?`- Es: ${m.es}\n`:""}${m.no_es?`- No es: ${m.no_es}\n`:""}\n`;
+  s+=tabla(["Principio","Así sí","Así no"],m.voz.filter(v=>!esPd(v.principio)).map(v=>[v.principio,v.si,v.no]))+"\n";
+  s+=`## 3. Logo\n\n${m.logo_desc||md(m.concepto)}\n\n- Principal: ${archivoLogo("principal")||"[POR DEFINIR]"}\n- Para fondos oscuros: ${archivoLogo("negativo")||(completo?"[POR DEFINIR]":"—")}\n- Isotipo: ${archivoLogo("isotipo")||"—"}\n`;
+  if(completo)s+=`- Área de protección: ${md(m.proteccion)}\n- Tamaño mínimo: ${md(m.min_digital)} en digital, ${md(m.min_impreso)} impreso.\n- Usos incorrectos: no estirarlo, no girarlo, no cambiar sus colores, no agregarle sombras ni efectos, no ponerlo sobre fondos sin contraste${lista(m.incorrectos).length?", "+lista(m.incorrectos).join(", ").toLowerCase():""}.\n`;
+  s+=`\n## 4. Color\n\n`+tabla(["Rol","Nombre","HEX","RGB","Pantone","Uso","Contraste sobre blanco"].concat(completo?["Proporción"]:[]),cs.map(c=>[c.rol,c.nombre,hexOk(c.hex)?c.hex.toUpperCase():"[POR DEFINIR]",hexOk(c.hex)?rgb(c.hex).join(", "):"",c.pantone||"",c.uso||"",hexOk(c.hex)?`${contraste(c.hex,"#FFFFFF").toFixed(2)}:1 (${nivel(contraste(c.hex,"#FFFFFF"))})`:""].concat(completo?[(+c.pct||0)+" %"]:[])));
+  s+=`\n## 5. Tipografía\n\n`+tabla(["Rol","Familia","Pesos","Uso","Fuente"],m.tipos.map(t=>[t.rol,md(t.familia),t.pesos,t.uso,t.fuente]));
+  if(completo)s+=`\n### Escala\n\n`+tabla(["Nivel","Tamaño","Interlineado","Tipografía"],m.escala.map(x=>[x.nivel,x.tam+" px",x.inter,x.peso]));
+  s+=`\n## 6. Lenguaje gráfico\n\n${m.graficos||"[POR DEFINIR]"}\n${m.iconos?`\nIconos: ${m.iconos}\n`:""}\n## 7. Fotografía\n\n${m.foto_estilo||"[POR DEFINIR]"}\n\n${m.foto_si?`- Sí: ${m.foto_si}\n`:""}${m.foto_no?`- No: ${m.foto_no}\n`:""}`;
+  if(completo){
+    s+=`\n## 8. Layout\n\n- Retícula: ${m.reticula||"[POR DEFINIR]"}\n- Márgenes: ${m.margenes||"[POR DEFINIR]"}\n\n## 9. Movimiento\n\n${m.movimiento||"[POR DEFINIR]"}\n\n## 10. Aplicaciones\n\n`+tabla(["Pieza","Indicaciones"],m.aplicaciones.filter(a=>a.pieza).map(a=>[a.pieza,a.nota]));
+    s+=`\n## 11. Reglas\n\n### Sí\n\n${lista(m.reglas_si).map(x=>"- "+x).join("\n")||"[POR DEFINIR]"}\n\n### No\n\n${lista(m.reglas_no).map(x=>"- "+x).join("\n")||"[POR DEFINIR]"}\n`;
+  }
+  const p=pendientes(dc);
+  s+=`\n## ${completo?12:8}. Por definir\n\n${p.length?p.map(x=>"- "+x).join("\n"):"Nada pendiente."}\n\n---\n${d.cliente?`Cliente: ${nombreCli()} · `:""}Hecho por Orpheus Studio · ${fechaLarga(new Date().toISOString().slice(0,10))}\n`;
+  return s;
+}
+function bajar(texto,nombre,tipo){try{const b=new Blob([texto],{type:tipo});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=nombre;document.body.appendChild(a);a.click();a.remove();}catch{}}
+const nombreMd=dc=>`DESIGN-${slug(diag().cliente)}${dc==="manual"?"-manual":""}.md`;
+
+/* ---------- controles y portal ---------- */
+function pintarControles(){
+  const items=[...diags.entries()].sort((a,b)=>(b[1].actualizado||"").localeCompare(a[1].actualizado||""));
+  $("#controles").innerHTML=items.map(([id,d])=>`<button class="pill" data-act="cliente" data-id="${esc(id)}" aria-pressed="${id===curId}">${esc(d.cliente||"sin nombre")}</button>`).join("")+
+   `<span class="sep"></span><div class="docs" role="group" aria-label="Documento">${Object.entries(DOCS).map(([k,v])=>`<button data-act="doc" data-v="${k}" aria-pressed="${doc===k}">${v.corto}</button>`).join("")}</div>
+   <button class="pill chica" data-act="modo" data-v="editar" aria-pressed="${modo==="editar"}">editar</button><button class="pill chica" data-act="modo" data-v="ver" aria-pressed="${modo==="ver"}">ver documento</button>
+   <button class="pill chica" data-act="imprimir">guardar PDF</button>${doc!=="estrategia"?`<button class="pill chica" data-act="md">descargar DESIGN.md</button>`:""}<span class="estado" id="estado">${ejemplo?"ejemplo · no se guarda":""}</span>`;
+}
+function pintarPortal(){
+  if(!m){$("#portal").innerHTML="";return;}
+  const s=m.docs[doc],p=pendientes(),est=[["borrador","borrador"],["revision","revisión"],["listo","listo para entregar"]];
+  let h=`<section class="portal" aria-label="Subir al portal"><div class="fila"><span class="label">Subir al portal · ${DOCS[doc].nombre}</span><span class="label suave">versión ${s.version}${s.enviado_v?` · última enviada: v${s.enviado_v}`:""}</span></div>
+   <div class="fila">${est.map(([v,t])=>`<button class="pill chica" data-act="estado" data-v="${v}" aria-pressed="${s.estado===v}" ${v==="listo"&&p.length?"disabled":""}>${t}</button>`).join("")}
+   <label class="campo" style="flex-direction:row;align-items:center;gap:10px"><span>Lo llena</span><select data-doc-asignado style="width:auto">${Object.entries(PERSONAS).map(([k,v])=>`<option value="${k}" ${s.asignado===k?"selected":""}>${v.rol}</option>`).join("")}</select></label>
+   <span class="sep"></span><button class="pill prim" data-act="enviar">subir como ${est.find(x=>x[0]===s.estado)[1]}</button></div>
+   ${p.length?`<div class="pend no">Faltan ${p.length} datos para marcarlo como listo:<ul>${p.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:`<p class="pend ok">Sin pendientes. Puede subirse como listo.</p>`}`;
+  if(confirmando)h+=`<div class="confirmar"><span>Esto lo va a ver ${esc(diag().cliente||"el cliente")} en su portal y le llega un aviso. ¿Lo envío?</span><span class="sep"></span><button class="pill chica" data-act="confirmar-no">cancelar</button><button class="pill chica prim" data-act="confirmar-si">sí, enviar</button></div>`;
+  if(envio)h+=envio;
+  $("#portal").innerHTML=h+`</section>`;
+}
+const CAMPOS={
+  estrategia:["proposito","vision","mision","historia","valores","audiencia","posicionamiento","propuesta_valor","competidores","arquetipo","rasgos","es","no_es","voz","tagline","pilares","pasos"],
+  identidad:["concepto","logos","logo_desc","colores","tipos","graficos","foto_estilo","foto_si","foto_no","iconos","tagline","rasgos","arquetipo","voz","posicionamiento","propuesta_valor"],
+  manual:null
+};
+function sinDataUrl(o){return JSON.parse(JSON.stringify(o,(k,v)=>typeof v==="string"&&v.startsWith("data:")?"(archivo en el navegador; se sube con /archivos al conectar el sitio)":v));}
+function armarEnvio(){
+  const d=diag(),cid=slug(d.cliente),s=m.docs[doc],per=PERSONAS[s.asignado]||PERSONAS.ana,D=DOCS[doc];
+  const base=CAMPOS[doc]?Object.fromEntries(CAMPOS[doc].map(k=>[k,m[k]])):Object.fromEntries(Object.entries(m).filter(([k])=>!["docs","notas","actualizado","pasos"].includes(k)));
+  const contenido={...sinDataUrl(base),cliente:d.cliente||null,version_marca:m.version_marca,posicionamiento_frase:posicionamientoTxt()};
+  if(doc!=="estrategia"){contenido.design_md=designMd(doc);contenido.design_md_nombre=nombreMd(doc);}
+  const campos=Object.keys(contenido);
+  return {evento:"documento.subir",id_envio:`${cid}-${D.id}-v${s.version}-${s.estado}`,estado:s.estado,cliente_id:cid,cliente:d.cliente||"",
+    documento_id:D.id,titulo:D.titulo,plantilla:PLANTILLA,tipo:"externo",destino:"entregables",visible_cliente:s.estado==="listo",
+    publicar_cliente:s.estado==="listo"?{titulo:D.nombre,destino:"entregables",campos}:null,
+    asignado:s.asignado,rol:per.rol,autor:m.autor||per.nombre,revisor:s.estado==="revision"?(s.asignado==="ana"?"socio":"ana"):null,
+    version:s.version,fecha:ahoraMX(),pendientes:pendientes(),contenido,archivo_nombre:`${cid}-${D.id}-v${s.version}-${s.estado}.json`};
+}
+async function enviar(){
+  const obj=armarEnvio();window._ultimoEnvio=obj;
+  if(!MAKE_WEBHOOK_URL){envio=`<p class="pend no">Todavía no hay webhook de Make configurado (MAKE_WEBHOOK_URL), así que no se envió. Este es el envío que recibiría Make:</p><pre class="json">${esc(JSON.stringify(obj,null,2))}</pre><div class="fila"><button class="pill chica" data-act="descargar">descargar JSON</button></div>`;pintarPortal();return;}
+  envio=`<p class="pend ok">Enviando…</p>`;pintarPortal();
+  try{const r=await fetch(MAKE_WEBHOOK_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(obj)});const t=await r.text();if(!r.ok)throw new Error(t||("error "+r.status));
+    m.docs[doc].enviado_v=m.docs[doc].version;await guardar();
+    envio=`<p class="pend ok">Subí ${DOCS[doc].nombre.toLowerCase()} como ${obj.estado==="revision"?"revisión":obj.estado} (v${obj.version}). ${{borrador:"Queda como borrador; no avisa a nadie.",revision:`Make crea la tarea de revisión para ${obj.revisor==="ana"?"Ana Sofía":"Daniel Colin"}.`,listo:`Make lo publica en Entregables del portal de ${esc(obj.cliente)} y le avisa.`}[obj.estado]}</p>`;}
+  catch(err){envio=`<p class="pend no">Make no recibió el envío: ${esc(err.message||"sin respuesta")}. No se reenvió.</p><div class="fila"><button class="pill chica" data-act="descargar">descargar JSON</button></div>`;}
+  pintarPortal();
+}
+
+/* ---------- editor ---------- */
+function getP(o,p){return p.split(".").reduce((a,k)=>a==null?undefined:a[k],o);}
+function setP(o,p,v){const ks=p.split(".");let a=o;for(let i=0;i<ks.length-1;i++)a=a[ks[i]];a[ks.at(-1)]=v;}
+const campo=(k,lab,type="text",req=false,ph="")=>{const v=getP(m,k);return `<label class="campo"><span>${esc(lab)}</span><input type="${type}" data-k="${k}" value="${esc(v)}" placeholder="${esc(ph)}" class="${req&&esPd(v)?"pd":""}"></label>`;};
+const area=(k,lab,req=false,ph="")=>{const v=getP(m,k);return `<label class="campo"><span>${esc(lab)}</span><textarea data-k="${k}" placeholder="${esc(ph)}" class="${req&&esPd(v)?"pd":""}">${esc(v)}</textarea></label>`;};
+const sel=(k,lab,ops)=>`<label class="campo"><span>${esc(lab)}</span><select data-k="${k}">${ops.map(o=>`<option value="${esc(o)}" ${getP(m,k)===o?"selected":""}>${esc(o||"—")}</option>`).join("")}</select></label>`;
+const quitar=(l,i)=>`<button class="quitar" data-act="quitar" data-l="${l}" data-i="${i}">quitar</button>`;
+const mas=(l,t)=>`<button class="pill chica mas" data-act="agregar" data-l="${l}">+ ${t}</button>`;
+const USA={E:"estrategia",I:"identidad",M:"manual"};
+let nSec=0;
+const sec=(usa,t,ayuda,body)=>{if(!usa.includes({estrategia:"E",identidad:"I",manual:"M"}[doc]))return "";nSec++;
+  return `<section class="ed-sec"><h2><span class="n">${String(nSec).padStart(2,"0")}</span>${t}<span class="usa">aparece en: ${[...usa].map(x=>USA[x]).join(", ")}</span></h2>${ayuda?`<p class="ayuda">${ayuda}</p>`:""}<div class="ed-cuerpo">${body}</div></section>`;};
+function logoCaja(k,t,osc){const l=m.logos[k];
+  return `<div class="logo-caja"><span class="label">${t}</span><div class="logo-prev${osc?" osc":""}">${l.src?`<img src="${esc(l.src)}" alt="${t}">`:`<span class="suave" style="font-size:13px">sin archivo</span>`}</div>
+    <input type="file" accept="image/svg+xml,image/png,image/webp,image/jpeg" data-logo="${k}" aria-label="Subir ${t}">${l.src?`<span class="suave" style="font-size:13px">${esc(l.nombre||"archivo")} · <button class="quitar" data-act="quitar-logo" data-v="${k}">quitar</button></span>`:""}</div>`;}
+function editor(){
+  const d=diag(),em=ests.get(curId);nSec=0;
+  return `<div class="editor">
+  <section class="ed-sec"><h2><span class="n">00</span>Ficha de marca de ${esc(d.cliente||"sin nombre")}</h2><p class="ayuda">Esta ficha alimenta los tres documentos. Lo que llenes aquí aparece en la estrategia, la identidad y el manual; abajo solo ves las secciones que usa ${DOCS[doc].nombre.toLowerCase()}.</p>
+    <div class="ed-cuerpo"><div class="deriva">${esc(d.giro||"giro sin capturar")}${d.ciudad?" · "+esc(d.ciudad):""} · ${em?"Se tomaron la propuesta de valor, los segmentos y la competencia de la estrategia de marketing.":"Todavía no hay estrategia de marketing de este cliente; si la llenas antes, sus segmentos y competidores se cargan solos en una ficha nueva."}</div>
+    <div class="g3">${campo("version_marca","Versión de la marca")}${campo("fecha","Fecha","date")}${campo("autor","Hecho por")}</div></div></section>
+  ${sec("EM","Esencia","Por qué existe la marca y hacia dónde va.",`${area("proposito","Propósito",true)}<div class="g2">${area("vision","Visión")}${area("mision","Misión")}</div>${doc==="estrategia"?area("historia","Historia de la marca","", "Cómo empezó, en dos o tres frases"):""}`)}
+  ${sec("EM","Valores","Entre tres y cinco. Cada uno con cómo se nota en el día a día.",m.valores.map((x,i)=>`<div class="bloque"><div class="bloque-h"><span class="label">Valor ${i+1}</span>${quitar("valores",i)}</div><div class="g3">${campo(`valores.${i}.nombre`,"Valor","text",true)}<div style="grid-column:span 2">${campo(`valores.${i}.como`,"Cómo se nota")}</div></div></div>`).join("")+mas("valores","agregar valor"))}
+  ${sec("E","Audiencia","A quién le habla la marca. Si ya hay estrategia de marketing, vienen de ahí.",m.audiencia.map((x,i)=>`<div class="bloque"><div class="bloque-h"><span class="label">Segmento ${i+1}</span>${quitar("audiencia",i)}</div><div class="g3">${campo(`audiencia.${i}.nombre`,"Nombre","text",true)}${campo(`audiencia.${i}.quien`,"Quién es")}${campo(`audiencia.${i}.necesita`,"Qué necesita")}</div></div>`).join("")+mas("audiencia","agregar segmento"))}
+  ${sec("EIM","Posicionamiento",`Se arma en una frase: “Para [a quién], ${esc(nombreCli())} es [categoría] que [beneficio], porque [razón para creer]”.`,`<div class="g2">${campo("posicionamiento.para","Para (a quién)","text",true)}${campo("posicionamiento.categoria","Es (categoría, con artículo)","text",true,"una panadería artesanal")}${campo("posicionamiento.beneficio","Que (beneficio)","text",true)}${campo("posicionamiento.porque","Porque (razón para creer)","text",true)}</div>
+    <div class="deriva" id="pos-frase">${esc(posicionamientoTxt())}</div>${area("propuesta_valor","Propuesta de valor",true)}`)}
+  ${sec("E","Competencia","Dónde hay espacio para la marca frente a cada competidor.",m.competidores.map((x,i)=>`<div class="bloque"><div class="bloque-h"><span class="label">Competidor ${i+1}</span>${quitar("competidores",i)}</div><div class="g2">${campo(`competidores.${i}.nombre`,"Nombre")}${campo(`competidores.${i}.espacio`,"Nuestro espacio")}</div></div>`).join("")+mas("competidores","agregar competidor"))}
+  ${sec("EIM","Personalidad","",`<div class="g2">${sel("arquetipo","Arquetipo",ARQUETIPOS)}${campo("rasgos","Rasgos (separados por coma)","text",true,"Cálida, honesta, constante")}</div><div class="g2">${area("es","La marca es")}${area("no_es","La marca no es")}</div>`)}
+  ${sec("EIM","Voz y tono","Cada principio con un ejemplo de cómo sí y cómo no.",m.voz.map((x,i)=>`<div class="bloque"><div class="bloque-h"><span class="label">Principio ${i+1}</span>${quitar("voz",i)}</div><div class="g3">${campo(`voz.${i}.principio`,"Principio","text",true)}${campo(`voz.${i}.si`,"Así sí")}${campo(`voz.${i}.no`,"Así no")}</div></div>`).join("")+mas("voz","agregar principio"))}
+  ${sec("EIM","Mensajes","",`${campo("tagline","Frase de marca","text",true)}${doc!=="identidad"?m.pilares.map((x,i)=>`<div class="bloque"><div class="bloque-h"><span class="label">Pilar ${i+1}</span>${quitar("pilares",i)}</div><div class="g2">${campo(`pilares.${i}.titulo`,"Pilar")}${campo(`pilares.${i}.mensaje`,"De qué habla")}</div></div>`).join("")+mas("pilares","agregar pilar"):""}`)}
+  ${sec("IM","Concepto de la identidad","La idea detrás del logo y del sistema visual, en dos o tres frases.",area("concepto","Concepto",true))}
+  ${sec("IM","Logo","Sube el SVG o PNG final (sin fondo). Nunca se redibuja el logo: se usan los archivos.",`<div class="logo-ed">${logoCaja("principal","Logo principal")}${logoCaja("negativo","Para fondos oscuros",true)}${logoCaja("isotipo","Isotipo o símbolo")}</div>${area("logo_desc","Cómo está construido","", "Qué elementos tiene y qué significan")}`)}
+  ${sec("M","Reglas del logo","Los usos incorrectos básicos (estirar, girar, recolorear, sombras y fondos sin contraste) se generan solos con el logo.",`${campo("proteccion","Área de protección","text",true)}<div class="g2">${campo("min_digital","Tamaño mínimo digital","text",true)}${campo("min_impreso","Tamaño mínimo impreso","text",true)}</div>${area("incorrectos","Otros usos incorrectos (uno por línea)")}`)}
+  ${sec("IM","Color",`El contraste contra blanco y negro se calcula solo. ${doc==="manual"?"La proporción es qué tanto aparece cada color en una pieza; debería sumar 100.":""}`,m.colores.map((c,i)=>`<div class="bloque"><div class="bloque-h"><span class="label">Color ${i+1}</span>${quitar("colores",i)}</div>
+    <div class="g6">${campo(`colores.${i}.nombre`,"Nombre","text",true)}<label class="campo"><span>HEX</span><span class="hex"><input type="color" data-k="colores.${i}.hex" value="${hexOk(c.hex)?esc(c.hex):"#000000"}" aria-label="Elegir color"><input type="text" data-k="colores.${i}.hex" value="${esc(c.hex)}" placeholder="#E3A848" class="${hexOk(c.hex)?"":"pd"}"></span></label>${sel(`colores.${i}.rol`,"Rol",ROLES_COLOR)}${campo(`colores.${i}.pantone`,"Pantone")}${doc==="manual"?campo(`colores.${i}.pct`,"Proporción %","number"):""}<span class="campo"><span>Contraste</span><span class="dato" data-con="${i}">${conTxt(c.hex)}</span></span></div>${campo(`colores.${i}.uso`,"Dónde se usa")}</div>`).join("")+mas("colores","agregar color"))}
+  ${sec("IM","Tipografía","Si es de Google Fonts se carga sola para verla en el documento. Si es de pago, anota la licencia en Fuente.",m.tipos.map((t,i)=>`<div class="bloque"><div class="bloque-h"><span class="label">Tipografía ${i+1}</span>${quitar("tipos",i)}</div><div class="g4">${sel(`tipos.${i}.rol`,"Rol",ROLES_TIPO)}${campo(`tipos.${i}.familia`,"Familia","text",true,"Fraunces")}${campo(`tipos.${i}.pesos`,"Pesos","text",false,"400, 600")}${campo(`tipos.${i}.fuente`,"Fuente","text",false,"Google Fonts")}</div>${campo(`tipos.${i}.uso`,"Dónde se usa")}</div>`).join("")+mas("tipos","agregar tipografía")+
+    (doc==="manual"?`<div class="bloque"><span class="label">Escala tipográfica</span>${m.escala.map((x,i)=>`<div class="g4">${campo(`escala.${i}.nivel`,"Nivel")}${campo(`escala.${i}.tam`,"Tamaño px","number")}${campo(`escala.${i}.inter`,"Interlineado","number")}${sel(`escala.${i}.peso`,"Tipografía",ROLES_TIPO)}</div>`).join("")}</div>`:""))}
+  ${sec("IM","Lenguaje gráfico y fotografía","",`${area("graficos","Elementos gráficos","", "Formas, texturas, patrones, ilustración")}${area("iconos","Iconos")}${area("foto_estilo","Estilo de fotografía")}<div class="g2">${area("foto_si","Fotos que sí")}${area("foto_no","Fotos que no")}</div>`)}
+  ${sec("M","Layout y movimiento","",`<div class="g2">${area("reticula","Retícula")}${area("margenes","Márgenes")}</div>${area("movimiento","Movimiento","", "Cómo entra el logo, transiciones, ritmo de los videos")}`)}
+  ${sec("M","Aplicaciones","Las piezas donde vive la marca y qué cuidar en cada una.",m.aplicaciones.map((x,i)=>`<div class="bloque"><div class="bloque-h"><span class="label">Pieza ${i+1}</span>${quitar("aplicaciones",i)}</div><div class="g2">${campo(`aplicaciones.${i}.pieza`,"Pieza")}${campo(`aplicaciones.${i}.nota`,"Qué cuidar")}</div></div>`).join("")+mas("aplicaciones","agregar pieza"))}
+  ${sec("M","Reglas generales","Una por línea.",`<div class="g2">${area("reglas_si","Siempre")}${area("reglas_no","Nunca")}</div>${campo("contacto","Contacto para dudas de marca")}`)}
+  ${sec("E","Siguientes pasos","Una línea por paso.",area("pasos","Siguientes pasos"))}
+  <section class="ed-sec"><h2><span class="n">—</span>Notas internas</h2><p class="ayuda">No se publican para el cliente.</p><div class="ed-cuerpo">${area("notas","Notas del equipo")}</div></section>
+  </div>`;
+}
+const conTxt=h=>hexOk(h)?`${contraste(h,"#FFFFFF").toFixed(1)}:1 blanco · ${contraste(h,"#111111").toFixed(1)}:1 negro`:"—";
+
+/* ---------- vistas compartidas ---------- */
+const v=x=>esPd(x)?`<span class="porDef">${esc(x||"[POR DEFINIR]")}</span>`:esc(x);
+const parrafos=t=>String(t||"").split("\n").filter(Boolean).map(x=>`<p class="body">${esc(x)}</p>`).join("");
+const imgLogo=(k,st="")=>m.logos[k].src?`<img class="logo-cli" src="${esc(m.logos[k].src)}" alt="Logo de ${esc(nombreCli())}" style="${st}">`:"";
+const faltaLogo=t=>`<p class="falta">${t}</p>`;
+
+/* ---------- 1. estrategia de marca (marca Orpheus) ---------- */
+const barra=t=>`<div class="top"><span class="s-label">Orpheus Studio</span><span class="s-label s-suave">${t}</span></div>`;
+const tit=(lab,t)=>`<div class="stack"><p class="s-label s-suave">${lab}</p><h2 class="headline">${t}</h2></div>`;
+function estrategiaVista(){
+  const d=diag(),T=10,pie=n=>`<div class="pie"><span class="cap">Estrategia de marca · ${esc(d.cliente||"")}</span><span class="dato">${String(n).padStart(2,"0")} / ${T}</span></div>`;
+  const vals=m.valores,p=m.posicionamiento,pos=`Para <b>${v(p.para)}</b>, ${esc(nombreCli())} es <b>${v(p.categoria)}</b> que <b>${v(p.beneficio)}</b>, porque <b>${v(p.porque)}</b>.`;
+  return `<div class="deck">
+  <section class="slide oscura"><div class="in"><div class="top"><svg class="logo" viewBox="0 0 181 37" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Orpheus Studio"><path fill-rule="evenodd" clip-rule="evenodd" d="M36 18.22C36 20.31 35.98 23.06 35.96 24.49C35.93 25.91 35.89 26.12 35.84 26.79C35.78 27.45 35.72 27.97 35.64 28.48C35.56 28.99 35.47 29.43 35.36 29.85C35.25 30.28 35.13 30.65 35.00 31.01C34.86 31.37 34.71 31.69 34.55 32.00C34.38 32.31 34.20 32.59 34.01 32.86C33.81 33.13 33.60 33.37 33.37 33.60C33.14 33.83 32.90 34.04 32.63 34.23C32.37 34.43 32.08 34.61 31.77 34.77C31.47 34.94 31.14 35.09 30.78 35.22C30.43 35.36 30.05 35.48 29.63 35.59C29.21 35.69 28.77 35.79 28.25 35.87C27.74 35.95 27.22 36.01 26.56 36.06C25.89 36.12 25.68 36.16 24.26 36.18C22.83 36.21 20.08 36.22 18 36.22C15.91 36.22 13.16 36.21 11.73 36.18C10.31 36.16 10.10 36.12 9.43 36.06C8.77 36.01 8.25 35.95 7.74 35.87C7.23 35.79 6.78 35.69 6.36 35.59C5.94 35.48 5.56 35.36 5.21 35.22C4.85 35.09 4.52 34.94 4.22 34.77C3.91 34.61 3.63 34.43 3.36 34.23C3.09 34.04 2.85 33.83 2.62 33.60C2.39 33.37 2.18 33.13 1.98 32.86C1.79 32.59 1.61 32.31 1.44 32.00C1.28 31.69 1.13 31.37 0.99 31.01C0.86 30.65 0.74 30.28 0.63 29.85C0.52 29.43 0.43 28.99 0.35 28.48C0.27 27.97 0.21 27.45 0.15 26.79C0.10 26.12 0.06 25.91 0.03 24.49C0.01 23.06 0 20.31 0 18.22C0 16.13 0.01 13.39 0.03 11.96C0.06 10.53 0.10 10.33 0.15 9.66C0.21 8.99 0.27 8.47 0.35 7.96C0.43 7.45 0.52 7.01 0.63 6.59C0.74 6.17 0.86 5.79 0.99 5.43C1.13 5.08 1.28 4.75 1.44 4.44C1.61 4.13 1.79 3.85 1.98 3.59C2.18 3.32 2.39 3.07 2.62 2.85C2.85 2.62 3.09 2.41 3.36 2.21C3.63 2.01 3.91 1.84 4.22 1.67C4.52 1.51 4.85 1.36 5.21 1.22C5.56 1.09 5.94 0.97 6.36 0.86C6.78 0.75 7.23 0.66 7.74 0.58C8.25 0.50 8.77 0.43 9.43 0.38C10.10 0.33 10.31 0.29 11.73 0.26C13.16 0.24 15.91 0.22 18 0.22C20.08 0.22 22.83 0.24 24.26 0.26C25.68 0.29 25.89 0.33 26.56 0.38C27.22 0.43 27.74 0.50 28.25 0.58C28.77 0.66 29.21 0.75 29.63 0.86C30.05 0.97 30.43 1.09 30.78 1.22C31.14 1.36 31.47 1.51 31.77 1.67C32.08 1.84 32.37 2.01 32.63 2.21C32.90 2.41 33.14 2.62 33.37 2.85C33.60 3.07 33.81 3.32 34.01 3.59C34.20 3.85 34.38 4.13 34.55 4.44C34.71 4.75 34.86 5.08 35.00 5.43C35.13 5.79 35.25 6.17 35.36 6.59C35.47 7.01 35.56 7.45 35.64 7.96C35.72 8.47 35.78 8.99 35.84 9.66C35.89 10.33 35.93 10.53 35.96 11.96C35.98 13.39 36 16.13 36 18.22ZM30.11 30.34C29.79 30.66 29.42 31.00 29.10 31.26C28.77 31.52 28.47 31.72 28.15 31.90C27.83 32.09 27.51 32.25 27.18 32.38C26.85 32.52 26.51 32.63 26.16 32.72C25.81 32.80 25.45 32.87 25.09 32.91C24.73 32.95 24.35 32.96 23.98 32.96C23.60 32.95 23.21 32.92 22.82 32.87C22.43 32.82 22.03 32.75 21.63 32.65C21.22 32.55 20.81 32.43 20.40 32.29C19.99 32.15 19.57 31.99 19.15 31.80C18.72 31.62 18.30 31.41 17.87 31.18C17.44 30.95 17.01 30.70 16.58 30.43C16.14 30.15 15.71 29.86 15.26 29.54C14.82 29.22 14.38 28.88 13.93 28.51C13.47 28.13 13.04 27.76 12.54 27.31C12.05 26.85 11.46 26.29 10.94 25.76C10.41 25.23 9.85 24.65 9.39 24.15C8.93 23.65 8.56 23.22 8.19 22.77C7.82 22.32 7.48 21.88 7.16 21.43C6.84 20.99 6.54 20.56 6.27 20.12C6.00 19.69 5.75 19.26 5.52 18.83C5.29 18.40 5.08 17.97 4.89 17.55C4.71 17.13 4.55 16.71 4.40 16.30C4.26 15.89 4.14 15.48 4.05 15.07C3.95 14.67 3.88 14.27 3.83 13.88C3.78 13.49 3.75 13.10 3.74 12.72C3.73 12.34 3.75 11.97 3.79 11.61C3.83 11.24 3.89 10.89 3.98 10.54C4.07 10.19 4.18 9.85 4.31 9.52C4.45 9.19 4.61 8.86 4.79 8.54C4.98 8.22 5.18 7.93 5.44 7.60C5.70 7.27 6.03 6.91 6.36 6.58C6.68 6.26 7.05 5.92 7.37 5.66C7.70 5.40 8.00 5.21 8.32 5.02C8.64 4.83 8.96 4.68 9.29 4.54C9.62 4.40 9.96 4.30 10.31 4.21C10.66 4.12 11.02 4.06 11.38 4.02C11.74 3.98 12.12 3.96 12.49 3.97C12.87 3.97 13.26 4.00 13.65 4.05C14.04 4.10 14.44 4.18 14.85 4.27C15.25 4.37 15.66 4.49 16.07 4.63C16.48 4.77 16.90 4.94 17.32 5.12C17.75 5.31 18.17 5.51 18.60 5.74C19.03 5.97 19.46 6.22 19.89 6.50C20.33 6.77 20.76 7.07 21.21 7.39C21.65 7.71 22.09 8.05 22.54 8.42C23.00 8.79 23.43 9.16 23.93 9.62C24.42 10.08 25.01 10.64 25.53 11.17C26.06 11.69 26.62 12.27 27.08 12.77C27.54 13.27 27.91 13.70 28.28 14.16C28.65 14.61 28.99 15.05 29.31 15.49C29.63 15.93 29.93 16.37 30.20 16.80C30.47 17.24 30.72 17.67 30.95 18.10C31.18 18.53 31.39 18.95 31.58 19.37C31.76 19.79 31.92 20.21 32.07 20.63C32.21 21.04 32.33 21.45 32.42 21.85C32.52 22.26 32.59 22.65 32.64 23.05C32.7 23.44 32.72 23.83 32.73 24.20C32.74 24.58 32.72 24.95 32.68 25.32C32.64 25.68 32.58 26.04 32.49 26.39C32.40 26.73 32.29 27.07 32.16 27.41C32.02 27.74 31.86 28.06 31.68 28.38C31.49 28.70 31.29 29.00 31.03 29.32C30.77 29.65 30.44 30.02 30.11 30.34Z" fill="#FFFFFF"/><path d="M39.6 13.66V0.43H55.58C56.83 0.43 57.96 0.57 58.96 0.85C59.96 1.14 60.75 1.61 61.34 2.27C61.92 2.93 62.22 3.83 62.22 4.98C62.22 5.74 62.08 6.36 61.80 6.86C61.53 7.36 61.15 7.74 60.66 8.02C60.18 8.29 59.63 8.49 59.01 8.62C58.89 8.64 58.77 8.67 58.66 8.68C58.91 8.71 59.14 8.73 59.36 8.76C60.24 8.89 60.86 9.11 61.21 9.43C61.56 9.76 61.74 10.22 61.74 10.83V13.66H56.57V11.45C56.57 11.04 56.49 10.72 56.33 10.51C56.17 10.30 55.83 10.15 55.30 10.06C54.77 9.98 53.95 9.94 52.85 9.94H44.76V13.66H39.6ZM44.76 6.49H55.58C55.99 6.49 56.34 6.42 56.62 6.28C56.91 6.14 57.05 5.88 57.05 5.50C57.05 5.14 56.91 4.89 56.62 4.76C56.34 4.63 55.99 4.56 55.58 4.56H44.76V6.49Z" fill="#FFFFFF"/><path d="M69.06 10.25V13.66H63.9V0.43H78.24C79.28 0.43 80.25 0.50 81.15 0.65C82.05 0.79 82.84 1.05 83.52 1.42C84.19 1.79 84.72 2.32 85.11 2.99C85.50 3.67 85.69 4.54 85.69 5.60C85.69 6.66 85.50 7.50 85.11 8.12C84.72 8.74 84.19 9.20 83.52 9.51C82.84 9.81 82.05 10.01 81.15 10.11C80.25 10.20 79.28 10.25 78.24 10.25H69.06ZM69.06 6.63H79.05C79.46 6.63 79.81 6.57 80.10 6.44C80.38 6.30 80.52 6.03 80.52 5.60C80.52 5.16 80.38 4.87 80.10 4.75C79.81 4.63 79.46 4.56 79.05 4.56H69.06V6.63Z" fill="#FFFFFF"/><path d="M105.77 0.43H110.94V13.66H105.77V8.93H92.54V13.66H87.37V0.43H92.54V5.00H105.77V0.43Z" fill="#FFFFFF"/><path d="M117.79 8.08V9.73H133.51V13.66H112.62V0.43H133.46V4.36H117.79V6.01H130.61V8.08H117.79Z" fill="#FFFFFF"/><path d="M153.77 6.12V0.43H158.94V7.05C158.94 8.22 158.73 9.21 158.29 10.03C157.86 10.85 157.25 11.53 156.48 12.06C155.71 12.59 154.82 13.00 153.81 13.29C152.81 13.58 151.73 13.78 150.58 13.90C149.43 14.02 148.26 14.08 147.07 14.08C145.82 14.08 144.61 14.02 143.44 13.90C142.26 13.78 141.18 13.58 140.18 13.29C139.18 13.00 138.31 12.59 137.56 12.06C136.82 11.53 136.24 10.85 135.82 10.03C135.4 9.21 135.19 8.22 135.19 7.05V0.43H140.35V6.12C140.35 7.22 140.62 8.06 141.16 8.64C141.70 9.22 142.47 9.61 143.47 9.83C144.47 10.04 145.67 10.15 147.07 10.15C148.44 10.15 149.62 10.04 150.63 9.83C151.64 9.61 152.41 9.22 152.96 8.64C153.50 8.06 153.77 7.22 153.77 6.12Z" fill="#FFFFFF"/><path d="M160.62 8.80H166.27C166.36 9.09 166.65 9.34 167.12 9.54C167.58 9.74 168.21 9.89 169.01 9.99C169.80 10.10 170.72 10.15 171.77 10.15C172.80 10.15 173.62 10.12 174.22 10.05C174.82 9.99 175.24 9.88 175.49 9.72C175.74 9.56 175.86 9.35 175.86 9.07C175.86 8.81 175.66 8.61 175.26 8.46C174.86 8.32 174.15 8.22 173.13 8.16C172.11 8.11 170.68 8.08 168.83 8.08C167.45 8.08 166.26 8.01 165.26 7.88C164.27 7.75 163.45 7.55 162.80 7.26C162.16 6.98 161.69 6.62 161.39 6.19C161.08 5.75 160.93 5.23 160.93 4.63C160.93 3.58 161.29 2.71 162.00 2.03C162.71 1.35 163.78 0.84 165.22 0.50C166.66 0.16 168.47 0 170.63 0C173.80 0 176.22 0.45 177.90 1.37C179.57 2.29 180.41 3.61 180.41 5.33H175.06C174.99 4.87 174.56 4.53 173.77 4.29C172.99 4.04 171.87 3.92 170.42 3.92C168.99 3.92 167.93 4.01 167.23 4.17C166.53 4.34 166.18 4.62 166.18 5.02C166.18 5.23 166.28 5.39 166.47 5.52C166.67 5.64 167.00 5.74 167.48 5.82C167.95 5.89 168.62 5.94 169.49 5.97C170.36 6.00 171.46 6.01 172.80 6.01C174.28 6.01 175.53 6.08 176.56 6.23C177.60 6.37 178.44 6.59 179.08 6.88C179.72 7.17 180.18 7.54 180.47 7.99C180.76 8.43 180.91 8.96 180.91 9.57C180.91 10.62 180.58 11.47 179.91 12.13C179.25 12.79 178.20 13.28 176.77 13.60C175.34 13.92 173.46 14.08 171.15 14.08C169.84 14.08 168.64 14.00 167.54 13.85C166.44 13.70 165.47 13.47 164.61 13.18C163.76 12.88 163.04 12.51 162.44 12.08C161.85 11.65 161.40 11.16 161.09 10.61C160.78 10.07 160.62 9.47 160.62 8.80Z" fill="#FFFFFF"/><path d="M44.61 36.40C42.84 36.40 41.56 35.96 40.77 35.07C39.99 34.19 39.6 32.78 39.6 30.85V28.95H43.44V31.38C43.44 31.83 43.51 32.19 43.64 32.44C43.78 32.69 44.02 32.82 44.36 32.82C44.71 32.82 44.95 32.72 45.09 32.51C45.23 32.31 45.29 31.97 45.29 31.5C45.29 30.90 45.24 30.40 45.12 30.00C45.00 29.60 44.80 29.21 44.50 28.85C44.21 28.49 43.81 28.06 43.30 27.57L41.55 25.92C40.25 24.69 39.6 23.28 39.6 21.70C39.6 20.04 39.98 18.78 40.75 17.91C41.52 17.04 42.63 16.61 44.09 16.61C45.87 16.61 47.14 17.08 47.88 18.03C48.63 18.98 49.01 20.42 49.01 22.36H45.05V21.02C45.05 20.76 44.98 20.55 44.83 20.41C44.67 20.26 44.47 20.18 44.21 20.18C43.90 20.18 43.68 20.27 43.53 20.44C43.39 20.62 43.32 20.84 43.32 21.11C43.32 21.38 43.39 21.68 43.54 22.00C43.69 22.31 43.98 22.68 44.41 23.09L46.65 25.24C47.10 25.67 47.51 26.12 47.89 26.60C48.27 27.07 48.57 27.62 48.80 28.25C49.02 28.88 49.14 29.65 49.14 30.56C49.14 32.38 48.80 33.81 48.13 34.85C47.45 35.88 46.28 36.40 44.61 36.40Z" fill="#E63323"/><path d="M69.63 36.22V20.52H67.32V16.78H75.82V20.52H73.52V36.22H69.63Z" fill="#E63323"/><path d="M98.73 36.40C97.11 36.40 95.92 35.94 95.15 35.04C94.39 34.13 94.00 32.79 94.00 31.02V16.78H97.78V30.87C97.78 31.19 97.80 31.50 97.84 31.80C97.87 32.10 97.96 32.34 98.09 32.53C98.22 32.72 98.44 32.82 98.73 32.82C99.03 32.82 99.25 32.73 99.38 32.54C99.51 32.35 99.60 32.11 99.63 31.80C99.66 31.50 99.68 31.19 99.68 30.87V16.78H103.46V31.02C103.46 32.79 103.08 34.13 102.31 35.04C101.54 35.94 100.35 36.40 98.73 36.40Z" fill="#E63323"/><path d="M121.64 36.22V16.78H126.98C128.38 16.78 129.44 17.17 130.14 17.95C130.85 18.72 131.20 19.86 131.20 21.36V30.46C131.20 32.30 130.88 33.72 130.24 34.72C129.59 35.72 128.46 36.22 126.85 36.22H121.64ZM125.55 32.79H126.22C126.94 32.79 127.29 32.44 127.29 31.75V21.72C127.29 21.07 127.21 20.65 127.03 20.47C126.86 20.28 126.51 20.18 125.98 20.18H125.55V32.79Z" fill="#E63323"/><path d="M149.38 36.22V16.78H153.14V36.22H149.38Z" fill="#E63323"/><path d="M176.11 36.40C174.56 36.40 173.37 35.93 172.55 34.99C171.73 34.05 171.32 32.70 171.32 30.92V21.69C171.32 20.02 171.73 18.76 172.54 17.90C173.35 17.04 174.54 16.61 176.11 16.61C177.68 16.61 178.87 17.04 179.69 17.90C180.50 18.76 180.91 20.02 180.91 21.69V30.92C180.91 32.70 180.50 34.05 179.68 34.99C178.85 35.93 177.67 36.40 176.11 36.40ZM176.15 32.82C176.74 32.82 177.03 32.25 177.03 31.11V21.62C177.03 20.66 176.74 20.18 176.17 20.18C175.52 20.18 175.20 20.67 175.20 21.65V31.13C175.20 31.73 175.27 32.17 175.42 32.43C175.56 32.69 175.81 32.82 176.15 32.82Z" fill="#E63323"/></svg><span class="s-label">Estrategia de marca · ${new Date((m.fecha||"")+"T12:00:00").getFullYear()||new Date().getFullYear()}</span></div><p class="s-label s-suave">N.º 07 · Estrategia y consultoría</p>
+    <h1 class="display">Mar–<span class="l2">ca</span></h1>
+    <div class="base"><div class="stack" style="gap:10px"><span class="s-label s-suave">Preparada para</span><p class="h56">${esc(d.cliente||"")}</p><span class="cap">${esc(fechaLarga(m.fecha))}</span></div>
+    <p class="slogan">Rooted in creativity,<br><span class="acento">driven by innovation.</span></p></div></div></section>
+
+  <section class="slide"><div class="in">${barra("01 · Esencia")}<div class="g"><div class="c4">${tit("Esencia","Por qué existimos")}</div>
+    <div class="c8 stack" style="gap:max(24px,2.6cqw)"><p class="cita">${esPd(m.proposito)?v(m.proposito):"“"+esc(m.proposito)+"”"}</p>
+    <div class="g" style="grid-template-columns:1fr 1fr">${[["Visión",m.vision],["Misión",m.mision]].map(([k,x])=>`<div class="stack regla fina" style="gap:6px"><p class="s-label s-suave">${k}</p><p class="body">${x?esc(x):`<span class="porDef">[POR DEFINIR]</span>`}</p></div>`).join("")}</div>
+    ${m.historia?`<div class="stack regla fina" style="gap:6px"><p class="s-label s-suave">Historia</p><p class="body">${esc(m.historia)}</p></div>`:""}</div></div>${pie(2)}</div></section>
+
+  <section class="slide"><div class="in">${barra("02 · Valores")}${tit("Valores","En qué creemos")}
+    <div class="g">${vals.map((x,i)=>`<div class="${vals.length>3?"c3":"c4"} stack regla"><p class="dato">${String(i+1).padStart(2,"0")}</p><h3 class="h56">${v(x.nombre)}</h3><p class="body">${esc(x.como||"")}</p></div>`).join("")}</div>${pie(3)}</div></section>
+
+  <section class="slide"><div class="in">${barra("03 · Audiencia")}${tit("Audiencia","A quién le hablamos")}
+    <div class="g">${m.audiencia.map((s,i)=>`<div class="${m.audiencia.length>2?"c4":"c6"} stack regla"><p class="s-label s-suave">Segmento ${i+1}</p><h3 class="sub">${v(s.nombre)}</h3>
+      ${[["Quién es",s.quien],["Qué necesita",s.necesita]].map(([k,x])=>`<div class="stack" style="gap:4px"><p class="s-label s-suave">${k}</p><p class="body">${x?esc(x):"—"}</p></div>`).join("")}</div>`).join("")}</div>${pie(4)}</div></section>
+
+  <section class="slide"><div class="in">${barra("04 · Posicionamiento")}${tit("Posicionamiento","El lugar que ocupamos")}
+    <p class="pos">${pos}</p><div class="stack regla fina" style="gap:6px;max-width:70%"><p class="s-label s-suave">Propuesta de valor</p><p class="body">${v(m.propuesta_valor)}</p></div>${pie(5)}</div></section>
+
+  <section class="slide"><div class="in">${barra("05 · Competencia")}${tit("Competencia","Dónde hay espacio")}
+    ${m.competidores.length?`<div class="tabla t-comp"><div class="r h"><span class="s-label s-suave">Competidor</span><span class="s-label s-suave">Nuestro espacio</span></div>${m.competidores.map(c=>`<div class="r"><span class="sub">${esc(c.nombre||"—")}</span><span class="body">${esc(c.espacio||"—")}</span></div>`).join("")}</div>`:`<p class="falta">Agrega competidores en la ficha o llena primero la estrategia de marketing.</p>`}${pie(6)}</div></section>
+
+  <section class="slide"><div class="in">${barra("06 · Personalidad")}<div class="g"><div class="c4 stack">${tit("Personalidad","Cómo somos")}${m.arquetipo?`<p class="s-label s-suave" style="margin-top:max(8px,1cqw)">Arquetipo</p><p class="h56">${esc(m.arquetipo)}</p>`:""}</div>
+    <div class="c8 stack" style="gap:max(22px,2.4cqw)"><div class="chips">${esPd(m.rasgos)?v(m.rasgos):lista(m.rasgos).map(x=>`<span class="chip">${esc(x)}</span>`).join("")}</div>
+    <div class="g" style="grid-template-columns:1fr 1fr">${[["Somos",m.es],["No somos",m.no_es]].map(([k,x])=>`<div class="stack regla" style="gap:6px"><p class="s-label">${k}</p><p class="body">${x?esc(x):"—"}</p></div>`).join("")}</div></div></div>${pie(7)}</div></section>
+
+  <section class="slide"><div class="in">${barra("07 · Voz y tono")}${tit("Voz y tono","Cómo hablamos")}
+    <div class="tabla t-voz"><div class="r h"><span class="s-label s-suave">Principio</span><span class="s-label s-suave">Así sí</span><span class="s-label s-suave">Así no</span></div>
+    ${m.voz.map(x=>`<div class="r"><span class="sub">${v(x.principio)}</span><span class="body">${x.si?"“"+esc(x.si)+"”":"—"}</span><span class="body s-suave">${x.no?"“"+esc(x.no)+"”":"—"}</span></div>`).join("")}</div>${pie(8)}</div></section>
+
+  <section class="slide"><div class="in">${barra("08 · Mensajes")}<div class="g"><div class="c5 stack">${tit("Mensajes","Lo que repetimos")}<p class="s-label s-suave" style="margin-top:max(8px,1cqw)">Frase de marca</p><p class="cita">${esPd(m.tagline)?v(m.tagline):esc(m.tagline)}</p></div>
+    <div class="c7 stack" style="gap:max(16px,1.6cqw)">${m.pilares.map((x,i)=>`<div class="stack regla fina" style="gap:6px"><p class="s-label s-suave">Pilar ${i+1}</p><h3 class="sub">${v(x.titulo)}</h3><p class="body">${esc(x.mensaje||"")}</p></div>`).join("")}</div></div>${pie(9)}</div></section>
+
+  <section class="slide"><div class="in">${barra("09 · Siguientes pasos")}<div class="g" style="flex:1;align-items:stretch">
+    <div class="c6 stack" style="gap:max(22px,2.2cqw)">${tit("Siguientes pasos","Lo que sigue")}
+      <ol class="stack" style="list-style:none;padding:0;margin:0;gap:max(16px,1.6cqw)">${String(m.pasos||"").split("\n").filter(Boolean).map((t,i)=>`<li style="display:grid;grid-template-columns:auto 1fr;gap:max(16px,1.7cqw)"><span class="h56">${i+1}</span><p class="body">${esc(t)}</p></li>`).join("")}</ol></div>
+    <div class="c6 cierre"><svg class="isotipo" viewBox="4.4 4.4 52.3 52.3" role="img" aria-label="Isotipo de Orpheus Studio"><path fill="#111111" fill-rule="evenodd" d="M45.8205 45.8205C44.0488 47.5923 41.7058 49.9128 40.4728 51.1011C39.2397 52.2894 39.0299 52.4319 38.42 52.9522C37.8101 53.4726 37.3142 53.8564 36.8132 54.223C36.3112 54.5885 35.8591 54.8838 35.4111 55.1506C34.9621 55.4184 34.5395 55.6353 34.121 55.8237C33.7025 56.012 33.2993 56.1627 32.8991 56.2839C32.498 56.4061 32.1069 56.4937 31.7139 56.5527C31.3219 56.6128 30.936 56.6423 30.547 56.6423C30.158 56.6423 29.7721 56.6128 29.3801 56.5527C28.9871 56.4937 28.5961 56.4061 28.1949 56.2839C27.7947 56.1627 27.3915 56.012 26.973 55.8237C26.5545 55.6353 26.132 55.4184 25.6829 55.1506C25.2349 54.8838 24.7828 54.5885 24.2808 54.223C23.7798 53.8564 23.284 53.4726 22.674 52.9522C22.0641 52.4319 21.8544 52.2894 20.6213 51.1011C19.3882 49.9128 17.0452 47.5923 15.2735 45.8205C13.5018 44.0488 11.1812 41.7058 9.99294 40.4728C8.80466 39.2397 8.66211 39.0299 8.1418 38.42C7.62148 37.8101 7.2376 37.3142 6.87104 36.8132C6.50549 36.3112 6.2102 35.8591 5.94343 35.4111C5.67563 34.9621 5.45875 34.5395 5.27037 34.121C5.082 33.7025 4.9313 33.2993 4.81013 32.8991C4.68795 32.498 4.60038 32.107 4.54132 31.7139C4.48125 31.3219 4.45171 30.936 4.45171 30.547C4.45171 30.1581 4.48124 29.7721 4.54132 29.3801C4.60038 28.9871 4.68795 28.5961 4.81014 28.1949C4.93131 27.7947 5.082 27.3915 5.27038 26.973C5.45875 26.5545 5.67563 26.132 5.94343 25.6829C6.21021 25.2349 6.50549 24.7828 6.87104 24.2808C7.2376 23.7798 7.62148 23.284 8.1418 22.674C8.66211 22.0641 8.80467 21.8544 9.99294 20.6213C11.1812 19.3882 13.5018 17.0452 15.2735 15.2735C17.0452 13.5018 19.3882 11.1812 20.6213 9.99295C21.8544 8.80467 22.0641 8.66212 22.674 8.1418C23.284 7.62148 23.7798 7.23761 24.2808 6.87104C24.7828 6.5055 25.2349 6.21021 25.6829 5.94343C26.132 5.67564 26.5545 5.45875 26.973 5.27038C27.3915 5.08201 27.7947 4.93131 28.1949 4.81014C28.5961 4.68795 28.9871 4.60038 29.3801 4.54132C29.7721 4.48125 30.158 4.45172 30.547 4.45172C30.936 4.45172 31.3219 4.48125 31.7139 4.54132C32.1069 4.60038 32.498 4.68795 32.8991 4.81014C33.2993 4.93131 33.7025 5.08201 34.121 5.27038C34.5395 5.45875 34.9621 5.67564 35.4111 5.94343C35.8591 6.21021 36.3112 6.5055 36.8132 6.87104C37.3142 7.23761 37.8101 7.62148 38.42 8.1418C39.0299 8.66212 39.2397 8.80467 40.4728 9.99295C41.7058 11.1812 44.0488 13.5018 45.8205 15.2735C47.5923 17.0452 49.9128 19.3882 51.1011 20.6213C52.2894 21.8544 52.4319 22.0641 52.9522 22.674C53.4725 23.284 53.8564 23.7798 54.223 24.2808C54.5885 24.7828 54.8838 25.2349 55.1506 25.6829C55.4184 26.132 55.6353 26.5545 55.8237 26.973C56.012 27.3915 56.1627 27.7947 56.2839 28.1949C56.4061 28.5961 56.4937 28.9871 56.5527 29.3801C56.6128 29.7721 56.6423 30.1581 56.6423 30.547C56.6423 30.936 56.6128 31.3219 56.5527 31.7139C56.4937 32.107 56.4061 32.498 56.2839 32.8991C56.1627 33.2993 56.012 33.7025 55.8237 34.121C55.6353 34.5395 55.4184 34.9621 55.1506 35.4111C54.8838 35.8591 54.5885 36.3112 54.223 36.8132C53.8564 37.3142 53.4725 37.8101 52.9522 38.42C52.4319 39.0299 52.2894 39.2397 51.1011 40.4728C49.9128 41.7058 47.5922 44.0488 45.8205 45.8205ZM30.547 51.1133C30.0002 51.1143 29.4015 51.0858 28.9036 51.0298C28.4057 50.9738 27.9872 50.8893 27.5575 50.7773C27.1268 50.6643 26.7205 50.5248 26.3224 50.3568C25.9253 50.1898 25.5444 49.9943 25.1748 49.7733C24.8062 49.5513 24.4508 49.3019 24.1077 49.028C23.7656 48.753 23.4346 48.4506 23.119 48.1248C22.8033 47.799 22.4999 47.4466 22.2097 47.0709C21.9205 46.6942 21.6456 46.293 21.3849 45.8694C21.1253 45.4448 20.8779 44.9958 20.6467 44.5264C20.4166 44.0559 20.1997 43.5621 19.9991 43.0479C19.7985 42.5316 19.6142 41.995 19.4452 41.437C19.2762 40.879 19.1224 40.2997 18.986 39.6989C18.8516 39.0981 18.7314 38.477 18.6276 37.8315C18.5247 37.1849 18.4382 36.522 18.37 35.8225C18.3007 35.1219 18.2488 34.4407 18.2152 33.6292C18.1806 32.8187 18.1633 31.8463 18.1633 30.9543C18.1633 30.0623 18.1806 29.0899 18.2152 28.2794C18.2488 27.4679 18.3007 26.7867 18.37 26.0861C18.4382 25.3866 18.5247 24.7237 18.6276 24.0772C18.7314 23.4316 18.8516 22.8105 18.986 22.2097C19.1224 21.609 19.2762 21.0296 19.4452 20.4716C19.6142 19.9136 19.7985 19.377 19.9991 18.8607C20.1997 18.3465 20.4166 17.8527 20.6467 17.3823C20.8779 16.9129 21.1253 16.4638 21.3849 16.0392C21.6456 15.6156 21.9205 15.2145 22.2097 14.8377C22.4999 14.462 22.8033 14.1097 23.119 13.7838C23.4346 13.458 23.7656 13.1556 24.1077 12.8807C24.4508 12.6068 24.8062 12.3573 25.1748 12.1353C25.5444 11.9144 25.9253 11.7189 26.3224 11.5519C26.7205 11.3839 27.1268 11.2444 27.5575 11.1313C27.9872 11.0193 28.4057 10.9348 28.9036 10.8788C29.4015 10.8228 30.0002 10.7943 30.547 10.7953C31.0938 10.7943 31.6925 10.8228 32.1904 10.8788C32.6884 10.9348 33.1069 11.0193 33.5365 11.1313C33.9673 11.2444 34.3735 11.3839 34.7717 11.5519C35.1688 11.7189 35.5496 11.9144 35.9192 12.1353C36.2878 12.3573 36.6432 12.6068 36.9863 12.8807C37.3285 13.1556 37.6594 13.458 37.975 13.7838C38.2907 14.1097 38.5941 14.462 38.8843 14.8377C39.1735 15.2145 39.4484 15.6156 39.7091 16.0392C39.9687 16.4638 40.2162 16.9129 40.4473 17.3823C40.6774 17.8527 40.8943 18.3465 41.0949 18.8607C41.2955 19.377 41.4798 19.9136 41.6488 20.4716C41.8178 21.0296 41.9716 21.609 42.108 22.2097C42.2424 22.8105 42.3626 23.4316 42.4665 24.0772C42.5693 24.7237 42.6559 25.3866 42.7241 26.0861C42.7933 26.7867 42.8452 27.4679 42.8788 28.2794C42.9135 29.0899 42.9308 30.0623 42.9308 30.9543C42.9308 31.8463 42.9135 32.8187 42.8788 33.6292C42.8452 34.4407 42.7933 35.1219 42.7241 35.8225C42.6559 36.522 42.5693 37.1849 42.4665 37.8315C42.3626 38.477 42.2425 39.0981 42.108 39.6989C41.9716 40.2997 41.8178 40.879 41.6488 41.437C41.4798 41.995 41.2955 42.5316 41.0949 43.0479C40.8943 43.5621 40.6774 44.0559 40.4473 44.5264C40.2162 44.9958 39.9687 45.4448 39.7091 45.8694C39.4484 46.293 39.1735 46.6942 38.8843 47.0709C38.5941 47.4466 38.2907 47.799 37.975 48.1248C37.6594 48.4506 37.3285 48.753 36.9863 49.028C36.6432 49.3019 36.2878 49.5513 35.9192 49.7733C35.5496 49.9943 35.1688 50.1898 34.7717 50.3568C34.3735 50.5248 33.9673 50.6643 33.5365 50.7773C33.1069 50.8893 32.6884 50.9738 32.1904 51.0298C31.6925 51.0858 31.0938 51.1143 30.547 51.1133Z"/></svg><p class="statement">Build today, to inspire tomorrow.</p></div></div>${pie(10)}</div></section>
+  </div>`;
+}
+
+/* ---------- 2. identidad de marca (hojas carta, marca del cliente) ---------- */
+function fichaColor(c){const h=hexOk(c.hex)?c.hex.toUpperCase():null;
+  return `<div class="color-ficha"><div class="mu" style="background:${h||"#fff"};color:${h?sobre(h):"var(--rojo)"}">${h?"Aa":"[POR DEFINIR]"}</div><div class="dt"><span class="sub" style="font-size:inherit">${v(c.nombre)}</span><span class="dato">${h||"HEX —"}${h?" · RGB "+rgb(h).join(" "):""}</span>${c.pantone?`<span class="dato">${esc(c.pantone)}</span>`:""}<span class="cap">${esc(c.rol)}${c.uso?" · "+esc(c.uso):""}</span></div></div>`;}
+function especimen(t){const fam=esPd(t.familia)?null:t.familia;
+  return `<div class="stack regla fina"><p class="s-label s-suave">${esc(t.rol)}</p><p class="especimen" style="${fam?`font-family:'${esc(fam)}',var(--ft)`:""}">Aa</p><p class="sub" style="font-size:inherit">${v(t.familia)}</p><p class="dato">${esc(t.pesos||"")}${t.fuente?" · "+esc(t.fuente):""}</p>${t.uso?`<p class="cap">${esc(t.uso)}</p>`:""}
+    ${fam?`<p class="body" style="font-family:'${esc(fam)}',var(--ft)">ABCDEFGHIJKLMNÑOPQRSTUVWXYZ<br>abcdefghijklmnñopqrstuvwxyz 0123456789</p>`:""}</div>`;}
+function identidadVista(){
+  const d=diag(),T=4,cab=t=>`<div class="top"><span class="s-label">${esc(nombreCli())}</span><span class="s-label s-suave">${t}</span></div>`,
+    pie=n=>`<div class="pie"><span class="credito">Identidad de marca · v${esc(m.version_marca)} · Hecho por Orpheus Studio</span><span class="dato">${String(n).padStart(2,"0")} / ${T}</span></div>`;
+  const cs=m.colores;
+  return `<div class="deck vertical cli" style='${varsCliente()}'>
+  <section class="slide hoja color"><div class="in"><div class="top" style="border-color:currentColor"><span class="s-label">Identidad de marca</span><span class="s-label">${new Date((m.fecha||"")+"T12:00:00").getFullYear()||""}</span></div>
+    <div style="flex:1;display:flex;align-items:center;justify-content:center">${m.logos.negativo.src&&sobre(colorRol("Principal","#111111"))==="#FFFFFF"?imgLogo("negativo","max-height:22cqw;max-width:70%"):m.logos.principal.src?imgLogo("principal","max-height:22cqw;max-width:70%"):faltaLogo("Sube el logo del cliente en la ficha.")}</div>
+    <h1 class="display">${esc(nombreCli())}</h1><p class="cita">${esPd(m.tagline)?v(m.tagline):esc(m.tagline)}</p>
+    <div class="pie"><span class="credito">Hecho por Orpheus Studio · ${esc(fechaLarga(m.fecha))}</span><span class="dato" style="color:inherit">v${esc(m.version_marca)}</span></div></div></section>
+
+  <section class="slide hoja"><div class="in">${cab("01 · Esencia y concepto")}<h2 class="headline">La idea</h2><p class="cita">${esPd(m.concepto)?v(m.concepto):esc(m.concepto)}</p>
+    <div class="escenario" style="aspect-ratio:16/9;background:var(--cf)">${m.logos.principal.src?imgLogo("principal","max-width:60%;max-height:60%"):faltaLogo("Falta el logo principal.")}</div>
+    ${m.logo_desc?`<p class="body">${esc(m.logo_desc)}</p>`:""}
+    <div class="g" style="grid-template-columns:1fr 1fr"><div class="stack regla fina" style="gap:6px"><p class="s-label s-suave">Personalidad</p><p class="body">${v(m.rasgos)}${m.arquetipo?` · arquetipo ${esc(m.arquetipo).toLowerCase()}`:""}</p></div>
+      <div class="stack regla fina" style="gap:6px"><p class="s-label s-suave">Posicionamiento</p><p class="body">${esc(posicionamientoTxt())}</p></div></div>${pie(2)}</div></section>
+
+  <section class="slide hoja"><div class="in">${cab("02 · Color y tipografía")}<h2 class="headline">Color</h2>
+    <div class="paleta" style="grid-template-columns:repeat(${Math.min(4,Math.max(cs.length,1))},minmax(0,1fr))">${cs.map(fichaColor).join("")}</div>
+    <h2 class="headline">Tipografía</h2><div class="g" style="grid-template-columns:repeat(${Math.min(2,m.tipos.length)||1},minmax(0,1fr))">${m.tipos.map(especimen).join("")}</div>${pie(3)}</div></section>
+
+  <section class="slide hoja"><div class="in">${cab("03 · Lenguaje y voz")}<h2 class="headline">Lenguaje gráfico</h2>
+    ${m.graficos?parrafos(m.graficos):`<p class="falta">Describe formas, texturas o patrones en la ficha.</p>`}
+    <div class="g" style="grid-template-columns:1fr 1fr"><div class="stack regla fina" style="gap:6px"><p class="s-label s-suave">Fotografía</p><p class="body">${esc(m.foto_estilo||"—")}</p>${m.foto_si?`<p class="cap">Sí: ${esc(m.foto_si)}</p>`:""}${m.foto_no?`<p class="cap">No: ${esc(m.foto_no)}</p>`:""}</div>
+      <div class="stack regla fina" style="gap:6px"><p class="s-label s-suave">Iconos</p><p class="body">${esc(m.iconos||"—")}</p></div></div>
+    <h2 class="headline">Voz</h2><div class="tabla t-voz"><div class="r h"><span class="s-label s-suave">Principio</span><span class="s-label s-suave">Así sí</span><span class="s-label s-suave">Así no</span></div>
+    ${m.voz.map(x=>`<div class="r"><span class="sub">${v(x.principio)}</span><span class="body">${x.si?"“"+esc(x.si)+"”":"—"}</span><span class="body" style="opacity:.6">${x.no?"“"+esc(x.no)+"”":"—"}</span></div>`).join("")}</div>${pie(4)}</div></section>
+  </div>`;
+}
+
+/* ---------- 3. manual de marca (láminas 16:9, marca del cliente) ---------- */
+const INDICE=["Introducción y estrategia","Logo","Versiones del logo","Protección y tamaño mínimo","Usos incorrectos","Color","Tipografía","Lenguaje gráfico y fotografía","Voz y tono","Layout y movimiento","Aplicaciones","Reglas"];
+function manualVista(){
+  const T=15,cab=(n,t)=>`<div class="top"><span class="s-label">${esc(nombreCli())} · Manual de marca</span><span class="s-label s-suave">${String(n).padStart(2,"0")} · ${t}</span></div>`,
+    pie=n=>`<div class="pie"><span class="credito">v${esc(m.version_marca)} · Hecho por Orpheus Studio</span><span class="dato">${String(n).padStart(2,"0")} / ${T}</span></div>`,
+    sl=(n,t,body,pg,cl="")=>`<section class="slide ${cl}"><div class="in">${cab(n,t)}${body}${pie(pg)}</div></section>`;
+  const c1=colorRol("Principal","#111111"),ct=colorRol("Texto","#111111"),cs=m.colores,tot=cs.reduce((a,c)=>a+(+c.pct||0),0)||1;
+  const L=m.logos.principal.src,N=m.logos.negativo.src;
+  const MAL=[["No lo estires","transform:scaleX(1.6)"],["No lo gires","transform:rotate(-14deg)"],["No cambies sus colores","filter:hue-rotate(150deg) saturate(1.6)"],["No le agregues sombras ni efectos","filter:drop-shadow(.6cqw .6cqw .3cqw rgba(0,0,0,.6)) blur(.03cqw)"],["No lo pongas sobre fondos sin contraste","",`background:${c1}`],["No le bajes la opacidad","opacity:.3"]];
+  return `<div class="deck cli" style='${varsCliente()}'>
+  <section class="slide color"><div class="in"><div class="top" style="border-color:currentColor"><span class="s-label">Manual de marca</span><span class="s-label">v${esc(m.version_marca)}</span></div>
+    <div style="flex:1;display:flex;align-items:center">${N&&sobre(c1)==="#FFFFFF"?imgLogo("negativo","max-height:14cqw;max-width:45%"):L?imgLogo("principal","max-height:14cqw;max-width:45%"):faltaLogo("Sube el logo del cliente en la ficha.")}</div>
+    <div class="base"><div class="stack" style="gap:8px"><h1 class="display">${esc(nombreCli())}</h1><p class="cita">${esPd(m.tagline)?v(m.tagline):esc(m.tagline)}</p></div><span class="credito">Hecho por Orpheus Studio · ${esc(fechaLarga(m.fecha))}</span></div></div></section>
+
+  <section class="slide"><div class="in"><div class="top"><span class="s-label">${esc(nombreCli())} · Manual de marca</span><span class="s-label s-suave">Contenido</span></div>
+    <div class="g"><div class="c4"><h2 class="headline">Contenido</h2><p class="body" style="margin-top:max(12px,1.2cqw)">Este manual dice cómo se usa la marca para que se vea y suene igual en todas partes.</p></div>
+    <ol class="c8" style="list-style:none;margin:0;padding:0;columns:2;column-gap:max(16px,3cqw)">${INDICE.map((t,i)=>`<li style="display:flex;gap:max(12px,1.2cqw);padding-block:max(8px,.7cqw);border-bottom:1px solid var(--linea);break-inside:avoid"><span class="dato">${String(i+1).padStart(2,"0")}</span><span class="body">${t}</span></li>`).join("")}</ol></div>${pie(2)}</div></section>
+
+  ${sl(1,"Introducción y estrategia",`<div class="g"><div class="c5 stack"><h2 class="headline">Quiénes somos</h2><p class="cita">${esPd(m.proposito)?v(m.proposito):esc(m.proposito)}</p></div>
+    <div class="c7 stack" style="gap:max(18px,1.8cqw)"><div class="stack regla fina" style="gap:6px"><p class="s-label s-suave">Posicionamiento</p><p class="body">${esc(posicionamientoTxt())}</p></div>
+    <div class="stack regla fina" style="gap:8px"><p class="s-label s-suave">Valores</p><div class="chips">${m.valores.map(x=>`<span class="chip">${v(x.nombre)}</span>`).join("")}</div></div>
+    <div class="stack regla fina" style="gap:8px"><p class="s-label s-suave">Personalidad</p><p class="body">${v(m.rasgos)}${m.arquetipo?` · arquetipo ${esc(m.arquetipo).toLowerCase()}`:""}</p></div></div></div>`,3)}
+
+  ${sl(2,"Logo",`<div class="g" style="flex:1;align-items:stretch"><div class="c4 stack"><h2 class="headline">El logo</h2><p class="body">${esPd(m.concepto)?v(m.concepto):esc(m.concepto)}</p>${m.logo_desc?`<p class="body">${esc(m.logo_desc)}</p>`:""}<p class="cap">Usa siempre los archivos originales. Nunca lo redibujes ni lo escribas con otra tipografía.</p></div>
+    <div class="c8 escenario" style="min-height:30cqw;background:var(--cf)">${L?imgLogo("principal","max-width:62%;max-height:22cqw"):faltaLogo("Falta el logo principal.")}</div></div>`,4)}
+
+  ${sl(3,"Versiones del logo",`<h2 class="headline">Versiones</h2><div class="g" style="flex:1;align-items:stretch">
+    ${[["Principal","Sobre fondos claros.",L?imgLogo("principal","max-width:70%;max-height:9cqw"):faltaLogo("Falta"),"var(--cf)"],["Para fondos oscuros","Sobre el color principal o fondos oscuros.",N?imgLogo("negativo","max-width:70%;max-height:9cqw"):faltaLogo("Falta la versión para fondos oscuros"),sobre(c1)==="#FFFFFF"?c1:ct],["Isotipo","Avatares, favicon y espacios chicos.",m.logos.isotipo.src?imgLogo("isotipo","max-width:40%;max-height:9cqw"):faltaLogo("Sin isotipo (opcional)"),"var(--cf)"]].map(([t,u,img,bg])=>`<div class="c4 stack"><div class="escenario" style="aspect-ratio:4/3;background:${bg}">${img}</div><p class="sub">${t}</p><p class="cap">${u}</p></div>`).join("")}</div>`,5)}
+
+  ${sl(4,"Protección y tamaño mínimo",`<div class="g" style="flex:1;align-items:stretch"><div class="c5 stack"><h2 class="headline">Espacio y tamaño</h2>
+    <div class="stack regla fina" style="gap:6px"><p class="s-label s-suave">Área de protección</p><p class="body">${v(m.proteccion)}</p><p class="cap">Dentro de la línea punteada no entra ningún otro texto ni imagen.</p></div>
+    <div class="g" style="grid-template-columns:1fr 1fr"><div class="stack regla fina" style="gap:6px"><p class="s-label s-suave">Mínimo digital</p><p class="h56">${v(m.min_digital)}</p></div><div class="stack regla fina" style="gap:6px"><p class="s-label s-suave">Mínimo impreso</p><p class="h56">${v(m.min_impreso)}</p></div></div></div>
+    <div class="c7 escenario" style="min-height:28cqw;background:var(--cf)">${L?`<span class="proteccion" style="display:inline-flex">${imgLogo("principal","max-width:24cqw;max-height:10cqw")}</span>`:faltaLogo("Falta el logo principal.")}</div></div>`,6)}
+
+  ${sl(5,"Usos incorrectos",`<h2 class="headline">Así no</h2>${L?`<div class="mal">${MAL.map(([t,st,bg])=>`<figure><div class="escenario" style="${bg||""}"><img src="${esc(L)}" alt="" style="${st}"></div><figcaption><span class="x">✕</span><span class="body">${t}</span></figcaption></figure>`).join("")}</div>
+    ${lista(m.incorrectos).length?`<ul class="lista-no body" style="margin:0;padding-left:1.2em">${lista(m.incorrectos).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}`:faltaLogo("Sube el logo principal y los usos incorrectos se generan solos.")}`,7)}
+
+  ${sl(6,"Color",`<h2 class="headline">Color</h2><div class="paleta" style="grid-template-columns:repeat(${Math.min(5,Math.max(cs.length,1))},minmax(0,1fr))">${cs.map(c=>fichaColor(c).replace('</div></div>',`${hexOk(c.hex)?`<span class="dato">${contraste(c.hex,"#FFFFFF").toFixed(1)}:1 sobre blanco · ${nivel(contraste(c.hex,"#FFFFFF"))}</span>`:""}</div></div>`)).join("")}</div>
+    <div class="stack" style="gap:8px"><p class="s-label s-suave">Proporción en una pieza</p><div class="proporcion">${cs.filter(c=>hexOk(c.hex)&&+c.pct).map(c=>`<span style="flex:${+c.pct};background:${c.hex}" title="${esc(c.nombre)} ${+c.pct} %"></span>`).join("")}</div>
+    <div class="chips">${cs.filter(c=>+c.pct).map(c=>`<span class="dato">${esc(esPd(c.nombre)?"color":c.nombre)} ${Math.round((+c.pct)/tot*100)} %</span>`).join("")}</div></div>`,8)}
+
+  ${sl(7,"Tipografía",`<div class="g"><div class="c6 stack"><h2 class="headline">Tipografía</h2><div class="g" style="grid-template-columns:repeat(${Math.min(2,m.tipos.length)||1},minmax(0,1fr))">${m.tipos.map(especimen).join("")}</div></div>
+    <div class="c6 tabla t-esc"><div class="r h"><span class="s-label s-suave">Nivel</span><span class="s-label s-suave">Tamaño</span><span class="s-label s-suave">Interl.</span><span class="s-label s-suave">Fuente</span><span class="s-label s-suave">Muestra</span></div>
+    ${m.escala.map(x=>{const t=tipoRol(x.peso);return `<div class="r"><span class="body">${esc(x.nivel)}</span><span class="dato">${esc(x.tam)} px</span><span class="dato">${esc(x.inter)}</span><span class="dato">${esc(x.peso)}</span><span style="font-family:${t?`'${esc(t.familia)}',`:""}var(--ft);font-size:${Math.min(+x.tam||16,64)/16*1.1}cqw;line-height:${+x.inter||1.2};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(nombreCli())}</span></div>`;}).join("")}</div></div>`,9)}
+
+  ${sl(8,"Lenguaje gráfico y fotografía",`<div class="g"><div class="c6 stack"><h2 class="headline">Lenguaje gráfico</h2>${m.graficos?parrafos(m.graficos):`<p class="falta">Describe formas, texturas o patrones en la ficha.</p>`}${m.iconos?`<div class="stack regla fina" style="gap:6px"><p class="s-label s-suave">Iconos</p><p class="body">${esc(m.iconos)}</p></div>`:""}</div>
+    <div class="c6 stack"><h2 class="headline">Fotografía</h2><p class="body">${esc(m.foto_estilo||"—")}</p><div class="g" style="grid-template-columns:1fr 1fr"><div class="stack regla fina" style="gap:6px"><p class="s-label">Sí</p><p class="body">${esc(m.foto_si||"—")}</p></div><div class="stack regla fina" style="gap:6px"><p class="s-label"><span class="x">✕</span> No</p><p class="body">${esc(m.foto_no||"—")}</p></div></div></div></div>`,10)}
+
+  ${sl(9,"Voz y tono",`<div class="g"><div class="c4 stack"><h2 class="headline">Cómo hablamos</h2><p class="cita">${esPd(m.tagline)?v(m.tagline):esc(m.tagline)}</p></div>
+    <div class="c8 tabla t-voz"><div class="r h"><span class="s-label s-suave">Principio</span><span class="s-label s-suave">Así sí</span><span class="s-label s-suave">Así no</span></div>
+    ${m.voz.map(x=>`<div class="r"><span class="sub">${v(x.principio)}</span><span class="body">${x.si?"“"+esc(x.si)+"”":"—"}</span><span class="body" style="opacity:.6">${x.no?"“"+esc(x.no)+"”":"—"}</span></div>`).join("")}</div></div>`,11)}
+
+  ${sl(10,"Layout y movimiento",`<div class="g"><div class="c4"><h2 class="headline">Orden</h2></div><div class="c8 stack" style="gap:max(16px,1.6cqw)">
+    ${[["Retícula",m.reticula],["Márgenes",m.margenes],["Movimiento",m.movimiento]].map(([k,x])=>`<div class="stack regla fina" style="gap:6px"><p class="s-label s-suave">${k}</p><p class="body">${x?esc(x):`<span class="porDef">[POR DEFINIR]</span>`}</p></div>`).join("")}
+    <div style="display:grid;grid-template-columns:repeat(12,1fr);gap:.5cqw;height:6cqw;outline:1px solid var(--linea);outline-offset:.8cqw">${Array.from({length:12},()=>`<span style="background:var(--c1);opacity:.18"></span>`).join("")}</div></div></div>`,12)}
+
+  ${sl(11,"Aplicaciones",`<div class="g"><div class="c4"><h2 class="headline">Dónde vive</h2></div><div class="c8 tabla t-apl"><div class="r h"><span class="s-label s-suave">Pieza</span><span class="s-label s-suave">Qué cuidar</span></div>
+    ${m.aplicaciones.filter(a=>a.pieza).map(a=>`<div class="r"><span class="sub">${esc(a.pieza)}</span><span class="body">${esc(a.nota||"—")}</span></div>`).join("")}</div></div>`,13)}
+
+  ${sl(12,"Reglas",`<h2 class="headline">Reglas</h2><div class="g"><div class="c6 stack regla"><p class="s-label">Siempre</p>${lista(m.reglas_si).length?`<ul class="lista-si body" style="margin:0;padding-left:1.2em">${lista(m.reglas_si).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:`<p class="porDef body">[POR DEFINIR]</p>`}</div>
+    <div class="c6 stack regla"><p class="s-label"><span class="x">✕</span> Nunca</p>${lista(m.reglas_no).length?`<ul class="lista-no body" style="margin:0;padding-left:1.2em">${lista(m.reglas_no).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:`<p class="porDef body">[POR DEFINIR]</p>`}</div></div>`,14)}
+
+  <section class="slide color"><div class="in" style="justify-content:center;align-items:center;text-align:center">
+    <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:max(16px,2cqw)">${N&&sobre(c1)==="#FFFFFF"?imgLogo("negativo","max-height:9cqw;max-width:36%"):L?imgLogo("principal","max-height:9cqw;max-width:36%"):""}
+    <p class="cita">${esPd(m.tagline)?"":esc(m.tagline)}</p><p class="cap">Dudas sobre la marca: ${esc(m.contacto||"")}</p></div>
+    <div class="pie" style="width:100%"><span class="credito">Manual de marca · v${esc(m.version_marca)} · Hecho por Orpheus Studio</span><span class="dato" style="color:inherit">${T} / ${T}</span></div></div></section>
+  </div>`;
+}
+
+/* ---------- pintar ---------- */
+function pintar(){
+  pintarControles();pintarPortal();
+  if(!curId){$("#vista").innerHTML=`<p class="aviso">Todavía no hay diagnósticos. Llena primero el diagnóstico del cliente.</p>`;return;}
+  cargarFuentes();
+  $("#pagina").textContent=modo==="ver"&&doc==="identidad"?"@page{size:8.5in 11in;margin:0}":"@page{size:16in 9in;margin:0}";
+  $("#vista").innerHTML=modo==="editar"?editor():doc==="estrategia"?estrategiaVista():doc==="identidad"?identidadVista():manualVista();
+}
+function repintar(){const y=window.scrollY;pintar();window.scrollTo(0,y);}
+function abrir(id){curId=id;const base=nuevaMarca(),g=marcas.get(id);
+  m=g?{...base,...clone(g),docs:{...base.docs,...(g.docs||{})},logos:{...base.logos,...(g.logos||{})},posicionamiento:{...base.posicionamiento,...(g.posicionamiento||{})}}:base;
+  if(ejemplo&&!g)Object.assign(m,clone(EJEMPLO_M));
+  confirmando=false;envio=null;pintar();}
+const NUEVOS={valores:()=>({nombre:"",como:""}),audiencia:()=>({nombre:"",quien:"",necesita:""}),competidores:()=>({nombre:"",espacio:""}),voz:()=>({principio:"",si:"",no:""}),pilares:()=>({titulo:"",mensaje:""}),
+  colores:()=>({nombre:"",hex:"",rol:"Apoyo",uso:"",pantone:"",pct:0}),tipos:()=>({rol:"Apoyo",familia:"",pesos:"",uso:"",fuente:"Google Fonts"}),aplicaciones:()=>({pieza:"",nota:""})};
+
+document.addEventListener("input",ev=>{const t=ev.target,k=t.dataset?.k;if(!k||!m)return;
+  setP(m,k,t.type==="number"?(+t.value||0):t.value);programar();
+  if(t.classList.contains("pd")&&!esPd(t.value)&&!(k.endsWith(".hex")&&!hexOk(t.value)))t.classList.remove("pd");
+  if(k.endsWith(".hex")){document.querySelectorAll(`[data-k="${k}"]`).forEach(x=>{if(x!==t&&(x.type!=="color"||hexOk(t.value)))x.value=t.value;});const i=k.split(".")[1],c=document.querySelector(`[data-con="${i}"]`);if(c)c.textContent=conTxt(t.value);}
+  if(k.startsWith("posicionamiento.")){const f=$("#pos-frase");if(f)f.textContent=posicionamientoTxt();}
+});
+document.addEventListener("change",async ev=>{const t=ev.target;
+  if(t.dataset?.docAsignado!==undefined&&m){m.docs[doc].asignado=t.value;programar();pintarPortal();return;}
+  if(t.dataset?.logo&&m){const f=t.files?.[0];if(!f)return;const k=t.dataset.logo,s=$("#estado");
+    if(ejemplo){if(s){s.textContent="es un ejemplo: el logo se ve pero no se guarda";}}
+    try{const src=await ALMACEN.subirArchivo(f);m.logos[k]={src,nombre:f.name};programar();repintar();}
+    catch(err){if(s){s.textContent=err.message==="grande"?"el logo pesa más de 1.5 MB; usa un SVG o un PNG más ligero":"no se pudo subir el logo";s.className="estado err";}}
+    return;}
+  const k=t.dataset?.k||"";if(/^(tipos\.\d+\.(familia|fuente|rol)|colores\.\d+\.rol)$/.test(k)){repintar();}else if(m)pintarPortal();
+});
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-act]");if(!b||b.disabled)return;const a=b.dataset.act;
+  if(a==="cliente")abrir(b.dataset.id);
+  else if(a==="doc"){doc=b.dataset.v;confirmando=false;envio=null;pintar();}
+  else if(a==="modo"){modo=b.dataset.v;pintar();}
+  else if(a==="imprimir"){if(modo!=="ver"){modo="ver";pintar();}setTimeout(()=>window.print(),400);}
+  else if(a==="md")bajar(designMd(doc),nombreMd(doc),"text/markdown;charset=utf-8");
+  else if(a==="estado"){m.docs[doc].estado=b.dataset.v;confirmando=false;envio=null;programar();pintarPortal();}
+  else if(a==="enviar"){if(m.docs[doc].estado==="listo"){if(pendientes().length){envio=`<p class="pend no">No se puede subir como listo con pendientes. Súbelo como revisión.</p>`;pintarPortal();return;}confirmando=true;envio=null;pintarPortal();}else enviar();}
+  else if(a==="confirmar-no"){confirmando=false;pintarPortal();}
+  else if(a==="confirmar-si"){confirmando=false;enviar();}
+  else if(a==="descargar"){const o=window._ultimoEnvio;if(o)bajar(JSON.stringify(o,null,2),o.archivo_nombre,"application/json");}
+  else if(a==="agregar"){m[b.dataset.l].push(NUEVOS[b.dataset.l]());programar();repintar();}
+  else if(a==="quitar"){m[b.dataset.l].splice(+b.dataset.i,1);programar();repintar();}
+  else if(a==="quitar-logo"){m.logos[b.dataset.v]={src:"",nombre:""};programar();repintar();}
+});
+
+(async()=>{
+  pintar();
+  try{
+    const [ds,es,ms]=await Promise.all(["diagnosticos","estrategias","marcas"].map(c=>ALMACEN.listar(c)));
+    diags=new Map(ds.map(({id,...d})=>[id,d]));ests=new Map(es.map(({id,...x})=>[id,x]));marcas=new Map(ms.map(({id,...x})=>[id,x]));
+    if(!diags.size){ejemplo=true;diags.set("ejemplo",EJEMPLO_D);
+      $("#aviso").innerHTML=`<p class="aviso">Vista de ejemplo: todavía no hay diagnósticos guardados${ALMACEN.modo==="local"?" en este navegador":""}. En cuanto llenes el diagnóstico de un cliente, aparece aquí con su ficha de marca vacía.</p>`;}
+    const prim=[...diags.entries()].sort((a,b)=>(b[1].actualizado||"").localeCompare(a[1].actualizado||""))[0];
+    abrir(prim[0]);
+  }catch{$("#aviso").innerHTML=`<p class="aviso">No pudimos cargar los datos del sitio. Revisa tu sesión o la conexión y recarga la página.</p>`;}
+})();
+
+/* ---------- impresión: si una lámina no cabe en su hoja, se reduce para que entre completa ---------- */
+function ajustarImpresion(){document.querySelectorAll(".slide").forEach(s=>{const i=s.querySelector(".in");if(!i)return;quitarUno(s,i);
+  const r=s.classList.contains("hoja")?11/8.5:9/16,obj=s.clientWidth*r,h=i.scrollHeight;if(h>obj*1.005){const f=obj/h;i.style.transformOrigin="top center";i.style.transform=`scale(${f})`;s.style.height=s.classList.contains("hoja")?"129.41vw":"56.25vw";s.style.overflow="hidden";}});}
+function quitarUno(s,i){i.style.transform="";i.style.transformOrigin="";s.style.height="";s.style.overflow="";}
+function quitarAjuste(){document.querySelectorAll(".slide").forEach(s=>{const i=s.querySelector(".in");if(i)quitarUno(s,i);});}
+window.addEventListener("beforeprint",ajustarImpresion);window.addEventListener("afterprint",quitarAjuste);
+</script>
+</body>
+</html>

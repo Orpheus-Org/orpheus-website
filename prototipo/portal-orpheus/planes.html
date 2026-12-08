@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Planes · Orpheus Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Syne:wght@700;800&family=Inter:wght@300;400;500;600&family=Instrument+Serif:ital@1&family=Permanent+Marker&family=Caveat:wght@500&family=IBM+Plex+Mono&display=swap">
+<style>
+:root{
+  --tinta:#111111; --papel:#ffffff; --hoja:#f5f5f5; --carbon:#191817;
+  --gris-papel:#666666; --gris-tinta:#8c8c8c;
+  --rojo:#e63323; --naranja:#f2711c; --lima:#d8eb47; --aqua:#69e7f2; --rosa:#f4c3c2; --esmeralda:#0e5838;
+  --filete-papel:rgba(17,17,17,.24); --filete-tinta:rgba(255,255,255,.24);
+  --f-display:"Anton","Impact","Arial Narrow",sans-serif;
+  --f-ancha:"Syne","Arial Black",sans-serif;
+  --f-texto:"Inter","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --f-serif:"Instrument Serif",Georgia,serif;
+  --f-mano:"Permanent Marker","Marker Felt",cursive;
+  --f-nota:"Caveat","Bradley Hand",cursive;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --gutter:clamp(16px,4vw,48px);
+  --dur-micro:150ms; --dur-entrada:500ms; --ease:cubic-bezier(.22,1,.36,1);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--papel);color:var(--tinta);font:400 18px/1.45 var(--f-texto);letter-spacing:-.01em;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--papel)}
+a{color:inherit}
+::selection{background:var(--lima);color:var(--tinta)}
+:focus-visible{outline:2px solid var(--tinta);outline-offset:3px}
+.dark :focus-visible{outline-color:var(--lima)}
+.wrap{padding-left:max(var(--gutter),env(safe-area-inset-left,0px));padding-right:max(var(--gutter),env(safe-area-inset-right,0px))}
+section{scroll-margin-top:64px}
+h1,h2,h3{margin:0;font-weight:400;text-wrap:balance}
+p{margin:0}
+
+/* tipos */
+.label{font:700 12px/14px var(--f-ancha);letter-spacing:.2em;text-transform:uppercase}
+.headline{font:400 clamp(44px,7vw,96px)/.92 var(--f-display);text-transform:uppercase;letter-spacing:0}
+.subhead{font:700 clamp(16px,1.6vw,22px)/1.2 var(--f-ancha);letter-spacing:.04em;text-transform:uppercase}
+.caption{font:400 13px/1.35 var(--f-texto);letter-spacing:.01em}
+.dato{font:400 13px/1.4 var(--f-mono);letter-spacing:0}
+.pd{display:inline-block;background:var(--lima);color:var(--tinta);border:1px dashed var(--tinta);font:400 12px/1.3 var(--f-mono);padding:3px 8px;letter-spacing:0;text-transform:none;vertical-align:middle}
+
+/* pills */
+.pill{position:relative;display:inline-flex;align-items:center;gap:10px;border-radius:999px;padding:11px 20px;font:500 16px/1 var(--f-texto);letter-spacing:-.01em;text-decoration:none;white-space:nowrap;border:1.5px solid currentColor;background:transparent;color:inherit;transition:background var(--dur-micro),color var(--dur-micro)}
+.pill--cta{background:var(--rojo);border-color:var(--rojo);color:var(--papel)}
+.pill--solid{background:var(--tinta);border-color:var(--tinta);color:var(--papel)}
+.mag{position:relative;will-change:transform}
+.mag::before{content:"";position:absolute;inset:-16px;border-radius:999px}
+.mag-inner{display:inline-flex;align-items:center;gap:10px;pointer-events:none}
+.flecha{position:relative;display:inline-grid;place-items:center;width:64px;height:64px;border-radius:50%;border:1.5px solid currentColor;color:inherit;text-decoration:none;flex:none}
+.flecha svg{width:24px;height:24px}
+
+/* barra superior */
+.topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:var(--papel);border-bottom:1px solid var(--filete-papel)}
+.topbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:10px}
+.marca{display:flex;align-items:center;gap:10px;text-decoration:none}
+.marca img{display:block;height:clamp(26px,2.6vw,34px);width:auto}
+.nav{display:flex;gap:6px}
+.nav a{font:500 15px/1 var(--f-texto);text-decoration:none;padding:9px 14px;border-radius:999px;transition:background var(--dur-micro)}
+.nav a:hover{background:rgba(17,17,17,.08)}
+.topbar .pill{padding:10px 18px;font-size:15px}
+@media (max-width:860px){.nav{display:none}}
+
+
+.top-acc{display:flex;align-items:center;gap:6px}
+.acceso-link{font:500 15px/1 var(--f-texto);text-decoration:none;padding:9px 14px;border-radius:999px;border:1.5px solid var(--tinta);white-space:nowrap}
+.acceso-link:hover{background:var(--tinta);color:var(--papel)}
+.planes-link{display:none;font:500 15px/1 var(--f-texto);text-decoration:none;padding:9px 12px;border-radius:999px}
+@media (max-width:860px){.planes-link{display:inline-block}}
+@media (max-width:520px){.planes-link{padding:8px 6px;font-size:13px}}
+@media (max-width:520px){.acceso-link{padding:8px 10px;font-size:13px}.topbar .pill{padding:9px 12px;font-size:13px}.acc-x{display:none}.marca img{height:22px}}
+
+main{display:block}
+.pl-hero{padding-top:clamp(40px,7vw,96px);padding-bottom:clamp(32px,5vw,64px);display:grid;gap:22px;border-bottom:1px solid var(--filete-papel)}
+.pl-intro{max-width:62ch;font-size:clamp(17px,1.5vw,20px);color:#333}
+.pl-pasos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--filete-papel);margin-top:8px}
+.pl-pasos div{display:grid;gap:6px;padding:14px 16px 0 0;font-size:15px}
+.pl-pasos b{color:var(--rojo)}
+@media (max-width:700px){.pl-pasos{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pl-sec{padding-top:clamp(40px,6vw,80px);padding-bottom:clamp(16px,3vw,32px);display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
+.pl-sec-head{display:grid;gap:8px}
+.pl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.pl-card{border:1px solid var(--filete-papel);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:14px;background:var(--papel);position:relative}
+.pl-card.osc{background:var(--tinta);color:var(--papel);border-color:var(--tinta)}
+.pl-card .bar{height:8px;border-radius:999px;background:var(--c,var(--lima));width:56px}
+.pl-cod{font:400 12px/1 var(--f-mono);opacity:.7}
+.pl-card h3{font:700 clamp(20px,1.8vw,24px)/1.15 var(--f-texto);letter-spacing:-.02em}
+.pl-precio{font:400 clamp(40px,4vw,52px)/1 var(--f-display);letter-spacing:0}
+.pl-precio small{display:block;font:400 13px/1.3 var(--f-texto);margin-top:6px;opacity:.75}
+.pl-card p{font-size:15px;opacity:.85}
+.pl-card details{font-size:14.5px;border-top:1px solid currentColor;border-color:rgba(127,127,127,.35);padding-top:10px}
+.pl-card summary{cursor:pointer;font-weight:500}
+.pl-card ul{margin:10px 0 0;padding-left:18px;display:grid;gap:6px}
+.pl-card .no{opacity:.7}
+.pl-card .pill{margin-top:auto;align-self:flex-start}
+.pl-card.osc .pill{background:var(--lima);border-color:var(--lima);color:var(--tinta)}
+.pl-nota{max-width:80ch;color:#555}
+.pl-cond{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:0;margin:0;border-top:1px solid var(--filete-papel)}
+.pl-cond div{padding:14px 16px 14px 0;border-bottom:1px solid var(--filete-papel)}
+.pl-cond dt{font-weight:600;font-size:15px}
+.pl-cond dd{margin:4px 0 0;font-size:14.5px;color:#444}
+footer.pl-pie{padding-top:48px;padding-bottom:48px}
+/* ventana */
+.pl-dlg{width:min(720px,calc(100% - 24px));max-height:calc(100dvh - 24px);border:0;border-radius:22px;padding:clamp(20px,3vw,32px);background:var(--papel);color:var(--tinta);overflow:auto}
+.pl-dlg::backdrop{background:rgba(17,17,17,.6)}
+.pl-dlg-x{position:absolute;right:14px;top:12px;margin:0}
+.pl-x{width:40px;height:40px;border-radius:50%;border:1px solid var(--filete-papel);background:var(--papel);font-size:24px;line-height:1;cursor:pointer}
+.pl-steps{display:flex;gap:8px;list-style:none;margin:0 48px 18px 0;padding:0;flex-wrap:wrap}
+.pl-steps li{font:500 13px/1 var(--f-texto);padding:8px 12px;border-radius:999px;background:var(--hoja);color:#666}
+.pl-steps li.on{background:var(--tinta);color:var(--papel)}
+.pl-steps li.ok{background:var(--lima);color:var(--tinta)}
+.pl-resumen{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:14px 16px;border-radius:14px;background:var(--hoja);margin-bottom:18px;flex-wrap:wrap}
+.pl-resumen b{font-size:16px}
+.pl-paso{display:grid;gap:14px}
+.pl-paso[hidden]{display:none}
+.pl-h{font:700 24px/1.15 var(--f-texto);letter-spacing:-.02em}
+.pl-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.pl-form .ancho{grid-column:1/-1}
+@media (max-width:560px){.pl-form{grid-template-columns:minmax(0,1fr)}}
+.campo{display:grid;gap:6px}
+.campo label{font:500 14px/1.2 var(--f-texto)}
+.campo .op{font-weight:400;color:#777}
+.campo input,.campo select,.campo textarea{font:400 16px/1.3 var(--f-texto);padding:11px 12px;border:1px solid var(--filete-papel);border-radius:10px;background:var(--papel);color:var(--tinta);width:100%}
+.campo input:focus,.campo select:focus,.campo textarea:focus{outline:2px solid var(--tinta);outline-offset:1px}
+.pl-check{display:flex;gap:10px;align-items:center;font-size:15px}
+.pl-check input{width:18px;height:18px;accent-color:var(--tinta)}
+.pl-fiscal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.pl-fiscal[hidden]{display:none}
+@media (max-width:560px){.pl-fiscal{grid-template-columns:minmax(0,1fr)}}
+.pl-err{color:var(--rojo);font-size:14px;min-height:1em}
+.pl-acc{display:flex;gap:10px;flex-wrap:wrap}
+.pl-acc .pill{cursor:pointer}
+.pl-desglose{display:grid;gap:8px;border:1px solid var(--filete-papel);border-radius:14px;padding:16px}
+.pl-desglose div{display:flex;justify-content:space-between;gap:12px;font-size:15px}
+.pl-desglose .tot{border-top:1px solid var(--filete-papel);padding-top:10px;font-weight:700;font-size:18px}
+.pl-desglose .nota{font-size:13px;color:#666;display:block}
+.pl-metodos{border:0;padding:0;margin:0;display:grid;gap:10px}
+.pl-metodos legend{margin-bottom:10px}
+.pl-metodos label{display:flex;gap:12px;align-items:flex-start;padding:14px;border:1px solid var(--filete-papel);border-radius:14px;cursor:pointer}
+.pl-metodos label:has(input:checked){border-color:var(--tinta);box-shadow:inset 0 0 0 1px var(--tinta)}
+.pl-metodos input{margin-top:3px;accent-color:var(--tinta)}
+.pl-metodos span{display:grid;gap:4px}
+.pl-metodos small{font-size:13.5px;color:#555}
+.pl-spei{display:grid;gap:6px;padding:14px;border-radius:14px;background:var(--hoja)}
+.pl-spei[hidden]{display:none}
+.pl-demo{color:#777}
+.pl-listo{justify-items:start}
+.pl-ok{width:56px;height:56px;border-radius:50%;background:var(--lima);display:grid;place-items:center;font-size:28px}
+.pl-sig{margin:0;padding-left:20px;display:grid;gap:6px;font-size:15.5px}
+.nav a[aria-current="page"]{background:var(--tinta);color:var(--papel)}
+.pl-tyc-wrap{display:grid;gap:10px}
+.pl-tyc{max-height:220px;overflow:auto;border:1px solid var(--filete-papel);border-radius:14px;padding:14px 16px;font-size:13.5px;line-height:1.5;background:var(--hoja)}
+.pl-tyc h3{font:700 14px/1.3 var(--f-texto);margin:14px 0 4px}
+.pl-tyc h3:first-child{margin-top:0}
+.pl-tyc p{margin:0 0 6px}
+.pl-tyc ul{margin:4px 0 8px;padding-left:20px}
+.pl-tyc--pagina{max-height:none;background:none;border:0;padding:0;font-size:15.5px;max-width:78ch}
+.pl-tyc--pagina h3{font-size:17px;margin-top:22px}
+.pl-firma{margin-top:18px;font-weight:600}
+.pl-spei .vence{font-weight:600}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.pl-tabla-wrap{overflow-x:auto;border:1px solid var(--filete-papel);border-radius:18px;position:relative}
+.pl-tabla-wrap:focus-visible{outline:2px solid var(--tinta)}
+.pl-tabla{width:100%;border-collapse:collapse;font-size:14.5px;line-height:1.4}
+.pl-tabla--mem{min-width:860px;table-layout:fixed}
+.pl-tabla--mem col:first-child,.pl-tabla--mem th[scope=row]{width:150px}
+.pl-tabla--srv{min-width:720px}
+.pl-tabla th,.pl-tabla td{padding:16px;border-bottom:1px solid var(--filete-papel);vertical-align:top;text-align:left}
+.pl-tabla thead th{font-weight:400;border-bottom:1.5px solid var(--tinta)}
+.pl-tabla thead th b,.pl-tabla tbody th b{display:block;font:700 17px/1.2 var(--f-texto);letter-spacing:-.01em;margin-top:4px}
+.pl-tabla th[scope=row]{font:700 12px/1.3 var(--f-ancha);letter-spacing:.14em;text-transform:uppercase;background:var(--hoja)}
+.pl-tabla--srv tbody th[scope=row]{font:400 14px var(--f-texto);letter-spacing:0;text-transform:none;background:none;width:240px}
+.pl-tabla .bar{display:block;height:6px;width:44px;border-radius:999px;background:var(--c,var(--lima));margin-bottom:8px}
+.pl-tabla .pl-precio{font:400 34px/1 var(--f-display);display:block}
+.pl-tabla small{display:block;font-size:12.5px;color:#666;margin-top:6px}
+.pl-tabla .dest{background:#fbfbf2}
+.pl-tabla thead .dest{background:var(--tinta);color:var(--papel)}
+.pl-tabla thead .dest .pl-cod{opacity:.7}
+.pl-tabla tfoot td,.pl-tabla tfoot th{border-bottom:0}
+.pl-tabla .num{text-align:right;white-space:nowrap}
+.pl-li{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.pl-li li{display:grid;grid-template-columns:18px 1fr;gap:6px}
+.pl-si{color:var(--esmeralda);font-weight:700}
+.pl-no{color:var(--rojo);font-weight:700}
+.pl-td-no{color:#555}
+.pl-nota-td{font-size:13px;margin-top:10px;color:#666}
+.pl-ver-cond{font-size:13px;color:#666}
+.pl-tabla--srv tfoot th{background:var(--hoja);font:700 12px/1.3 var(--f-ancha);letter-spacing:.14em;text-transform:uppercase}
+.pl-alcance{border:1px solid var(--filete-papel);border-radius:14px;padding:12px 14px}
+.pl-alcance summary{cursor:pointer;font-weight:600;font-size:15px}
+.pl-tabla--mini{margin-top:10px;font-size:13.5px;table-layout:fixed}
+.pl-tabla--mini th,.pl-tabla--mini td{padding:10px 8px}
+@media (max-width:560px){.pl-tabla--mini,.pl-tabla--mini tbody,.pl-tabla--mini tr,.pl-tabla--mini td{display:block;width:100%}.pl-tabla--mini thead{display:none}.pl-tabla--mini td.pl-td-no::before{content:"No incluye";display:block;font-weight:700;margin-bottom:6px}.pl-tabla--mini td:first-child::before{content:"Incluye";display:block;font-weight:700;margin-bottom:6px}}
+
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <a class="marca" href="index.html"><img src="data:image/png;base64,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" width="480" height="95" alt="Orpheus Studio, inicio"></a>
+    <nav class="nav" aria-label="Secciones">
+      <a href="index.html#equipo">nosotros</a>
+      <a href="index.html#servicios">servicios</a>
+      <a href="index.html#casos">portafolio</a>
+      <a href="planes.html" aria-current="page">planes</a>
+      <a href="index.html#contacto">contacto</a>
+    </nav>
+    <div class="top-acc"><a class="acceso-link" href="portal.html">acceso<span class="acc-x"> clientes</span></a></div>
+  </div>
+</header>
+<main id="contenido">
+  <section class="pl-hero wrap">
+    <span class="label">Planes · Precios 2026</span>
+    <h1 class="headline">Elige cómo<br>trabajamos juntos</h1>
+    <p class="pl-intro">Una membresía para acompañarte mes a mes, o un servicio puntual con alcance cerrado. Al contratar te llega una invitación a tu portal privado, donde ves tu proyecto, tus pendientes y tus entregables.</p>
+    <div class="pl-pasos" aria-label="Cómo funciona">
+      <div><b class="dato">01</b><span>Eliges tu plan</span></div>
+      <div><b class="dato">02</b><span>Nos dejas tus datos</span></div>
+      <div><b class="dato">03</b><span>Pagas en la ventanilla</span></div>
+      <div><b class="dato">04</b><span>Recibes tu invitación al portal</span></div>
+    </div>
+  </section>
+
+  <section class="wrap pl-sec" id="membresias" aria-labelledby="t-mem">
+    <div class="pl-sec-head"><span class="label">Acompañamiento mes a mes</span><h2 id="t-mem" class="subhead">Membresías</h2></div>
+    <div id="g-mem"></div>
+    <p class="caption pl-nota" id="n-mem"></p>
+  </section>
+
+  <section class="wrap pl-sec" id="servicios" aria-labelledby="t-srv">
+    <div class="pl-sec-head"><span class="label">Un proyecto, un entregable</span><h2 id="t-srv" class="subhead">Servicios</h2></div>
+    <div id="g-srv"></div>
+    <p class="caption pl-nota" id="n-srv"></p>
+  </section>
+
+  <section class="wrap pl-sec" aria-labelledby="t-cond">
+    <div class="pl-sec-head"><span class="label">Antes de contratar</span><h2 id="t-cond" class="subhead">Condiciones</h2></div>
+    <dl class="pl-cond" id="l-cond"></dl>
+  </section>
+
+  <section class="wrap pl-sec" id="terminos" aria-labelledby="t-tyc">
+    <div class="pl-sec-head"><span class="label">Versión TyC 2026.11</span><h2 id="t-tyc" class="subhead">Términos y condiciones</h2></div>
+    <div class="pl-tyc pl-tyc--pagina"><h3>1. Condiciones de pago</h3>
+<p>El pago deberá realizarse por el importe y en la fecha límite indicados en este documento. La prestación del servicio estará sujeta a las condiciones de contratación y al calendario acordado con el cliente.</p>
+<h3>2. Alcance del servicio</h3>
+<p>El pago corresponde exclusivamente a los servicios, entregables y conceptos especificados en la propuesta comercial y/o Statement of Work (SOW) aceptado por el cliente. Cualquier actividad, modificación o entregable que no esté contemplado en el alcance original podrá cotizarse por separado.</p>
+<h3>3. Servicios y costos adicionales</h3>
+<p>Los costos de licencias, plataformas externas, consumo de herramientas de inteligencia artificial, API, proveedores, producción, traslados y otros recursos de terceros no se consideran incluidos, salvo que se indiquen expresamente en la cotización.</p>
+<h3>4. Modificaciones y solicitudes adicionales</h3>
+<p>Los cambios solicitados por el cliente después de la aprobación de un entregable o de una etapa del proyecto podrán generar cargos adicionales. Estos deberán documentarse y aprobarse mediante una solicitud de cambio (Change Request) o una cotización adicional antes de su ejecución.</p>
+<h3>5. Membresías y servicios recurrentes</h3>
+<p>Las membresías se cobran conforme al periodo y frecuencia acordados. Los servicios correspondientes a cada periodo se rigen por el alcance contratado. Las actividades adicionales o fuera de alcance se cotizarán por separado.</p>
+<p>En caso de que el cliente decida terminar una membresía, deberá solicitarlo mediante un Change Request, especificando el motivo de la cancelación. Esta solicitud permitirá documentar formalmente la decisión y coordinar el proceso de cierre del servicio.</p>
+<h3>6. Retrasos en los pagos, suspensión de actividades y cancelación por falta de pago</h3>
+<p>En caso de que el pago presente un atraso superior a un mes, Orpheus Studio seguirá el siguiente procedimiento:</p>
+<ul>
+<li>Primer aviso: notificación y suspensión de actividades. Se enviará un correo electrónico notificando el retraso del pago y solicitando la regularización del saldo pendiente. A partir del envío de este primer aviso, se suspenderán temporalmente todas las actividades, trabajos, desarrollos, entregas y servicios relacionados con la cuenta del cliente, hasta que se regularice el pago o se formalice la cancelación.</li>
+<li>Segundo aviso: cancelación del servicio. Si el pago continúa pendiente, tres semanas después del primer aviso se enviará un documento formal de cancelación del servicio por falta de pago. A partir de esta notificación, se dará por terminada la prestación del servicio y se iniciará el proceso de Client Offboarding.</li>
+</ul>
+<p>Durante el Client Offboarding, Orpheus Studio entregará al cliente la información correspondiente para dar continuidad a su servicio por cuenta propia. Esto incluirá, según corresponda:</p>
+<ul>
+<li>Resumen de los avances y trabajos realizados.</li>
+<li>Estado de los proyectos, procesos y entregables.</li>
+<li>Contraseñas y accesos que correspondan al cliente.</li>
+<li>Documentación técnica y operativa disponible.</li>
+<li>Cualquier otra información necesaria para facilitar la continuidad del servicio.</li>
+</ul>
+<p>La entrega de contraseñas y accesos se realizará mediante un mecanismo seguro.</p>
+<p>La suspensión temporal de actividades no elimina los saldos pendientes ni las obligaciones de pago generadas hasta la fecha de suspensión.</p>
+<h3>7. Client Offboarding y acceso al portal</h3>
+<p>Una vez formalizada la cancelación, Orpheus Studio realizará la entrega de la documentación e información correspondiente al proceso de Client Offboarding.</p>
+<p>El acceso del cliente al portal de Orpheus Studio permanecerá habilitado durante un mes posterior a la fecha de cancelación del servicio. Una vez transcurrido ese periodo, el acceso será deshabilitado.</p>
+<h3>8. Comunicaciones y notificaciones</h3>
+<p>Todos los avisos de pago, documentos de cancelación, solicitudes de cambio, entregables y documentos relacionados con la prestación o terminación del servicio serán enviados al correo electrónico proporcionado por el cliente al momento de la contratación.</p>
+<p>El cliente será responsable de mantener actualizada su dirección de correo electrónico y revisar las comunicaciones enviadas a ella.</p>
+<h3>9. Recuperación de cuenta y recontratación</h3>
+<p>En caso de que el cliente desee retomar el servicio después de una cancelación, deberá ponerse en contacto con el ejecutivo de ventas con quien realizó la contratación o iniciar nuevamente el proceso de contacto comercial de Orpheus Studio.</p>
+<p>Si el acceso al portal se encuentra inhabilitado, será necesario realizar el procedimiento de recuperación de cuenta correspondiente, sujeto a la validación de identidad y disponibilidad de la información.</p>
+<p>La reactivación no será automática. El cliente deberá acordar con Orpheus Studio las condiciones para contratar un nuevo servicio o renovar la relación comercial, según corresponda.</p>
+<h3>10. Aprobaciones y entregables</h3>
+<p>El cliente es responsable de proporcionar oportunamente la información, materiales, accesos y aprobaciones necesarios para la ejecución del servicio. Los retrasos en estos elementos pueden modificar las fechas de entrega acordadas.</p>
+<h3>11. Impuestos y comprobantes fiscales</h3>
+<p>Los importes indicados deberán especificar si incluyen o no IVA. Cuando corresponda, el IVA se desglosará conforme a la legislación fiscal aplicable. La emisión del CFDI estará sujeta a los datos fiscales proporcionados por el cliente.</p>
+<h3>12. Vigencia y aceptación</h3>
+<p>La aceptación de este documento confirma la conformidad del cliente con el concepto, importe y condiciones de pago aquí indicados, sin sustituir la propuesta comercial ni el SOW que regulan el alcance del servicio.</p>
+      <p class="pl-firma">Orpheus Studio · Tecnología e innovación al servicio de las personas.</p></div>
+  </section>
+</main>
+
+<dialog class="pl-dlg" id="dlg" aria-labelledby="dlg-t">
+  <form method="dialog" class="pl-dlg-x"><button class="pl-x" aria-label="Cerrar">×</button></form>
+  <ol class="pl-steps" aria-label="Pasos">
+    <li data-p="1">Tus datos</li><li data-p="2">Ventanilla de cobro</li><li data-p="3">Invitación</li>
+  </ol>
+  <div class="pl-resumen" id="dlg-plan"></div>
+
+  <!-- Paso 1 -->
+  <form id="f-datos" class="pl-paso" data-paso="1" novalidate>
+    <h2 id="dlg-t" class="pl-h">Tus datos</h2>
+    <p class="caption">A este correo llega la invitación a tu portal.</p>
+    <div class="pl-form">
+      <div class="campo"><label for="d-emp">Empresa o marca</label><input id="d-emp" autocomplete="organization" required></div>
+      <div class="campo"><label for="d-con">Nombre de contacto</label><input id="d-con" autocomplete="name" required></div>
+      <div class="campo"><label for="d-mail">Correo</label><input id="d-mail" type="email" autocomplete="email" required></div>
+      <div class="campo"><label for="d-tel">WhatsApp</label><input id="d-tel" type="tel" autocomplete="tel" inputmode="tel" placeholder="10 dígitos"></div>
+      <div class="campo"><label for="d-giro">Giro del negocio</label><input id="d-giro" placeholder="Ej. cafetería, inmobiliaria, distribuidora"></div>
+      <div class="campo"><label for="d-ciu">Ciudad</label><input id="d-ciu" autocomplete="address-level2"></div>
+      <div class="campo ancho"><label for="d-obj">¿Qué quieres lograr? <span class="op">opcional</span></label><textarea id="d-obj" rows="2"></textarea></div>
+      <label class="ancho pl-check"><input type="checkbox" id="d-fac"> Necesito factura</label>
+      <div class="ancho pl-fiscal" id="fiscal" hidden>
+        <div class="campo"><label for="d-razon">Razón social</label><input id="d-razon"></div>
+        <div class="campo"><label for="d-rfc">RFC</label><input id="d-rfc" autocapitalize="characters" maxlength="13"></div>
+        <div class="campo"><label for="d-cp">Código postal fiscal</label><input id="d-cp" inputmode="numeric" maxlength="5"></div>
+        <div class="campo"><label for="d-uso">Uso de CFDI</label><select id="d-uso"><option>G03 · Gastos en general</option><option>I04 · Equipo de cómputo</option><option>S01 · Sin efectos fiscales</option></select></div>
+      </div>
+      <div class="campo ancho"><label for="d-vend">¿Te atendió alguien de ventas? <span class="op">opcional</span></label><input id="d-vend" placeholder="Nombre de tu ejecutivo o asesor"></div>
+      <label class="ancho pl-check"><input type="checkbox" id="d-acepto" required> Leí qué incluye y qué no incluye el plan</label>
+    </div>
+    <p class="pl-err" id="e-datos" role="alert"></p>
+    <div class="pl-acc"><button class="pill pill--solid" type="submit">continuar a la ventanilla de cobro</button></div>
+  </form>
+
+  <!-- Paso 2 -->
+  <form id="f-cobro" class="pl-paso" data-paso="2" hidden novalidate>
+    <h2 class="pl-h">Ventanilla de cobro</h2>
+    <div class="pl-desglose" id="desglose"></div>
+    <fieldset class="pl-metodos"><legend class="label">Forma de pago</legend>
+      <label><input type="radio" name="metodo" value="en-linea" checked><span><b>Pago en línea</b><small>Tarjeta de crédito o débito en la pasarela segura. Tus datos de tarjeta nunca pasan por esta página.</small></span></label>
+      <label><input type="radio" name="metodo" value="spei"><span><b>Transferencia SPEI</b><small>Te damos la CLABE y confirmamos tu pago en 1 día hábil.</small></span></label>
+    </fieldset>
+    <div class="pl-spei" id="spei" hidden><span class="caption">CLABE para transferir</span><span class="pd">POR DEFINIR: CLABE de Orpheus Studio</span><span class="caption">Referencia: <b class="dato" id="ref"></b></span></div>
+    <details class="pl-alcance" id="alcance"></details>
+    <div class="pl-tyc-wrap"><span class="label">Términos y condiciones</span>
+      <div class="pl-tyc" tabindex="0" role="region" aria-label="Términos y condiciones"><h3>1. Condiciones de pago</h3>
+<p>El pago deberá realizarse por el importe y en la fecha límite indicados en este documento. La prestación del servicio estará sujeta a las condiciones de contratación y al calendario acordado con el cliente.</p>
+<h3>2. Alcance del servicio</h3>
+<p>El pago corresponde exclusivamente a los servicios, entregables y conceptos especificados en la propuesta comercial y/o Statement of Work (SOW) aceptado por el cliente. Cualquier actividad, modificación o entregable que no esté contemplado en el alcance original podrá cotizarse por separado.</p>
+<h3>3. Servicios y costos adicionales</h3>
+<p>Los costos de licencias, plataformas externas, consumo de herramientas de inteligencia artificial, API, proveedores, producción, traslados y otros recursos de terceros no se consideran incluidos, salvo que se indiquen expresamente en la cotización.</p>
+<h3>4. Modificaciones y solicitudes adicionales</h3>
+<p>Los cambios solicitados por el cliente después de la aprobación de un entregable o de una etapa del proyecto podrán generar cargos adicionales. Estos deberán documentarse y aprobarse mediante una solicitud de cambio (Change Request) o una cotización adicional antes de su ejecución.</p>
+<h3>5. Membresías y servicios recurrentes</h3>
+<p>Las membresías se cobran conforme al periodo y frecuencia acordados. Los servicios correspondientes a cada periodo se rigen por el alcance contratado. Las actividades adicionales o fuera de alcance se cotizarán por separado.</p>
+<p>En caso de que el cliente decida terminar una membresía, deberá solicitarlo mediante un Change Request, especificando el motivo de la cancelación. Esta solicitud permitirá documentar formalmente la decisión y coordinar el proceso de cierre del servicio.</p>
+<h3>6. Retrasos en los pagos, suspensión de actividades y cancelación por falta de pago</h3>
+<p>En caso de que el pago presente un atraso superior a un mes, Orpheus Studio seguirá el siguiente procedimiento:</p>
+<ul>
+<li>Primer aviso: notificación y suspensión de actividades. Se enviará un correo electrónico notificando el retraso del pago y solicitando la regularización del saldo pendiente. A partir del envío de este primer aviso, se suspenderán temporalmente todas las actividades, trabajos, desarrollos, entregas y servicios relacionados con la cuenta del cliente, hasta que se regularice el pago o se formalice la cancelación.</li>
+<li>Segundo aviso: cancelación del servicio. Si el pago continúa pendiente, tres semanas después del primer aviso se enviará un documento formal de cancelación del servicio por falta de pago. A partir de esta notificación, se dará por terminada la prestación del servicio y se iniciará el proceso de Client Offboarding.</li>
+</ul>
+<p>Durante el Client Offboarding, Orpheus Studio entregará al cliente la información correspondiente para dar continuidad a su servicio por cuenta propia. Esto incluirá, según corresponda:</p>
+<ul>
+<li>Resumen de los avances y trabajos realizados.</li>
+<li>Estado de los proyectos, procesos y entregables.</li>
+<li>Contraseñas y accesos que correspondan al cliente.</li>
+<li>Documentación técnica y operativa disponible.</li>
+<li>Cualquier otra información necesaria para facilitar la continuidad del servicio.</li>
+</ul>
+<p>La entrega de contraseñas y accesos se realizará mediante un mecanismo seguro.</p>
+<p>La suspensión temporal de actividades no elimina los saldos pendientes ni las obligaciones de pago generadas hasta la fecha de suspensión.</p>
+<h3>7. Client Offboarding y acceso al portal</h3>
+<p>Una vez formalizada la cancelación, Orpheus Studio realizará la entrega de la documentación e información correspondiente al proceso de Client Offboarding.</p>
+<p>El acceso del cliente al portal de Orpheus Studio permanecerá habilitado durante un mes posterior a la fecha de cancelación del servicio. Una vez transcurrido ese periodo, el acceso será deshabilitado.</p>
+<h3>8. Comunicaciones y notificaciones</h3>
+<p>Todos los avisos de pago, documentos de cancelación, solicitudes de cambio, entregables y documentos relacionados con la prestación o terminación del servicio serán enviados al correo electrónico proporcionado por el cliente al momento de la contratación.</p>
+<p>El cliente será responsable de mantener actualizada su dirección de correo electrónico y revisar las comunicaciones enviadas a ella.</p>
+<h3>9. Recuperación de cuenta y recontratación</h3>
+<p>En caso de que el cliente desee retomar el servicio después de una cancelación, deberá ponerse en contacto con el ejecutivo de ventas con quien realizó la contratación o iniciar nuevamente el proceso de contacto comercial de Orpheus Studio.</p>
+<p>Si el acceso al portal se encuentra inhabilitado, será necesario realizar el procedimiento de recuperación de cuenta correspondiente, sujeto a la validación de identidad y disponibilidad de la información.</p>
+<p>La reactivación no será automática. El cliente deberá acordar con Orpheus Studio las condiciones para contratar un nuevo servicio o renovar la relación comercial, según corresponda.</p>
+<h3>10. Aprobaciones y entregables</h3>
+<p>El cliente es responsable de proporcionar oportunamente la información, materiales, accesos y aprobaciones necesarios para la ejecución del servicio. Los retrasos en estos elementos pueden modificar las fechas de entrega acordadas.</p>
+<h3>11. Impuestos y comprobantes fiscales</h3>
+<p>Los importes indicados deberán especificar si incluyen o no IVA. Cuando corresponda, el IVA se desglosará conforme a la legislación fiscal aplicable. La emisión del CFDI estará sujeta a los datos fiscales proporcionados por el cliente.</p>
+<h3>12. Vigencia y aceptación</h3>
+<p>La aceptación de este documento confirma la conformidad del cliente con el concepto, importe y condiciones de pago aquí indicados, sin sustituir la propuesta comercial ni el SOW que regulan el alcance del servicio.</p></div>
+      <label class="pl-check"><input type="checkbox" id="c-tyc"> Acepto los Términos y condiciones (TyC 2026.11). Los avisos y documentos llegan a <b id="c-mail"></b>.</label></div>
+    <p class="caption pl-demo">Prototipo: la pasarela todavía no está conectada. El botón simula un pago aprobado.</p>
+    <p class="pl-err" id="e-cobro" role="alert"></p>
+    <div class="pl-acc"><button class="pill" type="button" id="b-atras">regresar</button><button class="pill pill--cta" type="submit" id="b-pagar">pagar</button></div>
+  </form>
+
+  <!-- Paso 3 -->
+  <div class="pl-paso pl-listo" data-paso="3" hidden>
+    <span class="pl-ok" aria-hidden="true">✓</span>
+    <h2 class="pl-h" id="l-tit">Listo</h2>
+    <p id="l-txt"></p>
+    <ul class="pl-sig">
+      <li>Abre la invitación y crea tu contraseña.</li>
+      <li>En tu portal empieza por el brief del negocio: con eso preparamos tu diagnóstico.</li>
+      <li>Agendamos contigo la primera sesión.</li>
+    </ul>
+    <div class="pl-acc"><a class="pill pill--solid" href="portal.html#activar">abrir mi invitación</a><a class="pill" href="index.html">volver al sitio</a></div>
+    <p class="caption pl-demo">Prototipo: en el sitio real la invitación llega por correo.</p>
+  </div>
+</dialog>
+
+<footer class="pl-pie wrap"><p class="caption">© 2026 Orpheus Studio · <a href="index.html">sitio</a> · <a href="portal.html">acceso clientes</a> · Precios en MXN antes de IVA.</p></footer>
+<script src="js/tarifas.js"></script>
+<script>
+/* Planes de Orpheus Studio: catálogo, datos del cliente, ventanilla de cobro e invitación al portal.
+   Configuración: PAGO_URL es la pasarela (Stripe Checkout, Mercado Pago, etc.); MAKE_WEBHOOK_URL recibe la contratación
+   para enviar la invitación. Ninguno guarda datos de tarjeta en esta página. */
+const PAGO_URL = "";          // POR DEFINIR: link de la pasarela de pago
+const MAKE_WEBHOOK_URL = "https://hook.us2.make.com/ttwt6o6pcrv75j9w1frbp6n8crqmxwn8";  // webhook central de Make «Portal Orpheus → Central» (evento plan.contratado)
+const IVA = .16;
+const LINEA_C = {1:"var(--rojo)", 2:"var(--naranja)", 3:"var(--lima)", 4:"var(--esmeralda)", 5:"var(--aqua)", 6:"var(--rosa)"};
+const mxn = n => "$" + Math.round(n).toLocaleString("es-MX");
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const $ = id => document.getElementById(id);
+
+const planes = {};
+TARIFAS.membresias.forEach(m => planes[m.cod] = {cod:m.cod, tipo:"membresia", nombre:m.nombre, resumen:m.resumen, precio:m.precio, linea:m.linea, incluye:m.incluye, no:m.no, nota:m.nota});
+TARIFAS.servicios.forEach(s => { planes[s.cod] = {cod:s.cod, tipo:"servicio", nombre:s.nombre, resumen:s.incluye, precio:s.min, max:s.max, linea:s.linea, modalidades:s.modalidades, obligatorio:s.obligatorio};
+  (s.modalidades || []).forEach(m => planes[m.cod] = {cod:m.cod, tipo:"servicio", nombre:m.nombre, resumen:s.incluye, precio:m.precio, max:m.precio, linea:s.linea, nota:m.nota, oia:true}); });
+const requiereOIA = cod => ["SRV-04","SRV-05","SRV-07"].includes(cod);
+
+/* Tablas comparativas: membresías (incluye / no incluye por plan) y servicios */
+const chk = `<span class="pl-si" aria-hidden="true">✓</span>`, cruz = `<span class="pl-no" aria-hidden="true">×</span>`;
+const lista = (arr, ic) => `<ul class="pl-li">${arr.map(i => `<li>${ic}<span>${esc(i)}</span></li>`).join("")}</ul>`;
+const mems = TARIFAS.membresias.map(m => planes[m.cod]);
+$("g-mem").innerHTML = `<div class="pl-tabla-wrap" tabindex="0" role="region" aria-label="Comparativa de membresías"><table class="pl-tabla pl-tabla--mem">
+  <thead><tr><th scope="col"><span class="sr">Concepto</span></th>${mems.map((p, i) => `<th scope="col" class="${i === 1 ? "dest" : ""}" style="--c:${LINEA_C[p.linea]}"><span class="bar" aria-hidden="true"></span><span class="pl-cod">${p.cod}</span><b>${esc(p.nombre)}</b></th>`).join("")}</tr></thead>
+  <tbody>
+    <tr><th scope="row">Precio</th>${mems.map((p, i) => `<td class="${i === 1 ? "dest" : ""}"><span class="pl-precio">${mxn(p.precio)}</span><small>al mes · MXN más IVA</small></td>`).join("")}</tr>
+    <tr><th scope="row">En resumen</th>${mems.map((p, i) => `<td class="${i === 1 ? "dest" : ""}">${esc(p.resumen)}</td>`).join("")}</tr>
+    <tr><th scope="row">Incluye</th>${mems.map((p, i) => `<td class="${i === 1 ? "dest" : ""}">${lista(p.incluye, chk)}</td>`).join("")}</tr>
+    <tr><th scope="row">No incluye</th>${mems.map((p, i) => `<td class="${i === 1 ? "dest" : ""} pl-td-no">${lista(p.no, cruz)}${p.nota ? `<p class="pl-nota-td">${esc(p.nota)}</p>` : ""}</td>`).join("")}</tr>
+  </tbody>
+  <tfoot><tr><th scope="row"><span class="sr">Contratar</span></th>${mems.map((p, i) => `<td class="${i === 1 ? "dest" : ""}"><button class="pill ${i === 1 ? "pill--cta" : "pill--solid"}" type="button" data-plan="${p.cod}">contratar ${p.cod}</button></td>`).join("")}</tr></tfoot>
+</table></div>`;
+const srvNo = TARIFAS.condiciones.filter(([t]) => ["Herramientas externas", "Producción externa", "Consumo de IA", "Cambios de alcance"].includes(t));
+srvNo.forEach(x => { if (x[0] === "Consumo de IA") x[1] = "lo que exceda el límite de 100 créditos o tokens se cotiza aparte."; });
+$("g-srv").innerHTML = `<div class="pl-tabla-wrap" tabindex="0" role="region" aria-label="Servicios"><table class="pl-tabla pl-tabla--srv">
+  <thead><tr><th scope="col">Servicio</th><th scope="col">Incluye</th><th scope="col" class="num">Desde</th><th scope="col"><span class="sr">Contratar</span></th></tr></thead>
+  <tbody>${TARIFAS.servicios.map(s => { const p = planes[s.cod]; return `<tr style="--c:${LINEA_C[p.linea]}">
+    <th scope="row"><span class="bar" aria-hidden="true"></span><span class="pl-cod">${p.cod}</span><b>${esc(p.nombre)}</b></th>
+    <td>${lista(p.resumen.split(/,\s*|\s+y\s+/).filter(Boolean).map(x => x.charAt(0).toUpperCase() + x.slice(1)), chk)}</td>
+    <td class="num">${p.modalidades ? p.modalidades.map(m => `<span class="pl-precio">${mxn(m.precio)}</span><small>${esc(m.nombre.replace("OIA ", ""))} · MXN más IVA</small>`).join("<br>") : `<span class="pl-precio">${mxn(p.precio)}</span><small>hasta ${mxn(p.max)} · MXN más IVA</small>`}</td>
+    <td>${p.modalidades ? p.modalidades.map(m => `<button class="pill pill--solid" type="button" data-plan="${m.cod}" style="margin:2px 0">${esc(m.nombre.replace("OIA ", ""))}</button>`).join("<br>") : `<button class="pill pill--solid" type="button" data-plan="${p.cod}">contratar</button>`}${p.obligatorio ? `<br><small>obligatorio antes de implementar</small>` : ""}</td></tr>`; }).join("")}</tbody>
+  <tfoot><tr><th scope="row">No incluye en ningún servicio</th><td colspan="3">${lista(srvNo.map(([t, d]) => t + ": " + d), cruz)}</td></tr></tfoot>
+</table></div>`;
+$("n-mem").textContent = TARIFAS.notaMembresias + " " + TARIFAS.notaOIA;
+$("n-srv").textContent = TARIFAS.notaServicios + " En servicios pagas un anticipo del 50% para arrancar y el resto contra entrega. " + TARIFAS.notaOIA;
+$("l-cond").innerHTML = TARIFAS.condiciones.map(([t, d]) => `<div><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join("");
+
+/* ===== flujo de contratación ===== */
+const dlg = $("dlg");
+let plan = null, datos = null, vence = null;
+const montoHoy = p => p.tipo === "membresia" ? p.precio : p.precio * .5;
+function paso(n){
+  dlg.querySelectorAll("[data-paso]").forEach(el => el.hidden = +el.dataset.paso !== n);
+  dlg.querySelectorAll(".pl-steps li").forEach(li => { const k = +li.dataset.p; li.className = k === n ? "on" : k < n ? "ok" : ""; });
+  const f = dlg.querySelector(`[data-paso="${n}"] input, [data-paso="${n}"] button`); if (f) setTimeout(() => f.focus(), 30);
+}
+function abrir(cod){
+  plan = planes[cod]; if (!plan) return;
+  $("dlg-plan").innerHTML = `<span><span class="pl-cod">${plan.cod} · ${plan.tipo === "membresia" ? "membresía" : "servicio"}</span><br><b>${esc(plan.nombre)}</b></span><span class="dato">${plan.tipo === "membresia" ? mxn(plan.precio) + " al mes" : "desde " + mxn(plan.precio)} + IVA</span>`;
+  $("e-datos").textContent = ""; $("e-cobro").textContent = "";
+  paso(1); dlg.showModal();
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-plan]"); if (b) abrir(b.dataset.plan); });
+dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+/* Si llegas desde la sección Planes del sitio (planes.html#MEM-02), se abre ese plan directo. */
+{ const h = decodeURIComponent(location.hash.slice(1)); if (planes[h]) { const el = document.getElementById(planes[h].tipo === "membresia" ? "membresias" : "servicios"); if (el) el.scrollIntoView(); abrir(h); } }
+$("d-fac").onchange = () => $("fiscal").hidden = !$("d-fac").checked;
+
+$("f-datos").onsubmit = e => {
+  e.preventDefault(); const v = id => $(id).value.trim(), err = $("e-datos");
+  if (!v("d-emp") || !v("d-con")) { err.textContent = "Falta el nombre de la empresa o del contacto."; return; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v("d-mail"))) { err.textContent = "Revisa el correo: ahí llega tu invitación."; $("d-mail").focus(); return; }
+  if (v("d-tel") && v("d-tel").replace(/\D/g, "").length < 10) { err.textContent = "El WhatsApp debe tener 10 dígitos."; $("d-tel").focus(); return; }
+  if ($("d-fac").checked && (!v("d-razon") || !/^[A-ZÑ&]{3,4}\d{6}[A-Z0-9]{3}$/i.test(v("d-rfc")) || !/^\d{5}$/.test(v("d-cp")))) { err.textContent = "Para facturar necesitamos razón social, un RFC válido y el código postal fiscal."; return; }
+  if (!$("d-acepto").checked) { err.textContent = "Confirma que leíste las condiciones del plan."; return; }
+  err.textContent = "";
+  datos = {empresa:v("d-emp"), contacto:v("d-con"), correo:v("d-mail").toLowerCase(), whatsapp:v("d-tel"), giro:v("d-giro"), ciudad:v("d-ciu"), objetivo:v("d-obj"), vendedor:v("d-vend") || null,
+    factura:$("d-fac").checked ? {razon:v("d-razon"), rfc:v("d-rfc").toUpperCase(), cp:v("d-cp"), uso:v("d-uso")} : null};
+  const sub = montoHoy(plan), iva = sub * IVA;
+  $("desglose").innerHTML = `<div><span>${esc(plan.nombre)}${plan.tipo === "membresia" ? " · primer mes" : " · anticipo 50%"}<span class="nota">${plan.tipo === "membresia" ? "Se renueva cada mes." : (plan.oia ? (plan.nota || "Sesiones remotas.") : "Precio base " + mxn(plan.precio) + ". Si tu alcance requiere más, lo confirmamos contigo antes de empezar.")}${plan.cod === "MEM-03" ? " Incluye el OIA presencial (Operational Intelligence Assessment) al iniciar; fuera de Querétaro, los viáticos se cobran aparte, a costo." : ""}${requiereOIA(plan.cod) ? " Antes de arrancar se realiza el OIA obligatorio (remoto $6,500 o presencial $10,500 MXN más IVA), que se contrata por separado si aún no lo tienes." : ""}</span></span><span class="dato">${mxn(sub)}</span></div>
+    <div><span>IVA 16%</span><span class="dato">${mxn(iva)}</span></div>
+    <div class="tot"><span>Total a pagar hoy</span><span class="dato">${mxn(sub + iva)}</span></div>`;
+  $("ref").textContent = "OS-" + plan.cod.replace("-", "") + "-" + Date.now().toString().slice(-5);
+  $("b-pagar").textContent = "pagar " + mxn(sub + iva);
+  $("alcance").innerHTML = `<summary>Qué incluye y qué no incluye ${esc(plan.nombre)}</summary><table class="pl-tabla pl-tabla--mini"><thead><tr><th scope="col">Incluye</th><th scope="col">No incluye</th></tr></thead><tbody><tr>
+    <td>${lista(plan.incluye || plan.resumen.split(/,\s*|\s+y\s+/).map(x => x.charAt(0).toUpperCase() + x.slice(1)), chk)}</td>
+    <td class="pl-td-no">${lista(plan.no || srvNo.map(([t, d]) => t + ": " + d), cruz)}</td></tr></tbody></table>`;
+  $("c-mail").textContent = datos.correo; $("c-tyc").checked = false;
+  const lim = new Date(); lim.setDate(lim.getDate() + 7); vence = lim.toISOString().slice(0, 10);
+  $("spei").querySelector(".vence") || $("spei").insertAdjacentHTML("beforeend", `<span class="caption vence"></span>`);
+  $("spei").querySelector(".vence").textContent = "Fecha límite de pago: " + new Intl.DateTimeFormat("es-MX", {day:"numeric", month:"long", year:"numeric"}).format(lim) + ". Después de esa fecha aplica el proceso de pagos vencidos de los términos.";
+  paso(2);
+};
+document.querySelectorAll("[name=metodo]").forEach(r => r.onchange = () => {
+  const spei = document.querySelector("[name=metodo]:checked").value === "spei";
+  $("spei").hidden = !spei; $("b-pagar").textContent = spei ? "ya transferí" : "pagar " + mxn(montoHoy(plan) * (1 + IVA));
+});
+$("b-atras").onclick = () => paso(1);
+
+$("f-cobro").onsubmit = async e => {
+  e.preventDefault();
+  const metodo = document.querySelector("[name=metodo]:checked").value;
+  if (!$("c-tyc").checked) { $("e-cobro").textContent = "Para continuar acepta los Términos y condiciones."; $("c-tyc").focus(); return; }
+  $("e-cobro").textContent = "";
+  if (PAGO_URL && metodo === "en-linea") { location.href = PAGO_URL; return; }   // la pasarela regresa a esta página con el pago confirmado
+  const sub = montoHoy(plan);
+  const registro = {id:"k" + Date.now(), fecha:new Date().toISOString(), plan:{cod:plan.cod, tipo:plan.tipo, nombre:plan.nombre, precio:plan.precio, linea:plan.linea, incluye:plan.incluye || [plan.resumen]},
+    cliente:datos, terminos:{version:"TyC 2026.11", aceptado:new Date().toISOString(), correo:datos.correo},
+    pago:{metodo, referencia:$("ref").textContent, vence, subtotal:sub, iva:sub * IVA, total:sub * (1 + IVA), estado:metodo === "spei" ? "en revisión" : "pagado"}, procesado:false};
+  try { const k = "orpheus-contrataciones", l = JSON.parse(localStorage.getItem(k) || "[]"); l.push(registro); localStorage.setItem(k, JSON.stringify(l)); } catch(_) {}
+  if (MAKE_WEBHOOK_URL) { try { await fetch(MAKE_WEBHOOK_URL, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({evento:"plan.contratado", ...registro})}); } catch(_) { $("e-cobro").textContent = "El pago quedó registrado, pero no pudimos avisar al equipo. Te contactamos en breve."; } }
+  $("l-tit").textContent = metodo === "spei" ? "Recibimos tu solicitud" : "Pago aprobado";
+  $("l-txt").innerHTML = metodo === "spei"
+    ? `En cuanto confirmemos tu transferencia te enviamos la invitación al portal a <b>${esc(datos.correo)}</b>. Referencia: <span class="dato">${esc(registro.pago.referencia)}</span>.`
+    : `Ya contrataste <b>${esc(plan.nombre)}</b>. Te enviamos la invitación al portal de ${esc(datos.empresa)} a <b>${esc(datos.correo)}</b>.`;
+  paso(3);
+};
+
+</script>
+</body>
+</html>
