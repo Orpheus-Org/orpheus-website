@@ -31,7 +31,8 @@ export default defineApiHandler(async (event) => {
   const [cliente] = await db.insert(clientes).values(body).returning()
   if (!cliente) throw Errors.internal('Failed to create client')
 
-  const invitedUserId = await inviteClientContact(body.correo)
+  const redirectTo = `${getRequestURL(event).origin}/portal/activar`
+  const invitedUserId = await inviteClientContact(body.correo, redirectTo)
   if (invitedUserId) {
     await db.insert(profiles).values({
       id: invitedUserId,
