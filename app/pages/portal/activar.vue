@@ -3,17 +3,30 @@ import { brandConfig } from '~/config/brand'
 import type { ActivationCredentials } from '~/types/auth'
 
 // @nuxtjs/supabase's redirectOptions.callback (nuxt.config.ts) — an invite
-// email's link lands here, the module exchanges the token for a session before
-// this page renders, and submitting just sets a password on that session.
+// email's link lands here. The Supabase client here is `@supabase/ssr`'s
+// PKCE-only browser client (useSsrCookies, nuxt.config.ts), which never reads
+// an implicit-flow `#access_token=` hash — so the invite email (see
+// supabase/templates/invite.html) links here with `?token_hash=&type=invite`
+// instead, and `verifyOtp` below is what actually exchanges it for a session.
 definePageMeta({ layout: 'portal' })
 
 const supabase = useSupabaseClient()
+const route = useRoute()
 
 const tintaBg = brandConfig.dark.background
 const tintaBase = brandConfig.dark.base
 
 const error = ref<string | null>(null)
 const pending = ref(false)
+
+onMounted(async () => {
+  const tokenHash = route.query.token_hash
+  const type = route.query.type
+  if (typeof tokenHash !== 'string' || typeof type !== 'string') return
+  if (type !== 'invite' && type !== 'recovery' && type !== 'email') return
+  const { error: verifyError } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type })
+  if (verifyError) error.value = verifyError.message
+})
 
 async function onActivar(payload: ActivationCredentials) {
   pending.value = true
