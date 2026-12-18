@@ -456,40 +456,42 @@ async function createCliente() {
           class="form-cliente"
           @submit.prevent="createCliente"
         >
-          <BaseInput
-            v-model="newCliente.empresa"
-            :label="t('workspace.admin.invitar.empresaPlaceholder') as string"
-            required
-          />
-          <BaseInput
-            v-model="newCliente.contacto"
-            :label="t('workspace.admin.invitar.contactoPlaceholder') as string"
-            required
-          />
-          <BaseInput
-            v-model="newCliente.correo"
-            type="email"
-            :label="t('workspace.admin.invitar.correoPlaceholder') as string"
-            :title="t('workspace.admin.invitar.correoHint') as string"
-            required
-          />
-          <BaseInput
-            v-model="newCliente.iniciales"
-            :label="t('workspace.admin.invitar.inicialesPlaceholder') as string"
-            required
-          />
-          <BaseInput
-            v-model="newCliente.tipo"
-            :label="t('workspace.admin.invitar.tipoPlaceholder') as string"
-            required
-          />
-          <BaseInput
-            :model-value="String(newCliente.linea)"
-            type="number"
-            :label="t('workspace.admin.invitar.lineaPlaceholder') as string"
-            required
-            @update:model-value="(v) => (newCliente.linea = Number(v))"
-          />
+          <div class="campos-cliente">
+            <BaseInput
+              v-model="newCliente.empresa"
+              :label="t('workspace.admin.invitar.empresaPlaceholder') as string"
+              required
+            />
+            <BaseInput
+              v-model="newCliente.contacto"
+              :label="t('workspace.admin.invitar.contactoPlaceholder') as string"
+              required
+            />
+            <BaseInput
+              v-model="newCliente.correo"
+              type="email"
+              :label="t('workspace.admin.invitar.correoPlaceholder') as string"
+              :title="t('workspace.admin.invitar.correoHint') as string"
+              required
+            />
+            <BaseInput
+              v-model="newCliente.iniciales"
+              :label="t('workspace.admin.invitar.inicialesPlaceholder') as string"
+              required
+            />
+            <BaseInput
+              v-model="newCliente.tipo"
+              :label="t('workspace.admin.invitar.tipoPlaceholder') as string"
+              required
+            />
+            <BaseInput
+              :model-value="String(newCliente.linea)"
+              type="number"
+              :label="t('workspace.admin.invitar.lineaPlaceholder') as string"
+              required
+              @update:model-value="(v) => (newCliente.linea = Number(v))"
+            />
+          </div>
           <div class="brief-admin">
             <h2>{{ t('workspace.admin.invitar.briefSectionTitle') }}</h2>
             <p class="suave">{{ t('workspace.admin.invitar.briefSectionHint') }}</p>
@@ -644,13 +646,13 @@ td.num {
   --brief-fg: var(--ws-ink);
   --brief-bg: var(--ws-paper);
   display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  align-items: flex-end;
+  flex-direction: column;
+  gap: 24px;
 }
-.form-cliente > :deep(.b-campo) {
-  flex: 1 1 160px;
-  min-width: 140px;
+.campos-cliente {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 20px 24px;
 }
 .brief-admin {
   flex-basis: 100%;
