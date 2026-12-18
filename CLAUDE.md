@@ -6,6 +6,13 @@ Nuxt template. See `app/config/brand.ts` for how Orpheus's actual brand (from
 `Orpheus-Org/orpheus-templates`, manual de marca v26) fills in this template's
 brand-system slots.
 
+## Deployment (Vercel)
+
+Deployed on Vercel. When using the Vercel MCP, reuse these IDs — don't guess:
+
+- **Project ID:** `prj_DywB5Ib0zDEtTr7WfBEzwFjEbLes` (`orpheus-website`)
+- **Team ID:** `team_exwdrK5vmQ5L9NS58ex38VNl`
+
 ## Architecture
 
 ```
