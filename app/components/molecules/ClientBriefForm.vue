@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
- * Authenticated client brief — deliberately separate from BriefModal.vue/
- * useBriefStore (the public, anonymous, step-by-step wizard that posts to an
+ * Authenticated client brief — deliberately separate from the public `/brief`
+ * flow / useBriefStore (the anonymous, step-by-step wizard that posts to an
  * external webhook). Reuses the same field catalog (`briefFields.ts`) the
  * `PUT /api/brief` endpoint validates against, and the same field atoms
  * (BaseInput/BaseTextarea/PillGroup), but as one flat form with local state

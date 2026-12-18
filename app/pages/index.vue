@@ -19,6 +19,5 @@ definePageMeta({ layout: false })
       <ContactoCta />
     </main>
     <AppFooter />
-    <BriefModal />
   </div>
 </template>

@@ -2,7 +2,6 @@
 import { brandConfig } from '~/config/brand'
 
 const { t } = useLocale()
-const briefStore = useBriefStore()
 
 const tinta = brandConfig.dark
 const tintaBg = tinta.background
@@ -25,13 +24,13 @@ const tintaBase = tinta.base
         </h2>
         <SignalPill
           tag="a"
-          href="#contacto"
+          href="/brief"
           variant="salida"
           theme="dark"
           :arrow-direction="-45"
           :label="t('contacto.cta') as string"
           :magnetic="0.3"
-          @click.prevent="briefStore.open()"
+          @click.prevent="navigateTo('/brief')"
         />
         <p class="cta-nota">{{ t('contacto.nota') }}</p>
       </div>

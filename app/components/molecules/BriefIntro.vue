@@ -1,6 +1,12 @@
 <script setup lang="ts">
+import { BRIEF_STEP_ORDER } from '~/config/briefFields'
+import { briefStepPath } from '~/utils/briefRoute'
+
 const { t } = useLocale()
-const store = useBriefStore()
+
+function empezar() {
+  navigateTo(briefStepPath(BRIEF_STEP_ORDER[0]!))
+}
 </script>
 
 <template>
@@ -12,7 +18,7 @@ const store = useBriefStore()
       <button
         type="button"
         class="b-btn prim"
-        @click="store.start()"
+        @click="empezar"
       >
         {{ t('brief.start') }} <span class="b-flecha">→</span>
       </button>

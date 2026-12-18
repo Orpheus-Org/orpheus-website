@@ -1,9 +1,16 @@
 <script setup lang="ts">
+import { BRIEF_STEP_ORDER } from '~/config/briefFields'
+import { briefStepPath } from '~/utils/briefRoute'
 import { BRIEF_HORARIOS, diasHabiles, fmtCorto, fmtLargo } from '~/utils/clientBrief'
 import { BRIEF_DURACION_MIN } from '~/utils/clientBrief'
 
 const { t } = useLocale()
 const store = useBriefStore()
+
+/** "← revisar brief" jumps back to the last form step, no re-validation. */
+function revisar() {
+  navigateTo(briefStepPath(BRIEF_STEP_ORDER[BRIEF_STEP_ORDER.length - 1]!))
+}
 
 const dias = diasHabiles()
 const diaLabels = dias.map((d) => fmtCorto(d))
@@ -32,7 +39,7 @@ function onGcalClick(e: MouseEvent) {
     return
   }
   // Let the external tab open, then advance — matches the mock's 300ms delay.
-  setTimeout(() => store.confirmarCita(), 300)
+  setTimeout(() => navigateTo('/brief/gracias'), 300)
 }
 </script>
 
@@ -71,7 +78,7 @@ function onGcalClick(e: MouseEvent) {
       <button
         type="button"
         class="b-btn link"
-        @click="store.back()"
+        @click="revisar"
       >
         {{ t('brief.schedule.backToReview') }}
       </button>

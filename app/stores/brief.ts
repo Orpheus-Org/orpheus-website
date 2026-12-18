@@ -1,4 +1,4 @@
-import type { BriefCita, BriefScreen, BriefState, BriefStepId } from '~/types/brief'
+import type { BriefCita, BriefState, BriefStepId } from '~/types/brief'
 import { createEmptyBriefState } from '~/types/brief'
 import {
   linkCalendario,
@@ -7,27 +7,55 @@ import {
   validarContacto,
 } from '~/utils/clientBrief'
 
-const STEPS: BriefStepId[] = ['contact', 'business', 'situation', 'needs', 'goals', 'investment']
+const DRAFT_KEY = 'orpheus:brief-draft:v1'
+
+/** Empty when every answer is blank — nothing worth persisting or offering to discard. */
+function briefStateIsEmpty(state: BriefState): boolean {
+  return Object.values(state).every((v) => (Array.isArray(v) ? v.length === 0 : !String(v).trim()))
+}
 
 /**
- * Client Brief wizard state — one store (not local component state) because two
- * unrelated components (AppHeader's CTA, ContactoCta) both need to call `open()`.
- * Mirrors the mock's single IIFE-scoped `respuestas`/`paso`/`cita` state, replacing
- * its render-the-whole-modal-from-a-string approach with ordinary reactivity.
+ * Client Brief wizard state — one store (not local component state) because the
+ * data outlives any single `/brief/*` page: the header CTA and ContactoCta both
+ * link into the flow, every step reads/writes the same answers, and the draft is
+ * persisted to the browser so a crash or restart mid-form doesn't lose it.
+ *
+ * Navigation itself lives in the routes now (one URL per step) — this store owns
+ * the answers, validation and submission, not which screen is showing.
  */
 export const useBriefStore = defineStore('brief', () => {
   const config = useRuntimeConfig()
   const { t } = useLocale()
 
-  const isOpen = ref(false)
-  const screen = ref<BriefScreen>('intro')
   const respuestas = ref<BriefState>(createEmptyBriefState())
   const cita = ref<BriefCita>({ dia: null, hora: null })
   const error = ref<string | null>(null)
 
-  const stepIndex = computed(() => STEPS.indexOf(screen.value as BriefStepId))
-  const isFormStep = computed(() => stepIndex.value !== -1)
-  const isLastStep = computed(() => stepIndex.value === STEPS.length - 1)
+  // Draft persistence: keep what the user typed across reloads/restarts (see
+  // useDraftPersistence). Only `respuestas` is persisted — the scheduling day/time
+  // (`cita`) is picked in the final seconds before submitting and its valid days
+  // roll over daily, so there's nothing useful to restore there.
+  const draft = useDraftPersistence<BriefState>({
+    key: DRAFT_KEY,
+    get: () => respuestas.value,
+    set: (value) => {
+      respuestas.value = { ...createEmptyBriefState(), ...value }
+    },
+    isEmpty: briefStateIsEmpty,
+  })
+
+  const hydrated = ref(false)
+  /**
+   * Load any saved draft — once per page load, from the brief shell's `onMounted`.
+   * Guarded so navigating between steps (each a fresh shell mount) never re-reads
+   * stale storage over newer in-memory edits; a real reload re-inits the store and
+   * lets it run again.
+   */
+  function restoreDraft() {
+    if (hydrated.value) return
+    hydrated.value = true
+    draft.restore()
+  }
 
   const calendarLink = computed(() =>
     linkCalendario(respuestas.value, cita.value, {
@@ -35,60 +63,43 @@ export const useBriefStore = defineStore('brief', () => {
     })
   )
 
-  function open() {
-    isOpen.value = true
-  }
-
-  function close() {
-    isOpen.value = false
-  }
-
-  function start() {
-    error.value = null
-    screen.value = STEPS[0]!
-  }
-
-  function back() {
-    if (screen.value === 'schedule') {
-      // "← revisar brief" jumps straight to the last form step, no re-validation —
-      // matches the mock exactly.
-      screen.value = STEPS[STEPS.length - 1]!
-      return
+  /**
+   * Validate a step before advancing. Only the contact step has required fields
+   * (matching the mock); every other step is free-form and always passes. Sets
+   * `error` and returns false when invalid.
+   */
+  function validateStep(step: BriefStepId): boolean {
+    if (step !== 'contact') {
+      error.value = null
+      return true
     }
-    if (!isFormStep.value) return
+    const result = validarContacto(respuestas.value, {
+      nombre: t('brief.steps.contact.fields.name') as string,
+      empresa: t('brief.steps.contact.fields.company') as string,
+      correoOWhatsapp: t('brief.correoOWhatsapp') as string,
+    })
+    if (result?.kind === 'missing') {
+      error.value = t('brief.requiredError', { fields: result.fieldLabels.join(', ') }) as string
+      return false
+    }
+    if (result?.kind === 'email') {
+      error.value = t('brief.emailError') as string
+      return false
+    }
     error.value = null
-    screen.value = stepIndex.value === 0 ? 'intro' : STEPS[stepIndex.value - 1]!
+    return true
   }
 
+  /**
+   * Fire the brief off to the configured webhook and clear the saved draft — the
+   * form has been "sent", so there's no longer a draft to recover. In-memory
+   * answers stay put so the scheduling/review screens that follow can still read
+   * them (and a user who goes back to review can still edit).
+   */
   function submit() {
     const payload = toSubmissionPayload(respuestas.value, cita.value)
     void submitBrief(payload, config.public.briefWebhookUrl)
-    screen.value = 'schedule'
-  }
-
-  function next() {
-    if (!isFormStep.value) return
-    if (screen.value === 'contact') {
-      const result = validarContacto(respuestas.value, {
-        nombre: t('brief.steps.contact.fields.name') as string,
-        empresa: t('brief.steps.contact.fields.company') as string,
-        correoOWhatsapp: t('brief.correoOWhatsapp') as string,
-      })
-      if (result?.kind === 'missing') {
-        error.value = t('brief.requiredError', { fields: result.fieldLabels.join(', ') }) as string
-        return
-      }
-      if (result?.kind === 'email') {
-        error.value = t('brief.emailError') as string
-        return
-      }
-    }
-    error.value = null
-    if (isLastStep.value) {
-      submit()
-    } else {
-      screen.value = STEPS[stepIndex.value + 1]!
-    }
+    draft.clear()
   }
 
   function pickDia(dia: Date) {
@@ -99,40 +110,38 @@ export const useBriefStore = defineStore('brief', () => {
     cita.value.hora = hora
   }
 
-  function confirmarCita() {
-    screen.value = 'thanks'
+  /** Throw away the saved draft and wipe the form — the "Discard draft" control. */
+  function discardDraft() {
+    draft.clear()
+    respuestas.value = createEmptyBriefState()
+    cita.value = { dia: null, hora: null }
+    error.value = null
   }
 
-  /** Full reset — called when the modal closes, so reopening starts clean,
-   * matching the mock's lack of any reload-surviving persistence. */
-  function resetAll() {
-    screen.value = 'intro'
+  /**
+   * Reset in-memory state once the flow is finished (the thanks screen's close), so
+   * reopening the brief in the same session starts clean. The persisted draft is
+   * already gone — it was cleared on submit.
+   */
+  function finish() {
     respuestas.value = createEmptyBriefState()
     cita.value = { dia: null, hora: null }
     error.value = null
   }
 
   return {
-    isOpen,
-    screen,
     respuestas,
     cita,
     error,
-    stepIndex,
-    isFormStep,
-    isLastStep,
+    hasDraft: draft.hasDraft,
     calendarLink,
     agendaUrl: computed(() => config.public.briefAgendaUrl),
-    open,
-    close,
-    start,
-    back,
-    next,
+    restoreDraft,
+    validateStep,
+    submit,
     pickDia,
     pickHora,
-    confirmarCita,
-    resetAll,
+    discardDraft,
+    finish,
   }
 })
-
-export { STEPS as BRIEF_STEPS }

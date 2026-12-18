@@ -1,11 +1,11 @@
 <script setup lang="ts">
 /**
  * BaseInput - the Client Brief wizard's text-field style (`.b-campo` + `.brief input`):
- * uppercase label, underline-only border, papel text on the brief's dark/tinta modal.
- * No plain-text-field atom existed yet (only BaseButton/BaseMarkdown) — scoped CSS
- * reading the `--brief-*` custom properties BriefModal.vue sets (not a
- * Tailwind-brand-class atom like BaseButton, and not `v-bind()` either — see
- * BriefModal.vue's docblock for why `v-bind()` doesn't work under `<Teleport>`).
+ * uppercase label, underline-only border, papel text on the brief's dark/tinta
+ * surface. No plain-text-field atom existed yet (only BaseButton/BaseMarkdown) —
+ * scoped CSS reading the `--brief-*` custom properties BriefShell.vue sets on the
+ * brief page root (not a Tailwind-brand-class atom like BaseButton), inherited
+ * through ordinary CSS cascade.
  */
 withDefaults(
   defineProps<{

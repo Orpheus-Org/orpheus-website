@@ -646,6 +646,9 @@
     "requiredError": "Para continuar falta {fields}.",
     "emailError": "Revisa el correo: parece incompleto.",
     "correoOWhatsapp": "Correo o WhatsApp",
+    "exit": "volver al sitio",
+    "discard": "descartar borrador",
+    "discardConfirm": "¿Descartar lo que has escrito? No se puede deshacer.",
     "steps": {
       "contact": {
         "title": "Contacto",
