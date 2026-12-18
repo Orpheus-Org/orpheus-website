@@ -456,46 +456,39 @@ async function createCliente() {
           class="form-cliente"
           @submit.prevent="createCliente"
         >
-          <input
+          <BaseInput
             v-model="newCliente.empresa"
-            :placeholder="t('workspace.admin.invitar.empresaPlaceholder') as string"
-            class="campo"
+            :label="t('workspace.admin.invitar.empresaPlaceholder') as string"
             required
           />
-          <input
+          <BaseInput
             v-model="newCliente.contacto"
-            :placeholder="t('workspace.admin.invitar.contactoPlaceholder') as string"
-            class="campo"
+            :label="t('workspace.admin.invitar.contactoPlaceholder') as string"
             required
           />
-          <input
+          <BaseInput
             v-model="newCliente.correo"
             type="email"
-            :placeholder="t('workspace.admin.invitar.correoPlaceholder') as string"
+            :label="t('workspace.admin.invitar.correoPlaceholder') as string"
             :title="t('workspace.admin.invitar.correoHint') as string"
-            class="campo"
             required
           />
-          <input
+          <BaseInput
             v-model="newCliente.iniciales"
-            :placeholder="t('workspace.admin.invitar.inicialesPlaceholder') as string"
-            class="campo"
-            maxlength="3"
+            :label="t('workspace.admin.invitar.inicialesPlaceholder') as string"
             required
           />
-          <input
+          <BaseInput
             v-model="newCliente.tipo"
-            :placeholder="t('workspace.admin.invitar.tipoPlaceholder') as string"
-            class="campo"
+            :label="t('workspace.admin.invitar.tipoPlaceholder') as string"
             required
           />
-          <input
-            v-model.number="newCliente.linea"
+          <BaseInput
+            :model-value="String(newCliente.linea)"
             type="number"
-            min="1"
-            :placeholder="t('workspace.admin.invitar.lineaPlaceholder') as string"
-            class="campo"
+            :label="t('workspace.admin.invitar.lineaPlaceholder') as string"
             required
+            @update:model-value="(v) => (newCliente.linea = Number(v))"
           />
           <div class="brief-admin">
             <h2>{{ t('workspace.admin.invitar.briefSectionTitle') }}</h2>
@@ -646,10 +639,18 @@ td.num {
   color: var(--ws-paper);
 }
 .form-cliente {
+  /* Same tokens ClientBriefForm.vue sets on its own root — BaseInput/BaseTextarea/
+     PillGroup read --brief-fg/--brief-bg and render unstyled without them. */
+  --brief-fg: var(--ws-ink);
+  --brief-bg: var(--ws-paper);
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  align-items: center;
+  align-items: flex-end;
+}
+.form-cliente > :deep(.b-campo) {
+  flex: 1 1 160px;
+  min-width: 140px;
 }
 .brief-admin {
   flex-basis: 100%;
@@ -671,15 +672,5 @@ td.num {
   display: flex;
   flex-direction: column;
   gap: 18px;
-}
-.campo {
-  height: 36px;
-  border-radius: 8px;
-  border: 1px solid var(--ws-hairline);
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  font-size: 14px;
-  padding: 0 12px;
 }
 </style>
