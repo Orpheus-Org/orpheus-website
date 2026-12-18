@@ -14,7 +14,9 @@ import {
   type DeskObjectId,
 } from '~/composables/useEscritorio'
 import { serviceLines } from '~/config/brand'
+import { BRIEF_STEP_FIELDS, BRIEF_STEP_ORDER } from '~/config/briefFields'
 import { DEMO_CLIENTE_ID } from '~/config/demoClient'
+import { createEmptyBriefState } from '~/types/brief'
 
 const { t } = useLocale()
 
@@ -266,6 +268,28 @@ const newCliente = reactive({
   tipo: '',
   linea: 1,
 })
+
+// Optional: an admin can fill the client's Client Brief right here (e.g.
+// transcribing a lead's answers from the public `/brief` wizard, which only
+// reaches an external webhook today — see useBriefStore). Same field catalog/
+// atoms as ClientBriefForm.vue (the client's own authenticated brief editor),
+// just seeded at creation time instead of loaded from `GET /api/brief`.
+const newClienteBrief = reactive<Record<string, string | string[]>>({
+  ...createEmptyBriefState(),
+})
+function briefFieldValueText(id: string) {
+  return newClienteBrief[id] as string
+}
+function briefFieldValuePills(id: string) {
+  return newClienteBrief[id] as string | string[]
+}
+function setBriefField(id: string, value: string | string[]) {
+  newClienteBrief[id] = value
+}
+function briefOptions(key: string) {
+  return t(key) as unknown as string[]
+}
+
 const creating = ref(false)
 const createMessage = ref('')
 async function createCliente() {
@@ -274,7 +298,7 @@ async function createCliente() {
   try {
     const res = await $fetch<{ data: { cliente: Cliente; inviteSent: boolean } }>('/api/clientes', {
       method: 'POST',
-      body: { ...newCliente },
+      body: { ...newCliente, answers: newClienteBrief },
     })
     createMessage.value = res.data.inviteSent
       ? (t('workspace.admin.invitar.createdWithInvite', {
@@ -289,6 +313,7 @@ async function createCliente() {
       tipo: '',
       linea: 1,
     })
+    Object.assign(newClienteBrief, createEmptyBriefState())
     await loadClientes()
   } finally {
     creating.value = false
@@ -447,6 +472,7 @@ async function createCliente() {
             v-model="newCliente.correo"
             type="email"
             :placeholder="t('workspace.admin.invitar.correoPlaceholder') as string"
+            :title="t('workspace.admin.invitar.correoHint') as string"
             class="campo"
             required
           />
@@ -471,6 +497,46 @@ async function createCliente() {
             class="campo"
             required
           />
+          <div class="brief-admin">
+            <h2>{{ t('workspace.admin.invitar.briefSectionTitle') }}</h2>
+            <p class="suave">{{ t('workspace.admin.invitar.briefSectionHint') }}</p>
+            <section
+              v-for="stepId in BRIEF_STEP_ORDER"
+              :key="stepId"
+              class="brief-paso"
+            >
+              <h3>{{ t(`brief.steps.${stepId}.title`) }}</h3>
+              <div class="brief-campos">
+                <template
+                  v-for="field in BRIEF_STEP_FIELDS[stepId]"
+                  :key="field.id"
+                >
+                  <BaseInput
+                    v-if="field.type === 'text' || field.type === 'email' || field.type === 'tel'"
+                    :model-value="briefFieldValueText(field.id)"
+                    :type="field.type"
+                    :label="t(field.labelKey) as string"
+                    @update:model-value="(v) => setBriefField(field.id, v)"
+                  />
+                  <BaseTextarea
+                    v-else-if="field.type === 'textarea'"
+                    :model-value="briefFieldValueText(field.id)"
+                    :label="t(field.labelKey) as string"
+                    @update:model-value="(v) => setBriefField(field.id, v)"
+                  />
+                  <PillGroup
+                    v-else
+                    :model-value="briefFieldValuePills(field.id)"
+                    :legend="t(field.labelKey) as string"
+                    :options="briefOptions(field.optionsKey!)"
+                    :multi="field.type === 'pills-multi'"
+                    @update:model-value="(v) => setBriefField(field.id, v)"
+                  />
+                </template>
+              </div>
+            </section>
+          </div>
+
           <button
             type="submit"
             class="btn-chico btn-prim"
@@ -584,6 +650,27 @@ td.num {
   flex-wrap: wrap;
   gap: 10px;
   align-items: center;
+}
+.brief-admin {
+  flex-basis: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin: 8px 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--ws-hairline);
+}
+.brief-paso h3 {
+  margin: 0 0 12px;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ws-gray);
+}
+.brief-campos {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
 }
 .campo {
   height: 36px;
