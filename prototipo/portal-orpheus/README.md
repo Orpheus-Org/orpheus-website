@@ -2,7 +2,7 @@
 
 Esta carpeta es el prototipo en HTML del sitio público, el portal de clientes, el panel del equipo y las plantillas de documentos. Es la referencia para pasarlo a la app de Nuxt. **No forma parte del build**: está fuera de `app/` y de `public/`, así que no cambia el sitio desplegado.
 
-Corresponde a la versión `1796768531-6b86` del artefacto «Orpheus Studio Portafolio (Copy)» en claude.ai.
+Corresponde a la versión `1797889994-e1e4` (21 dic 2026) del artefacto «Orpheus Studio Portafolio (Copy)» en claude.ai.
 
 ## Qué hay
 

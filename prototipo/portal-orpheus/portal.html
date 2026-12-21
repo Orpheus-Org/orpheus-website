@@ -687,6 +687,10 @@ td.tb-tarde input,td.tb-tarde small{color:#b8230f;font-weight:600}
 .doc-contrato .v-item{font-size:12px}
 .doc-card h2{line-height:1.2}
 .doc-opc{background:var(--hoja);padding:10px 12px;border-radius:8px;border-top:0;margin-top:6px}
+.doc-sec{margin-left:18px;border-left:2px solid var(--linea, currentColor)}
+.doc-sec .label{display:block;font-size:10.5px;margin-bottom:2px}
+.doc-sec-card{border-style:dashed;display:flex;flex-direction:column;gap:4px;background:transparent}
+.doc-sec-card h3{font:700 17px var(--f-texto);margin:6px 0 0}.doc-sec-card p{margin:0}
 .doc-lib summary{cursor:pointer;list-style:none}
 .doc-lib summary::-webkit-details-marker{display:none}
 .doc-lib[open] summary{margin-bottom:8px}
@@ -2062,7 +2066,7 @@ function panelTarifas(){
       <p class="suave" style="font-size:13px;margin-top:10px">${esc(TARIFAS.notaMembresias)}</p></div>
     <section class="tarjeta"><span class="label suave">03 · Condiciones</span><div class="v-cond">${TARIFAS.condiciones.map(([t, d]) => `<div><b>${esc(t)}</b><p>${esc(d)}</p></div>`).join("")}</div></section>
     <section class="tarjeta"><h2>Documentos comerciales</h2><p class="suave" style="font-size:13px">Las plantillas del proceso de venta. Se llenan en el navegador y se suben al portal desde la carpeta del cliente.</p>
-      <div class="lista">${COMERCIAL_BASE.map(id => `<div class="fila"><div><b>${esc(DOCCAT[id].t)}</b><small>${esc(DOCCAT[id].n)} · ${DOCCAT[id].tipo}</small></div><a class="btn chico" href="${docURL(id)}" target="_blank" rel="noopener">abrir</a></div>`).join("")}
+      <div class="lista">${listaComercial(id => " · " + DOCCAT[id].tipo)}
         <div class="fila"><div><b>Catálogo y hoja de precios</b><small>Versión editable de las tarifas</small></div><a class="btn chico" href="${DOC_DIR}precios-orpheus-sitio.html" target="_blank" rel="noopener">abrir</a></div></div></section>`;
 }
 function panelComisiones(){
@@ -2174,9 +2178,9 @@ function deskVentas(){
    La matriz identifica los recursos que pueden apoyar cada servicio; los entregables específicos se fijan en el SOW. */
 const DOC_DIR = "docs/";
 const DOCCAT = {
-  "oia":{n:"OIA · diagnóstico operativo", t:"Operational Intelligence Assessment", f:"oia-orpheus-sitio.html", tipo:"externo", a:"ana", g:"comercial"},
   // 01 · comercial y arranque
   "diagnostico":{n:"Diagnóstico", t:"Discovery & Diagnostic Report", f:"diagnostico-orpheus-sitio.html", tipo:"externo", a:"ana", g:"comercial"},
+  "oia":{n:"OIA · diagnóstico operativo", t:"Operational Intelligence Assessment", f:"oia-orpheus-sitio.html", tipo:"externo", a:"ana", g:"comercial"},
   "seleccion-servicios":{n:"Selección de servicios", t:"Service Recommendation & Selection", f:"seleccion-orpheus-sitio.html", tipo:"externo", a:"ventas", g:"comercial"},
   "estimacion":{n:"Estimador de cotización", t:"Pricing & Project Estimator", f:"estimador-orpheus-sitio.html", tipo:"interno", a:"ventas", g:"comercial"},
   "propuesta":{n:"Propuesta comercial", t:"Proposal Kit", f:"propuesta-orpheus-sitio.html", tipo:"externo", a:"ana", g:"comercial"},
@@ -2223,6 +2227,10 @@ const DOCCAT = {
 };
 const DOC_GRUPOS = {comercial:"Comercial y arranque", estrategia:"Estrategia y consultoría", contenido:"Diseño y contenido", tecnico:"Automatización y técnico", resultados:"Resultados y portafolio", gestion:"Gestión y operación"};
 const COMERCIAL_BASE = ["diagnostico", "seleccion-servicios", "estimacion", "propuesta", "sow", "onboarding"];
+/* opciones secundarias de un documento comercial: no son obligatorias, el equipo las agrega cuando el caso lo pide */
+const COMERCIAL_SECUNDARIO = {diagnostico:[["oia", "Segundo diagnóstico, de procesos internos. Úsalo además del Discovery cuando el problema está en la operación."]]};
+const filaSecundaria = (id, uso, acciones) => `<div class="fila doc-opc doc-sec"><div style="min-width:0"><span class="label suave">Opción secundaria</span><b>${esc(DOCCAT[id].t)}</b><small>${esc(DOCCAT[id].n)} · ${esc(uso)}</small></div><span style="display:flex;gap:6px">${acciones}</span></div>`;
+const listaComercial = (extra = id => "") => COMERCIAL_BASE.map(id => `<div class="fila"><div><b>${esc(DOCCAT[id].t)}</b><small>${esc(DOCCAT[id].n)}${extra(id)}</small></div><a class="btn chico" href="${docURL(id)}" target="_blank" rel="noopener">abrir</a></div>` + (COMERCIAL_SECUNDARIO[id] || []).map(([s, uso]) => filaSecundaria(s, uso, `<a class="btn chico" href="${docURL(s)}" target="_blank" rel="noopener">abrir</a>`)).join("")).join("");
 // [id, condición]; con condición = opcional (se incluye a mano)
 const MATRIZ = {
   "SRV-01":{n:"Diagnóstico estratégico", docs:[["diagnostico"], ["estrategia-marca", "según el área diagnosticada"], ["estrategia-marketing", "según el área diagnosticada"], ["growth-roadmap"], ["timeline"], ["minutas"]]},
@@ -2296,7 +2304,11 @@ function vistaDocsCliente(c, yo, briefCard){
     ${VF.editContrato && editaContrato ? `<div class="v-checks">${Object.entries(MATRIZ).map(([cod, m]) => `<label><input type="checkbox" data-contrato="${cod}" ${contr.includes(cod) ? "checked" : ""}> <b>${cod}</b> ${esc(m.n)}</label>`).join("")}</div>
       <p class="suave" style="font-size:12.5px">Al agregar un servicio aparecen sus documentos. Al quitarlo, solo se van los documentos que nadie ha empezado.</p>` : ""}
     <p class="suave" style="font-size:12.5px">${esc(NOTA_ALCANCE)}</p></section>`;
-  html += `<h3 class="doc-grupo">Comercial y arranque</h3><div class="cards">${briefCard}${COMERCIAL_BASE.map(id => card(id, "")).join("")}</div>`;
+  const comCards = COMERCIAL_BASE.map(id => card(id, "") + (COMERCIAL_SECUNDARIO[id] || []).map(([s, uso]) => {
+    if (porId(s)) return card(s, "Opción secundaria al " + DOCCAT[id].t);
+    return `<section class="tarjeta doc-sec-card"><span class="label suave">Opción secundaria al ${esc(DOCCAT[id].t)}</span><h3>${esc(DOCCAT[s].t)}</h3><p class="suave">${esc(DOCCAT[s].n)}</p><p class="suave" style="font-size:12.5px">${esc(uso)}</p>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:auto"><button class="btn chico prim" data-incluir-doc="${s}">incluir en este cliente</button><a class="btn chico link" href="${docURL(s)}" target="_blank" rel="noopener">ver plantilla</a></div></section>`; }).join("")).join("");
+  html += `<h3 class="doc-grupo">Comercial y arranque</h3><div class="cards">${briefCard}${comCards}</div>`;
   contr.forEach(cod => {
     const m = MATRIZ[cod]; if (!m) return;
     const req = m.docs.filter(([id, cond]) => !cond && !puesto.has(id) && id !== "diagnostico");
@@ -2334,8 +2346,8 @@ function panelBiblioteca(){
     <div class="grid-2"><div class="col"><section class="tarjeta"><h2>03 · Transversales de gestión y operación</h2><p class="suave" style="font-size:13px">Se usan en cualquier servicio o membresía cuando el proyecto lo requiera.</p>
       <div class="lista">${TRANSVERSALES.map(([id, u]) => `<div class="fila"><div><b>${esc(DOCCAT[id].t)}</b><small>${esc(u)}</small></div><a class="btn chico" href="${docURL(id)}" target="_blank" rel="noopener">abrir</a></div>`).join("")}</div></section></div>
     <div class="col"><section class="tarjeta"><h2>04 · Resultados y portafolio</h2><div class="lista">${RESULTADOS_DOCS.map(([id, u]) => `<div class="fila"><div><b>${esc(DOCCAT[id].t)}</b><small>${esc(u)}</small></div><a class="btn chico" href="${docURL(id)}" target="_blank" rel="noopener">abrir</a></div>`).join("")}</div></section>
-      <section class="tarjeta"><h2>Comercial y arranque</h2><div class="lista">${COMERCIAL_BASE.map(id => `<div class="fila"><div><b>${esc(DOCCAT[id].t)}</b><small>${esc(DOCCAT[id].n)}</small></div><a class="btn chico" href="${docURL(id)}" target="_blank" rel="noopener">abrir</a></div>`).join("")}
-        <div class="fila"><div><b>Catálogo y hoja de precios</b><small>Servicios SRV-01–07 y membresías MEM-01–03</small></div><a class="btn chico" href="${DOC_DIR}precios-orpheus-sitio.html" target="_blank" rel="noopener">abrir</a></div></div></section></div></div>`;
+      <section class="tarjeta"><h2>Comercial y arranque</h2><div class="lista">${listaComercial()}
+        <div class="fila"><div><b>Catálogo y hoja de precios</b><small>Servicios SRV-01–08 y membresías MEM-01–03</small></div><a class="btn chico" href="${DOC_DIR}precios-orpheus-sitio.html" target="_blank" rel="noopener">abrir</a></div></div></section></div></div>`;
 }
 
 /* ===== Portal del cliente · capa de presentación =====
