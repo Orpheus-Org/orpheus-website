@@ -1072,7 +1072,8 @@
         "briefSectionHint": "Si ya tienes sus respuestas — por ejemplo, de un lead del Client Brief público — captúralas aquí para que el cliente las vea ya completas en su portal.",
         "submitButton": "invitar cliente",
         "createdWithInvite": "Cliente creado. Invitación enviada a {correo}.",
-        "createdNoInvite": "Cliente creado. Falta configurar la invitación automática — invita manualmente."
+        "createdNoInvite": "Cliente creado. Falta configurar la invitación automática — invita manualmente.",
+        "createFailed": "No se pudo crear el cliente: {reason}"
       }
     },
     "preview": {

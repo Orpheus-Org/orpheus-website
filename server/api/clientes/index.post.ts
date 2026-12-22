@@ -1,3 +1,4 @@
+import { eq } from 'drizzle-orm'
 import { z } from 'zod'
 
 import { useDatabase } from '../../database'
@@ -29,9 +30,11 @@ const bodySchema = z.object({
 /**
  * Creates a client company and invites its contact — the only way to onboard
  * a real client today (previously raw SQL). The invite (`inviteClientContact`,
- * server/lib/supabaseAdmin.ts) is best-effort: if `SUPABASE_SECRET_KEY` isn't
- * configured yet, the `clientes` row is still created and `inviteSent: false`
- * tells the admin console to invite manually later.
+ * server/lib/supabaseAdmin.ts) is best-effort: whether the admin key is unset
+ * OR the invite email actually fails to send, the `clientes` row is still
+ * created and `inviteSent: false` (+ an `inviteError` reason) tells the admin
+ * console to invite manually later — a failed email must never 500 the whole
+ * request and orphan a half-created client.
  */
 export default defineApiHandler(async (event) => {
   const profile = await requireProfile(event)
@@ -39,6 +42,17 @@ export default defineApiHandler(async (event) => {
   const { answers, ...body } = await validateBody(event, bodySchema)
 
   const db = useDatabase()
+
+  // `clientes.correo` is UNIQUE — guard it with a clean 409 so a duplicate
+  // doesn't surface as a raw Postgres error (which the client swallowed into a
+  // silent 500, the main reason "nothing happens" on the invite button).
+  const [existing] = await db
+    .select({ id: clientes.id })
+    .from(clientes)
+    .where(eq(clientes.correo, body.correo))
+    .limit(1)
+  if (existing) throw Errors.conflict(`Ya existe un cliente con el correo ${body.correo}`)
+
   const [cliente] = await db.insert(clientes).values(body).returning()
   if (!cliente) throw Errors.internal('Failed to create client')
 
@@ -52,8 +66,18 @@ export default defineApiHandler(async (event) => {
     })
   }
 
+  // Best-effort invite: a Supabase email/SMTP failure is caught and reported,
+  // not thrown, so the client row we just created isn't orphaned.
   const redirectTo = `${getRequestURL(event).origin}/portal/activar`
-  const invitedUserId = await inviteClientContact(body.correo, redirectTo)
+  let invitedUserId: string | null = null
+  let inviteError: string | null = null
+  try {
+    invitedUserId = await inviteClientContact(body.correo, redirectTo)
+  } catch (err) {
+    inviteError = err instanceof Error ? err.message : 'No se pudo enviar la invitación'
+    console.error('[clientes.post] invite failed for', body.correo, inviteError)
+  }
+
   if (invitedUserId) {
     await db.insert(profiles).values({
       id: invitedUserId,
@@ -62,5 +86,5 @@ export default defineApiHandler(async (event) => {
     })
   }
 
-  return { cliente, inviteSent: invitedUserId !== null }
+  return { cliente, inviteSent: invitedUserId !== null, inviteError }
 })

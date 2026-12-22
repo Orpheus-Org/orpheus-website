@@ -96,6 +96,7 @@ onMounted(() => {
   loadClientes()
   loadMisTareas()
   loadActivity()
+  inviteDraft.restore()
 })
 
 // --- Clientes y proyectos: cross-client activity feed, rendered from the
@@ -290,13 +291,56 @@ function briefOptions(key: string) {
   return t(key) as unknown as string[]
 }
 
+// Crash/restart-safe draft of the whole invite form (client fields + any brief
+// answers the admin is transcribing). localStorage (survives restart), keyed
+// per-user, cleared on successful submit and on logout (see onLogout in
+// pages/portal/index.vue, which wipes every `orpheus:portal-draft:` key).
+interface InviteDraftSnapshot {
+  cliente: {
+    empresa: string
+    contacto: string
+    correo: string
+    iniciales: string
+    tipo: string
+    linea: number
+  }
+  brief: Record<string, string | string[]>
+}
+const user = useSupabaseUser()
+const inviteDraft = useDraftPersistence<InviteDraftSnapshot>({
+  key: `orpheus:portal-draft:invite:${user.value?.id ?? 'anon'}`,
+  get: () => ({ cliente: { ...newCliente }, brief: { ...newClienteBrief } }),
+  set: (v) => {
+    if (v.cliente) Object.assign(newCliente, v.cliente)
+    if (v.brief) Object.assign(newClienteBrief, v.brief)
+  },
+  isEmpty: (v) => {
+    const c = v.cliente
+    const clienteEmpty =
+      !c?.empresa &&
+      !c?.contacto &&
+      !c?.correo &&
+      !c?.iniciales &&
+      !c?.tipo &&
+      (!c?.linea || c.linea === 1)
+    const briefEmpty = Object.values(v.brief ?? {}).every((val) =>
+      Array.isArray(val) ? val.length === 0 : !val
+    )
+    return clienteEmpty && briefEmpty
+  },
+})
+
 const creating = ref(false)
 const createMessage = ref('')
+const createIsError = ref(false)
 async function createCliente() {
   creating.value = true
   createMessage.value = ''
+  createIsError.value = false
   try {
-    const res = await $fetch<{ data: { cliente: Cliente; inviteSent: boolean } }>('/api/clientes', {
+    const res = await $fetch<{
+      data: { cliente: Cliente; inviteSent: boolean; inviteError: string | null }
+    }>('/api/clientes', {
       method: 'POST',
       body: { ...newCliente, answers: newClienteBrief },
     })
@@ -314,7 +358,18 @@ async function createCliente() {
       linea: 1,
     })
     Object.assign(newClienteBrief, createEmptyBriefState())
+    inviteDraft.clear()
     await loadClientes()
+  } catch (err) {
+    // Surface the real server error instead of silently swallowing it — the
+    // standardized handler returns `{ error: { message } }` in the body.
+    createIsError.value = true
+    const serverMessage =
+      err && typeof err === 'object' && 'data' in err
+        ? (err as { data?: { error?: { message?: string } } }).data?.error?.message
+        : undefined
+    const reason = serverMessage ?? (err instanceof Error ? err.message : 'Error desconocido')
+    createMessage.value = t('workspace.admin.invitar.createFailed', { reason }) as string
   } finally {
     creating.value = false
   }
@@ -541,7 +596,8 @@ async function createCliente() {
           </button>
           <p
             v-if="createMessage"
-            class="suave"
+            class="suave mensaje"
+            :class="{ 'mensaje--error': createIsError }"
           >
             {{ createMessage }}
           </p>
@@ -662,6 +718,14 @@ td.num {
   margin: 8px 0;
   padding-top: 16px;
   border-top: 1px solid var(--ws-hairline);
+}
+.mensaje {
+  flex-basis: 100%;
+  margin: 0;
+}
+.mensaje--error {
+  color: var(--ws-danger, #c0392b);
+  font-weight: 600;
 }
 .brief-paso h3 {
   margin: 0 0 12px;
