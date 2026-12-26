@@ -38,6 +38,8 @@ function onGcalClick(e: MouseEvent) {
     e.preventDefault()
     return
   }
+  // Tell Make the chosen slot so it lands on Orpheus's calendar too.
+  store.confirmarCita()
   // Let the external tab open, then advance — matches the mock's 300ms delay.
   setTimeout(() => navigateTo('/brief/gracias'), 300)
 }

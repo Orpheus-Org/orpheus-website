@@ -16,6 +16,7 @@ definePageMeta({ layout: false })
       <CasosEstudio />
       <EquipoCapacidades />
       <ServiciosContacto />
+      <PlanesSection />
       <ContactoCta />
     </main>
     <AppFooter />

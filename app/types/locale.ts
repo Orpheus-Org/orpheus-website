@@ -25,6 +25,45 @@ import { z } from 'zod'
  * - Runtime validation (see tests/locale.test.ts) catches missing/mistyped keys
  * - Every locale file is guaranteed to carry the same keys
  */
+const lineEnum = z.enum(['estrategia', 'contenido', 'ia', 'desarrollo', 'marca', 'automatizacion'])
+/** A service line color, or `papel` for a plain light stroke/chip. */
+const lineOrPapel = z.union([lineEnum, z.literal('papel')])
+
+/** One `.proy` card in #casos (cat-ia / cat-desarrollo) — see ProjectCard.vue. */
+const proyectoSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  kindLabel: z.string(),
+  tagString: z.string().optional(),
+  indexCode: z.string().optional(),
+  lead: z.string().optional(),
+  wide: z.boolean().optional(),
+  tray: z.boolean().optional(),
+  dark: z.boolean().optional(),
+  alterna: z.boolean().optional(),
+  images: z
+    .array(
+      z.object({
+        src: z.string(),
+        alt: z.string(),
+        width: z.number(),
+        height: z.number(),
+        fit: z.literal('contain').optional(),
+        position: z.literal('center').optional(),
+      })
+    )
+    .optional(),
+  fields: z
+    .array(
+      z.object({
+        dt: z.string(),
+        dd: z.string().optional(),
+        items: z.array(z.object({ b: z.string().optional(), t: z.string() })).optional(),
+      })
+    )
+    .optional(),
+})
+
 export const localeSchema = z.object({
   common: z.object({
     loading: z.string(),
@@ -38,16 +77,19 @@ export const localeSchema = z.object({
     portafolio: z.string(),
     metodologia: z.string(),
     contacto: z.string(),
+    planes: z.string(),
     accesoClientes: z.string(),
     agendaDiagnostico: z.string(),
   }),
 
   footer: z.object({
     correoLabel: z.string(),
+    correoValue: z.string(),
     whatsappLabel: z.string(),
-    instagramLabel: z.string(),
+    whatsappValue: z.string(),
     baseLabel: z.string(),
     baseValue: z.string(),
+    planesLink: z.string(),
     volverArriba: z.string(),
     // orpheus-mocks' own convention for content not finalized yet (README: "marcados
     // POR DEFINIR") — reused here rather than inventing placeholder copy.
@@ -121,9 +163,6 @@ export const localeSchema = z.object({
     personas: z.array(
       z.object({
         variant: z.enum(['meet', 'nombre']),
-        accentLine: z
-          .enum(['estrategia', 'contenido', 'ia', 'desarrollo', 'marca', 'automatizacion'])
-          .optional(),
         headlineLine1: z.string().optional(),
         headlineLine2: z.string().optional(),
         wordmark: z.string().optional(),
@@ -136,9 +175,19 @@ export const localeSchema = z.object({
           'marca',
           'automatizacion',
         ]),
-        propsLabel: z.string().optional(),
+        stickerTop: z.string().optional(),
+        stickerRight: z.string().optional(),
+        notaTop: z.string().optional(),
         note: z.string(),
-        photoPending: z.string(),
+        photo: z
+          .object({
+            src: z.string(),
+            width: z.number(),
+            height: z.number(),
+            wide: z.boolean().optional(),
+          })
+          .optional(),
+        photoPending: z.string().optional(),
         role: z.string(),
         name: z.string(),
         bio: z.string(),
@@ -188,22 +237,6 @@ export const localeSchema = z.object({
         ),
       })
     ),
-    pricing: z.object({
-      principal: z.object({
-        eyebrow: z.string(),
-        title: z.string(),
-        items: z.array(z.string()),
-        pricingLabel: z.string(),
-        pricingPending: z.string(),
-      }),
-      proyecto: z.object({
-        eyebrow: z.string(),
-        title: z.string(),
-        items: z.array(z.string()),
-        pricingLabel: z.string(),
-        pricingPending: z.string(),
-      }),
-    }),
   }),
 
   // Casos de estudio — content pulled directly from orpheus-mocks/.../index.html's
@@ -248,8 +281,24 @@ export const localeSchema = z.object({
           lead: z.string(),
           reto: z.string(),
           solucion: z.string(),
-          resultadoPending: z.string(),
-          photos: z.array(z.string()),
+          resultado: z.string().optional(),
+          resultadoPending: z.string().optional(),
+          lineStrokes: z.tuple([lineOrPapel, lineOrPapel]),
+          media: z.object({
+            kind: z.enum(['tels', 'videos', 'capturas']),
+            ariaLabel: z.string(),
+            ampliar: z.string().optional(),
+            items: z.array(
+              z.object({
+                src: z.string(),
+                alt: z.string(),
+                label: z.string(),
+                width: z.number().optional(),
+                height: z.number().optional(),
+                poster: z.string().optional(),
+              })
+            ),
+          }),
         })
       ),
     }),
@@ -267,23 +316,24 @@ export const localeSchema = z.object({
       showcase: z.object({
         label: z.string(),
         title: z.string(),
-        filtros: z.object({
-          todo: z.string(),
-          propia: z.string(),
-          direccion: z.string(),
-          externa: z.string(),
-        }),
+        todo: z.string(),
         tipos: z.array(
           z.object({
-            tipo: z.enum(['propia', 'direccion', 'externa']),
+            tipo: z.string(),
             label: z.string(),
             desc: z.string(),
+            line: lineOrPapel,
           })
         ),
         frames: z.array(
           z.object({
-            tipo: z.enum(['propia', 'direccion', 'externa']),
+            tipo: z.string(),
             caption: z.string(),
+            src: z.string(),
+            alt: z.string(),
+            width: z.number(),
+            height: z.number(),
+            wide: z.boolean().optional(),
           })
         ),
       }),
@@ -292,19 +342,7 @@ export const localeSchema = z.object({
       label: z.string(),
       title: z.string(),
       caption: z.string(),
-      proyectos: z.array(
-        z.object({
-          id: z.string(),
-          wide: z.boolean().optional(),
-          tagString: z.string(),
-          indexCode: z.string(),
-          name: z.string(),
-          leadPending: z.string(),
-          stack: z.string().optional(),
-          stackPending: z.string(),
-          resultadoPending: z.string(),
-        })
-      ),
+      proyectos: z.array(proyectoSchema),
     }),
     desarrollo: z.object({
       label: z.string(),
@@ -313,21 +351,7 @@ export const localeSchema = z.object({
       grupos: z.array(
         z.object({
           title: z.string(),
-          proyectos: z.array(
-            z.object({
-              id: z.string(),
-              tray: z.boolean().optional(),
-              kindLabel: z.string(),
-              tagString: z.string().optional(),
-              indexCode: z.string().optional(),
-              name: z.string(),
-              leadPending: z.string(),
-              lead: z.string().optional(),
-              stack: z.string().optional(),
-              stackPending: z.string(),
-              resultadoPending: z.string(),
-            })
-          ),
+          proyectos: z.array(proyectoSchema),
         })
       ),
     }),
@@ -349,7 +373,6 @@ export const localeSchema = z.object({
       estudio: z.object({
         title: z.string(),
         members: z.array(z.string()),
-        placeholderRole: z.string(),
         operatingSince: z.string(),
       }),
       clientes: z.object({
@@ -516,6 +539,49 @@ export const localeSchema = z.object({
       passwordTooShort: z.string(),
       passwordMismatch: z.string(),
     }),
+  }),
+
+  // Planes — the landing's #planes section and the /planes page + checkout. Prices,
+  // conditions and TyC text live in app/config/tarifas.ts / terminos.ts; this is
+  // only the copy around them.
+  planes: z.object({
+    senal: z.object({ label: z.string() }),
+    headline: z.string(),
+    intro: z.string(),
+    membresias: z.object({
+      label: z.string(),
+      title: z.string(),
+      desliza: z.string(),
+      ariaLabel: z.string(),
+    }),
+    servicios: z.object({
+      label: z.string(),
+      title: z.string(),
+      servicio: z.string(),
+      desde: z.string(),
+    }),
+    concepto: z.string(),
+    precio: z.string(),
+    enResumen: z.string(),
+    incluye: z.string(),
+    noIncluye: z.string(),
+    alMes: z.string(),
+    hasta: z.string(),
+    masYNo: z.string(),
+    contratar: z.string(),
+    verCompletos: z.string(),
+    terminos: z.string(),
+    terminosTitulo: z.string(),
+    pagina: z.object({
+      intro: z.string(),
+      comoFunciona: z.string(),
+      pasos: z.array(z.string()),
+      noIncluyeServicios: z.string(),
+      antesDeContratar: z.string(),
+      condiciones: z.string(),
+      version: z.string(),
+    }),
+    checkout: z.record(z.string(), z.string()),
   }),
 })
 

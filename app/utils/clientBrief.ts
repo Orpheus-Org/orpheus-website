@@ -1,4 +1,4 @@
-import type { BriefCita, BriefState, BriefSubmissionPayload } from '~/types/brief'
+import type { BriefCita, BriefEvento, BriefState, BriefSubmissionPayload } from '~/types/brief'
 
 /**
  * Client Brief pure logic — ported from orpheus-mocks' Client Brief script
@@ -189,16 +189,27 @@ export function validarContacto(
   return null
 }
 
-/** Flattens BriefState into the payload shape a webhook/future API would receive
- * (array fields comma-joined, `cita` as "YYYYMMDD HH:MM"), matching the mock's
- * `plano()`. */
+/** Flattens BriefState into the payload shape the Make webhook receives (array
+ * fields comma-joined, `cita` as "YYYYMMDD HH:MM"), matching the artifact's
+ * `plano()`. Sent twice: `brief_enviado` when the brief is done, `cita_agendada`
+ * once the client books a day — the second carries start/end in local time
+ * (`BRIEF_ZONA`) so the Make scenario can create the event on Orpheus's calendar. */
 export function toSubmissionPayload(
   respuestas: BriefState,
-  cita: BriefCita
+  cita: BriefCita,
+  evento: BriefEvento,
+  correoOrpheus: string
 ): BriefSubmissionPayload {
+  const conCita = cita.dia && cita.hora
+  const fecha = cita.dia
+    ? `${cita.dia.getFullYear()}-${String(cita.dia.getMonth() + 1).padStart(2, '0')}-${String(cita.dia.getDate()).padStart(2, '0')}`
+    : ''
   return {
     formulario: 'client_brief',
+    evento,
     enviado: new Date().toISOString(),
+    zona: BRIEF_ZONA,
+    invitado_orpheus: correoOrpheus,
     nombre: respuestas.nombre,
     puesto: respuestas.puesto,
     empresa: respuestas.empresa,
@@ -224,7 +235,15 @@ export function toSubmissionPayload(
     inversion: respuestas.inversion,
     arranque: respuestas.arranque,
     decision: respuestas.decision,
-    ...(cita.dia && cita.hora ? { cita: `${iso(cita.dia)} ${cita.hora}` } : {}),
+    ...(conCita
+      ? {
+          cita: `${iso(cita.dia!)} ${cita.hora}`,
+          cita_inicio: `${fecha}T${cita.hora}:00`,
+          cita_fin: `${fecha}T${finHora(cita.hora!)}:00`,
+          duracion_min: BRIEF_DURACION_MIN,
+        }
+      : {}),
+    resumen: resumen(respuestas),
   }
 }
 

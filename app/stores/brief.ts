@@ -1,4 +1,4 @@
-import type { BriefCita, BriefState, BriefStepId } from '~/types/brief'
+import type { BriefCita, BriefEvento, BriefState, BriefStepId } from '~/types/brief'
 import { createEmptyBriefState } from '~/types/brief'
 import {
   linkCalendario,
@@ -90,6 +90,17 @@ export const useBriefStore = defineStore('brief', () => {
     return true
   }
 
+  /** Send one event (`brief_enviado` / `cita_agendada`) to the configured Make webhook. */
+  function avisar(evento: BriefEvento) {
+    const payload = toSubmissionPayload(
+      respuestas.value,
+      cita.value,
+      evento,
+      config.public.briefCorreoOrpheus
+    )
+    void submitBrief(payload, config.public.briefWebhookUrl)
+  }
+
   /**
    * Fire the brief off to the configured webhook and clear the saved draft — the
    * form has been "sent", so there's no longer a draft to recover. In-memory
@@ -97,8 +108,7 @@ export const useBriefStore = defineStore('brief', () => {
    * them (and a user who goes back to review can still edit).
    */
   function submit() {
-    const payload = toSubmissionPayload(respuestas.value, cita.value)
-    void submitBrief(payload, config.public.briefWebhookUrl)
+    avisar('brief_enviado')
     draft.clear()
   }
 
@@ -108,6 +118,12 @@ export const useBriefStore = defineStore('brief', () => {
 
   function pickHora(hora: string) {
     cita.value.hora = hora
+  }
+
+  /** The client opened the Google Calendar event: tell Make the chosen slot so
+   * the scenario can put it on Orpheus's calendar. */
+  function confirmarCita() {
+    avisar('cita_agendada')
   }
 
   /** Throw away the saved draft and wipe the form — the "Discard draft" control. */
@@ -141,6 +157,7 @@ export const useBriefStore = defineStore('brief', () => {
     submit,
     pickDia,
     pickHora,
+    confirmarCita,
     discardDraft,
     finish,
   }

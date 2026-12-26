@@ -333,13 +333,12 @@ function cardInitialStyle(i: number) {
         <div>
           <h2 class="label">{{ t('hero.ledger.estudio.title') }}</h2>
           <ul>
-            <li>{{ estudioMembers[0] }}</li>
-            <li>{{ estudioMembers[1] }}</li>
-            <li>
-              {{ t('hero.ledger.estudio.placeholderRole') }} ·
-              <span class="pd">{{ t('footer.placeholder') }}: nombre</span>
+            <li
+              v-for="member in estudioMembers"
+              :key="member"
+            >
+              {{ member }}
             </li>
-            <li>{{ estudioMembers[2] }}</li>
             <li
               class="dato"
               style="margin-top: 8px; opacity: 0.7"

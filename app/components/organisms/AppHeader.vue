@@ -20,20 +20,27 @@ const ctaRef = useTemplateRef<HTMLElement>('ctaRef')
 const ctaInnerRef = useTemplateRef<HTMLElement>('ctaInnerRef')
 useMagnetic(ctaRef, ctaInnerRef, 0.3)
 
-const navLinks = [
-  { href: '#equipo', label: () => t('nav.nosotros') },
-  { href: '#servicios', label: () => t('nav.servicios') },
-  { href: '#casos', label: () => t('nav.portafolio') },
-  { href: '#enfoque', label: () => t('nav.metodologia') },
-  { href: '#contacto', label: () => t('nav.contacto') },
-]
+// Section anchors live on the landing; from other pages (/planes) they point back
+// to it.
+const route = useRoute()
+const base = computed(() => (route.path === '/' ? '' : '/'))
+const navLinks = computed(() =>
+  [
+    { href: '#equipo', label: () => t('nav.nosotros') },
+    { href: '#servicios', label: () => t('nav.servicios') },
+    { href: '#casos', label: () => t('nav.portafolio') },
+    { href: '#planes', label: () => t('nav.planes') },
+    { href: '#enfoque', label: () => t('nav.metodologia') },
+    { href: '#contacto', label: () => t('nav.contacto') },
+  ].map((l) => ({ ...l, href: `${base.value}${l.href}` }))
+)
 </script>
 
 <template>
   <header class="topbar">
     <div class="wrap">
       <a
-        href="#portada"
+        :href="`${base}#portada`"
         class="marca"
       >
         <img

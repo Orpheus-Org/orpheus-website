@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
- * AppFooter - the mock's `.pie` closing footer: contact details (mostly still
- * `[PENDIENTE]`), the two brand taglines, copyright + portal link, "volver arriba".
+ * AppFooter - the mock's `.pie` closing footer: contact details (correo, WhatsApp,
+ * base), the two brand taglines, copyright + planes/portal links, "volver arriba".
  * Previously a leftover generic template stub ("© Nuxt Site...") not even wired into
  * index.vue — this is a full rebuild, not an edit.
  *
@@ -22,16 +22,24 @@ const tintaBase = tinta.base
 
 interface DatoRow {
   label: string
-  pending?: string
-  value?: string
+  value: string
+  href?: string
 }
 
-const datos = computed<DatoRow[]>(() => [
-  { label: t('footer.correoLabel') as string, pending: t('footer.placeholder') as string },
-  { label: t('footer.whatsappLabel') as string, pending: t('footer.placeholder') as string },
-  { label: t('footer.instagramLabel') as string, pending: t('footer.placeholder') as string },
-  { label: t('footer.baseLabel') as string, value: t('footer.baseValue') as string },
-])
+const datos = computed<DatoRow[]>(() => {
+  const correo = t('footer.correoValue') as string
+  const whatsapp = t('footer.whatsappValue') as string
+  return [
+    { label: t('footer.correoLabel') as string, value: correo, href: `mailto:${correo}` },
+    {
+      label: t('footer.whatsappLabel') as string,
+      value: whatsapp,
+      // wa.me wants the full international number: México (52) + 10 digits.
+      href: `https://wa.me/52${whatsapp.replace(/\D/g, '')}`,
+    },
+    { label: t('footer.baseLabel') as string, value: t('footer.baseValue') as string },
+  ]
+})
 </script>
 
 <template>
@@ -43,10 +51,13 @@ const datos = computed<DatoRow[]>(() => [
       >
         <dt>{{ row.label }}</dt>
         <dd>
-          <TbdChip
-            v-if="row.pending"
-            :label="row.pending"
-          />
+          <a
+            v-if="row.href"
+            :href="row.href"
+            :target="row.href.startsWith('http') ? '_blank' : undefined"
+            :rel="row.href.startsWith('http') ? 'noopener' : undefined"
+            >{{ row.value }}</a
+          >
           <template v-else>{{ row.value }}</template>
         </dd>
       </div>
@@ -61,6 +72,7 @@ const datos = computed<DatoRow[]>(() => [
         <p class="slog">Rooted in creativity, <b>driven by innovation.</b></p>
         <p class="caption">
           © {{ year }} {{ brandConfig.name }} ·
+          <NuxtLink to="/planes">{{ t('footer.planesLink') }}</NuxtLink> ·
           <a href="/portal">{{ t('nav.accesoClientes') }}</a>
         </p>
       </div>
@@ -87,7 +99,7 @@ const datos = computed<DatoRow[]>(() => [
 }
 .datos {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0;
   border-top: 1px solid color-mix(in srgb, v-bind('tintaBase') 24%, transparent);
   border-bottom: 1px solid color-mix(in srgb, v-bind('tintaBase') 24%, transparent);
@@ -113,6 +125,10 @@ const datos = computed<DatoRow[]>(() => [
 .datos dd {
   margin: 0;
   font-size: 17px;
+}
+.datos dd a {
+  color: inherit;
+  text-underline-offset: 4px;
 }
 @media (max-width: 760px) {
   .datos {

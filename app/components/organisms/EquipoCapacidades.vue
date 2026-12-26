@@ -17,15 +17,17 @@ interface PersonaTag {
 
 interface Persona {
   variant: 'meet' | 'nombre'
-  accentLine?: LineKey
   headlineLine1?: string
   headlineLine2?: string
   wordmark?: string
   sticker: string
   stickerLine: LineKey
-  propsLabel?: string
+  stickerTop?: string
+  stickerRight?: string
+  notaTop?: string
   note: string
-  photoPending: string
+  photo?: { src: string; width: number; height: number; wide?: boolean }
+  photoPending?: string
   role: string
   name: string
   bio: string
@@ -68,14 +70,16 @@ const personas = computed(() => t('equipo.personas') as unknown as Persona[])
           v-for="persona in personas"
           :key="persona.name"
           :variant="persona.variant"
-          :accent-color="persona.accentLine ? lineColor(persona.accentLine) : undefined"
           :headline-line1="persona.headlineLine1"
           :headline-line2="persona.headlineLine2"
           :wordmark="persona.wordmark"
           :sticker="persona.sticker"
           :sticker-color="lineColor(persona.stickerLine)"
-          :props-label="persona.propsLabel"
+          :sticker-top="persona.stickerTop"
+          :sticker-right="persona.stickerRight"
+          :nota-top="persona.notaTop"
           :note="persona.note"
+          :photo="persona.photo"
           :photo-pending="persona.photoPending"
           :role="persona.role"
           :name="persona.name"

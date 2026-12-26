@@ -22,13 +22,6 @@ interface Tab {
   description: string
   items: MenuItem[]
 }
-interface PricingContent {
-  eyebrow: string
-  title: string
-  items: string[]
-  pricingLabel: string
-  pricingPending: string
-}
 
 function lineColor(line: LineKey) {
   return serviceLines[line]
@@ -38,10 +31,6 @@ function lineTextColor(line: LineKey) {
 }
 
 const tabs = computed(() => t('servicios.tabs') as unknown as Tab[])
-const pricingPrincipal = computed(
-  () => t('servicios.pricing.principal') as unknown as PricingContent
-)
-const pricingProyecto = computed(() => t('servicios.pricing.proyecto') as unknown as PricingContent)
 
 const allLines: LineKey[] = [
   'estrategia',
@@ -144,26 +133,6 @@ useServiceTabs(folderRef)
             </ul>
           </div>
         </div>
-      </div>
-
-      <div class="formas">
-        <PricingCard
-          :eyebrow="pricingPrincipal.eyebrow"
-          eyebrow-color="var(--color-line-ia)"
-          :title="pricingPrincipal.title"
-          :items="pricingPrincipal.items"
-          :pricing-label="pricingPrincipal.pricingLabel"
-          :pricing-pending="pricingPrincipal.pricingPending"
-          principal
-        />
-        <PricingCard
-          :eyebrow="pricingProyecto.eyebrow"
-          :eyebrow-color="`color-mix(in srgb, ${tintaBase} 65%, transparent)`"
-          :title="pricingProyecto.title"
-          :items="pricingProyecto.items"
-          :pricing-label="pricingProyecto.pricingLabel"
-          :pricing-pending="pricingProyecto.pricingPending"
-        />
       </div>
     </div>
   </section>
@@ -364,18 +333,6 @@ useServiceTabs(folderRef)
   }
   .ftab {
     padding: 11px 18px 11px 10px;
-  }
-}
-
-.formas {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(20px, 2.5vw, 32px);
-  margin-top: clamp(56px, 8vw, 110px);
-}
-@media (max-width: 760px) {
-  .formas {
-    grid-template-columns: 1fr;
   }
 }
 </style>

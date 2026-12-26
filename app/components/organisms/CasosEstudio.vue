@@ -56,8 +56,26 @@ interface CaseData {
   lead: string
   reto: string
   solucion: string
-  resultadoPending: string
-  photos: string[]
+  resultado?: string
+  resultadoPending?: string
+  /** Two cover strokes: a service line, or `papel` for a plain light stroke. */
+  lineStrokes: [LineKey | 'papel', LineKey | 'papel']
+  media: {
+    kind: 'tels' | 'videos' | 'capturas'
+    ariaLabel: string
+    ampliar?: string
+    items: Array<{
+      src: string
+      alt: string
+      label: string
+      width?: number
+      height?: number
+      poster?: string
+    }>
+  }
+}
+function strokeColor(key: LineKey | 'papel') {
+  return key === 'papel' ? papelBg : lineColor(key)
 }
 const estrategia = computed(
   () =>
@@ -77,9 +95,17 @@ interface Disciplina {
 interface ShowcaseData {
   label: string
   title: string
-  filtros: { todo: string; propia: string; direccion: string; externa: string }
-  tipos: Array<{ tipo: 'propia' | 'direccion' | 'externa'; label: string; desc: string }>
-  frames: Array<{ tipo: 'propia' | 'direccion' | 'externa'; caption: string }>
+  todo: string
+  tipos: Array<{ tipo: string; label: string; desc: string; line: LineKey | 'papel' }>
+  frames: Array<{
+    tipo: string
+    caption: string
+    src: string
+    alt: string
+    width: number
+    height: number
+    wide?: boolean
+  }>
 }
 const marketing = computed(
   () =>
@@ -96,15 +122,22 @@ interface Proyecto {
   id: string
   wide?: boolean
   tray?: boolean
+  dark?: boolean
+  alterna?: boolean
   tagString?: string
   indexCode?: string
   name: string
-  kindLabel?: string
+  kindLabel: string
   lead?: string
-  leadPending: string
-  stack?: string
-  stackPending: string
-  resultadoPending: string
+  images?: Array<{
+    src: string
+    alt: string
+    width: number
+    height: number
+    fit?: 'contain'
+    position?: 'center'
+  }>
+  fields?: Array<{ dt: string; dd?: string; items?: Array<{ b?: string; t: string }> }>
 }
 const ia = computed(
   () =>
@@ -203,8 +236,10 @@ const desarrollo = computed(
             :lead="caso.lead"
             :reto="caso.reto"
             :solucion="caso.solucion"
+            :resultado="caso.resultado"
             :resultado-pending="caso.resultadoPending"
-            :photos="caso.photos"
+            :media="caso.media"
+            :line-strokes="[strokeColor(caso.lineStrokes[0]), strokeColor(caso.lineStrokes[1])]"
           />
         </div>
       </div>
@@ -239,7 +274,7 @@ const desarrollo = computed(
           <ProduccionShowcase
             :label="marketing.showcase.label"
             :title="marketing.showcase.title"
-            :filtros="marketing.showcase.filtros"
+            :todo="marketing.showcase.todo"
             :tipos="marketing.showcase.tipos"
             :frames="marketing.showcase.frames"
           />
@@ -272,16 +307,8 @@ const desarrollo = computed(
           <ProjectCard
             v-for="proy in ia.proyectos"
             :key="proy.id"
+            v-bind="proy"
             :anchor-id="proy.id"
-            :tag-string="proy.tagString"
-            :index-code="proy.indexCode"
-            :name="proy.name"
-            kind-label="Proyecto"
-            :wide="proy.wide"
-            :lead-pending="proy.leadPending"
-            :stack="proy.stack"
-            :stack-pending="proy.stackPending"
-            :resultado-pending="proy.resultadoPending"
             :accent-color="lineColor('ia')"
             :accent-text-color="lineTextColor('ia')"
           />
@@ -321,18 +348,8 @@ const desarrollo = computed(
             <ProjectCard
               v-for="proy in grupo.proyectos"
               :key="proy.id"
+              v-bind="proy"
               :anchor-id="proy.id"
-              :tag-string="proy.tagString"
-              :index-code="proy.indexCode"
-              :name="proy.name"
-              :kind-label="proy.kindLabel ?? 'Proyecto'"
-              :kind-pill="proy.tray || !!proy.kindLabel"
-              :tray="proy.tray"
-              :lead="proy.lead"
-              :lead-pending="proy.leadPending"
-              :stack="proy.stack"
-              :stack-pending="proy.stackPending"
-              :resultado-pending="proy.resultadoPending"
               :accent-color="lineColor('desarrollo')"
               :accent-text-color="lineTextColor('desarrollo')"
             />
