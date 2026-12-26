@@ -33,6 +33,7 @@ interface AdminConsoleExposed {
 
 const supabase = useSupabaseClient()
 const user = useSupabaseUser()
+const route = useRoute()
 const { t } = useLocale()
 
 const { data: meResponse } = await useFetch<{ data: Me }>('/api/me')
@@ -57,7 +58,43 @@ function onSelect(id: string) {
     adminConsoleRef.value.activeSection = id
 }
 
+// --- Deep-linkable sections via `?tab=` -------------------------------------
+// The active section lives inside the child component (ClientWorkspace /
+// AdminConsole), so we bridge it to a `tab` query param here: read it on mount
+// to restore the requested section, and mirror the active id back to the URL so
+// e.g. /portal?tab=invitar lands straight on "Invitar cliente" and is
+// shareable. Invalid/foreign-role tabs are ignored.
+const validTabs = computed(() => new Set(navItems.value.map((n) => n.id)))
+
+onMounted(() => {
+  nextTick(() => {
+    const requested = route.query.tab
+    if (
+      typeof requested === 'string' &&
+      validTabs.value.has(requested) &&
+      requested !== activeId.value
+    )
+      onSelect(requested)
+  })
+})
+
+watch(activeId, (id) => {
+  if (!import.meta.client || !id || route.query.tab === id) return
+  void navigateTo({ query: { ...route.query, tab: id } }, { replace: true })
+})
+
 async function onLogout() {
+  // Wipe any saved portal drafts before signing out — these hold client data and
+  // must not linger in localStorage on a shared machine past the session.
+  if (import.meta.client) {
+    try {
+      Object.keys(localStorage)
+        .filter((k) => k.startsWith('orpheus:portal-draft:'))
+        .forEach((k) => localStorage.removeItem(k))
+    } catch {
+      /* localStorage unavailable — nothing to clear */
+    }
+  }
   await supabase.auth.signOut()
   await navigateTo('/portal/login')
 }

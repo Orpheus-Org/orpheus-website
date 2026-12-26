@@ -14,7 +14,9 @@ import {
   type DeskObjectId,
 } from '~/composables/useEscritorio'
 import { serviceLines } from '~/config/brand'
+import { BRIEF_STEP_FIELDS, BRIEF_STEP_ORDER } from '~/config/briefFields'
 import { DEMO_CLIENTE_ID } from '~/config/demoClient'
+import { createEmptyBriefState } from '~/types/brief'
 
 const { t } = useLocale()
 
@@ -94,6 +96,7 @@ onMounted(() => {
   loadClientes()
   loadMisTareas()
   loadActivity()
+  inviteDraft.restore()
 })
 
 // --- Clientes y proyectos: cross-client activity feed, rendered from the
@@ -266,15 +269,80 @@ const newCliente = reactive({
   tipo: '',
   linea: 1,
 })
+
+// Optional: an admin can fill the client's Client Brief right here (e.g.
+// transcribing a lead's answers from the public `/brief` wizard, which only
+// reaches an external webhook today — see useBriefStore). Same field catalog/
+// atoms as ClientBriefForm.vue (the client's own authenticated brief editor),
+// just seeded at creation time instead of loaded from `GET /api/brief`.
+const newClienteBrief = reactive<Record<string, string | string[]>>({
+  ...createEmptyBriefState(),
+})
+function briefFieldValueText(id: string) {
+  return newClienteBrief[id] as string
+}
+function briefFieldValuePills(id: string) {
+  return newClienteBrief[id] as string | string[]
+}
+function setBriefField(id: string, value: string | string[]) {
+  newClienteBrief[id] = value
+}
+function briefOptions(key: string) {
+  return t(key) as unknown as string[]
+}
+
+// Crash/restart-safe draft of the whole invite form (client fields + any brief
+// answers the admin is transcribing). localStorage (survives restart), keyed
+// per-user, cleared on successful submit and on logout (see onLogout in
+// pages/portal/index.vue, which wipes every `orpheus:portal-draft:` key).
+interface InviteDraftSnapshot {
+  cliente: {
+    empresa: string
+    contacto: string
+    correo: string
+    iniciales: string
+    tipo: string
+    linea: number
+  }
+  brief: Record<string, string | string[]>
+}
+const user = useSupabaseUser()
+const inviteDraft = useDraftPersistence<InviteDraftSnapshot>({
+  key: `orpheus:portal-draft:invite:${user.value?.id ?? 'anon'}`,
+  get: () => ({ cliente: { ...newCliente }, brief: { ...newClienteBrief } }),
+  set: (v) => {
+    if (v.cliente) Object.assign(newCliente, v.cliente)
+    if (v.brief) Object.assign(newClienteBrief, v.brief)
+  },
+  isEmpty: (v) => {
+    const c = v.cliente
+    const clienteEmpty =
+      !c?.empresa &&
+      !c?.contacto &&
+      !c?.correo &&
+      !c?.iniciales &&
+      !c?.tipo &&
+      (!c?.linea || c.linea === 1)
+    const briefEmpty = Object.values(v.brief ?? {}).every((val) =>
+      Array.isArray(val) ? val.length === 0 : !val
+    )
+    return clienteEmpty && briefEmpty
+  },
+})
+
 const creating = ref(false)
 const createMessage = ref('')
+const createIsError = ref(false)
 async function createCliente() {
   creating.value = true
   createMessage.value = ''
+  createIsError.value = false
   try {
-    const res = await $fetch<{ data: { cliente: Cliente; inviteSent: boolean } }>('/api/clientes', {
+    const res = await $fetch<{
+      data: { cliente: Cliente; inviteSent: boolean; inviteError: string | null }
+    }>('/api/clientes', {
       method: 'POST',
-      body: { ...newCliente },
+      body: { ...newCliente, answers: newClienteBrief },
     })
     createMessage.value = res.data.inviteSent
       ? (t('workspace.admin.invitar.createdWithInvite', {
@@ -289,7 +357,19 @@ async function createCliente() {
       tipo: '',
       linea: 1,
     })
+    Object.assign(newClienteBrief, createEmptyBriefState())
+    inviteDraft.clear()
     await loadClientes()
+  } catch (err) {
+    // Surface the real server error instead of silently swallowing it — the
+    // standardized handler returns `{ error: { message } }` in the body.
+    createIsError.value = true
+    const serverMessage =
+      err && typeof err === 'object' && 'data' in err
+        ? (err as { data?: { error?: { message?: string } } }).data?.error?.message
+        : undefined
+    const reason = serverMessage ?? (err instanceof Error ? err.message : 'Error desconocido')
+    createMessage.value = t('workspace.admin.invitar.createFailed', { reason }) as string
   } finally {
     creating.value = false
   }
@@ -431,46 +511,82 @@ async function createCliente() {
           class="form-cliente"
           @submit.prevent="createCliente"
         >
-          <input
-            v-model="newCliente.empresa"
-            :placeholder="t('workspace.admin.invitar.empresaPlaceholder') as string"
-            class="campo"
-            required
-          />
-          <input
-            v-model="newCliente.contacto"
-            :placeholder="t('workspace.admin.invitar.contactoPlaceholder') as string"
-            class="campo"
-            required
-          />
-          <input
-            v-model="newCliente.correo"
-            type="email"
-            :placeholder="t('workspace.admin.invitar.correoPlaceholder') as string"
-            class="campo"
-            required
-          />
-          <input
-            v-model="newCliente.iniciales"
-            :placeholder="t('workspace.admin.invitar.inicialesPlaceholder') as string"
-            class="campo"
-            maxlength="3"
-            required
-          />
-          <input
-            v-model="newCliente.tipo"
-            :placeholder="t('workspace.admin.invitar.tipoPlaceholder') as string"
-            class="campo"
-            required
-          />
-          <input
-            v-model.number="newCliente.linea"
-            type="number"
-            min="1"
-            :placeholder="t('workspace.admin.invitar.lineaPlaceholder') as string"
-            class="campo"
-            required
-          />
+          <div class="campos-cliente">
+            <BaseInput
+              v-model="newCliente.empresa"
+              :label="t('workspace.admin.invitar.empresaPlaceholder') as string"
+              required
+            />
+            <BaseInput
+              v-model="newCliente.contacto"
+              :label="t('workspace.admin.invitar.contactoPlaceholder') as string"
+              required
+            />
+            <BaseInput
+              v-model="newCliente.correo"
+              type="email"
+              :label="t('workspace.admin.invitar.correoPlaceholder') as string"
+              :title="t('workspace.admin.invitar.correoHint') as string"
+              required
+            />
+            <BaseInput
+              v-model="newCliente.iniciales"
+              :label="t('workspace.admin.invitar.inicialesPlaceholder') as string"
+              required
+            />
+            <BaseInput
+              v-model="newCliente.tipo"
+              :label="t('workspace.admin.invitar.tipoPlaceholder') as string"
+              required
+            />
+            <BaseInput
+              :model-value="String(newCliente.linea)"
+              type="number"
+              :label="t('workspace.admin.invitar.lineaPlaceholder') as string"
+              required
+              @update:model-value="(v) => (newCliente.linea = Number(v))"
+            />
+          </div>
+          <div class="brief-admin">
+            <h2>{{ t('workspace.admin.invitar.briefSectionTitle') }}</h2>
+            <p class="suave">{{ t('workspace.admin.invitar.briefSectionHint') }}</p>
+            <section
+              v-for="stepId in BRIEF_STEP_ORDER"
+              :key="stepId"
+              class="brief-paso"
+            >
+              <h3>{{ t(`brief.steps.${stepId}.title`) }}</h3>
+              <div class="brief-campos">
+                <template
+                  v-for="field in BRIEF_STEP_FIELDS[stepId]"
+                  :key="field.id"
+                >
+                  <BaseInput
+                    v-if="field.type === 'text' || field.type === 'email' || field.type === 'tel'"
+                    :model-value="briefFieldValueText(field.id)"
+                    :type="field.type"
+                    :label="t(field.labelKey) as string"
+                    @update:model-value="(v) => setBriefField(field.id, v)"
+                  />
+                  <BaseTextarea
+                    v-else-if="field.type === 'textarea'"
+                    :model-value="briefFieldValueText(field.id)"
+                    :label="t(field.labelKey) as string"
+                    @update:model-value="(v) => setBriefField(field.id, v)"
+                  />
+                  <PillGroup
+                    v-else
+                    :model-value="briefFieldValuePills(field.id)"
+                    :legend="t(field.labelKey) as string"
+                    :options="briefOptions(field.optionsKey!)"
+                    :multi="field.type === 'pills-multi'"
+                    @update:model-value="(v) => setBriefField(field.id, v)"
+                  />
+                </template>
+              </div>
+            </section>
+          </div>
+
           <button
             type="submit"
             class="btn-chico btn-prim"
@@ -480,7 +596,8 @@ async function createCliente() {
           </button>
           <p
             v-if="createMessage"
-            class="suave"
+            class="suave mensaje"
+            :class="{ 'mensaje--error': createIsError }"
           >
             {{ createMessage }}
           </p>
@@ -580,19 +697,46 @@ td.num {
   color: var(--ws-paper);
 }
 .form-cliente {
+  /* Same tokens ClientBriefForm.vue sets on its own root — BaseInput/BaseTextarea/
+     PillGroup read --brief-fg/--brief-bg and render unstyled without them. */
+  --brief-fg: var(--ws-ink);
+  --brief-bg: var(--ws-paper);
   display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  align-items: center;
+  flex-direction: column;
+  gap: 24px;
 }
-.campo {
-  height: 36px;
-  border-radius: 8px;
-  border: 1px solid var(--ws-hairline);
-  background: transparent;
-  color: inherit;
-  font: inherit;
+.campos-cliente {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 20px 24px;
+}
+.brief-admin {
+  flex-basis: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin: 8px 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--ws-hairline);
+}
+.mensaje {
+  flex-basis: 100%;
+  margin: 0;
+}
+.mensaje--error {
+  color: var(--ws-danger, #c0392b);
+  font-weight: 600;
+}
+.brief-paso h3 {
+  margin: 0 0 12px;
   font-size: 14px;
-  padding: 0 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ws-gray);
+}
+.brief-campos {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
 }
 </style>

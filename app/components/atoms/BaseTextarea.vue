@@ -2,7 +2,7 @@
 /**
  * BaseTextarea - the Client Brief wizard's multi-line field (`.b-campo` + the mock's
  * `.brief textarea` override: boxed border instead of the input's underline). See
- * BaseInput for the sibling single-line field and the shared dark-modal rationale.
+ * BaseInput for the sibling single-line field and the shared dark-surface rationale.
  */
 defineProps<{ modelValue: string; label: string; required?: boolean }>()
 defineEmits<{ 'update:modelValue': [value: string] }>()

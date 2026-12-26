@@ -18,7 +18,8 @@ const dateClause = computed(() => {
 })
 
 function onClose() {
-  store.close()
+  store.finish()
+  navigateTo('/')
 }
 </script>
 

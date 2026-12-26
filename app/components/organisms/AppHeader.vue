@@ -20,8 +20,6 @@ const ctaRef = useTemplateRef<HTMLElement>('ctaRef')
 const ctaInnerRef = useTemplateRef<HTMLElement>('ctaInnerRef')
 useMagnetic(ctaRef, ctaInnerRef, 0.3)
 
-const briefStore = useBriefStore()
-
 // Section anchors live on the landing; from other pages (/planes) they point back
 // to it.
 const route = useRoute()
@@ -75,8 +73,8 @@ const navLinks = computed(() =>
         <a
           ref="ctaRef"
           class="pill pill--cta"
-          href="#contacto"
-          @click.prevent="briefStore.open()"
+          href="/brief"
+          @click.prevent="navigateTo('/brief')"
         >
           <span
             ref="ctaInnerRef"

@@ -1,15 +1,31 @@
 <script setup lang="ts">
 import { BRIEF_STEP_FIELDS, BRIEF_STEP_ORDER } from '~/config/briefFields'
 import type { BriefStepId } from '~/types/brief'
+import { briefNextPath, briefPrevPath } from '~/utils/briefRoute'
 
 const props = defineProps<{ step: BriefStepId }>()
 const { t } = useLocale()
 const store = useBriefStore()
 
+const stepIndex = computed(() => BRIEF_STEP_ORDER.indexOf(props.step))
+const isLast = computed(() => stepIndex.value === BRIEF_STEP_ORDER.length - 1)
 const fields = computed(() => BRIEF_STEP_FIELDS[props.step])
 const stepTitles = computed(() =>
   BRIEF_STEP_ORDER.map((id) => t(`brief.steps.${id}.title`) as string)
 )
+
+async function onSubmit() {
+  if (!store.validateStep(props.step)) return
+  // On the last step, fire the brief off (and clear the draft) before advancing to
+  // the scheduling screen; briefNextPath maps the last step -> /brief/agenda.
+  if (isLast.value) store.submit()
+  await navigateTo(briefNextPath(props.step))
+}
+
+function goBack() {
+  store.error = null
+  navigateTo(briefPrevPath(props.step))
+}
 const stepMeta = computed(
   () => t(`brief.steps.${props.step}`) as unknown as { title: string; help: string }
 )
@@ -31,12 +47,12 @@ function options(key: string) {
 <template>
   <div>
     <BriefProgress
-      :position="store.stepIndex"
+      :position="stepIndex"
       :titles="stepTitles"
     />
     <div class="b-sec-head">
       <h2>
-        <span class="b-num">0{{ store.stepIndex + 1 }}</span>
+        <span class="b-num">0{{ stepIndex + 1 }}</span>
         {{ stepMeta.title }}
       </h2>
     </div>
@@ -44,7 +60,7 @@ function options(key: string) {
     <form
       class="b-form"
       novalidate
-      @submit.prevent="store.next()"
+      @submit.prevent="onSubmit"
     >
       <div class="b-fila">
         <template
@@ -101,15 +117,15 @@ function options(key: string) {
         <button
           type="button"
           class="b-btn link"
-          @click="store.back()"
+          @click="goBack"
         >
-          {{ store.stepIndex === 0 ? t('brief.back') : t('brief.previous') }}
+          {{ stepIndex === 0 ? t('brief.back') : t('brief.previous') }}
         </button>
         <button
           type="submit"
           class="b-btn prim"
         >
-          {{ store.isLastStep ? t('brief.submit') : t('brief.next') }}
+          {{ isLast ? t('brief.submit') : t('brief.next') }}
           <span class="b-flecha">→</span>
         </button>
       </div>

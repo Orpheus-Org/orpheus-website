@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
- * Authenticated client brief — deliberately separate from BriefModal.vue/
- * useBriefStore (the public, anonymous, step-by-step wizard that posts to an
+ * Authenticated client brief — deliberately separate from the public `/brief`
+ * flow / useBriefStore (the anonymous, step-by-step wizard that posts to an
  * external webhook). Reuses the same field catalog (`briefFields.ts`) the
  * `PUT /api/brief` endpoint validates against, and the same field atoms
  * (BaseInput/BaseTextarea/PillGroup), but as one flat form with local state
@@ -27,6 +27,20 @@ async function load() {
 }
 await load()
 
+// Crash/restart-safe draft of UNSAVED keystrokes. The server (via "Guardar
+// progreso") is the real source of truth; this only bridges the gap between
+// edits and the next save. Keyed per client, cleared the moment anything
+// reaches the server (save/submit) and on logout (onLogout wipes every
+// `orpheus:portal-draft:` key). restore() runs after the server load so a local
+// draft only ever layers the latest unsaved edits on top.
+const briefDraft = useDraftPersistence<Record<string, string | string[]>>({
+  key: `orpheus:portal-draft:brief:${props.clienteId}`,
+  get: () => ({ ...answers }),
+  set: (v) => Object.assign(answers, v),
+  isEmpty: (v) => Object.values(v).every((val) => (Array.isArray(val) ? val.length === 0 : !val)),
+})
+onMounted(() => briefDraft.restore())
+
 function fieldValueText(id: string) {
   return answers[id] as string
 }
@@ -50,6 +64,8 @@ async function save(submit: boolean) {
     })
     status.value = res.data.status
     savedMessage.value = submit ? 'Brief enviado.' : 'Progreso guardado.'
+    // Now that these answers are on the server, the local draft is redundant.
+    briefDraft.clear()
   } finally {
     saving.value = false
   }

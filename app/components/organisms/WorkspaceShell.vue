@@ -11,7 +11,7 @@
  * regardless of the app's own dark-mode toggle — the mock itself has no
  * theme switch, it's one fixed look (dark sidebar, light workspace).
  */
-import logoUrl from '~/assets/images/orpheus-logo.png'
+import logoUrl from '~/assets/images/orpheus-logo-dark.png'
 import { brandConfig, serviceLines } from '~/config/brand'
 
 export interface WorkspaceNavItem {
