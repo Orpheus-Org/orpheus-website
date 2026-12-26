@@ -9,7 +9,7 @@
  * a mid gray (tinta mixed into papel) with papel tables, per the approved artifact.
  */
 import { brandConfig, serviceLines } from '~/config/brand'
-import { TARIFAS, mxn } from '~/config/tarifas'
+import { TARIFAS, mxn, type Servicio } from '~/config/tarifas'
 
 const lima = serviceLines.ia
 
@@ -23,7 +23,7 @@ const destacado = `color-mix(in srgb, ${serviceLines.ia} 22%, ${brandConfig.ligh
 /** How many "incluye" lines each membership shows here; the rest live on /planes. */
 const VER = 4
 const membresias = TARIFAS.membresias
-const servicios = TARIFAS.servicios
+const servicios: Servicio[] = TARIFAS.servicios
 const DEST = 1
 </script>
 
@@ -206,7 +206,10 @@ const DEST = 1
               <td class="inc">{{ s.incluye }}</td>
               <td class="num">
                 <span class="desde">{{ mxn(s.min) }}</span
-                ><small>{{ t('planes.hasta', { n: mxn(s.max) }) }}</small>
+                ><small
+                  >{{ t('planes.hasta', { n: mxn(s.max) })
+                  }}<template v-if="s.estimado"> · {{ t('planes.estimado') }}</template></small
+                >
               </td>
               <td>
                 <NuxtLink
@@ -219,6 +222,7 @@ const DEST = 1
             </tr>
           </tbody>
         </table>
+        <p class="caption pn-nota">{{ TARIFAS.notaOIA }}</p>
         <p class="caption pn-nota">{{ TARIFAS.notaServicios }} {{ TARIFAS.anticipoServicios }}</p>
       </div>
 

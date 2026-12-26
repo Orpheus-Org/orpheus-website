@@ -9,7 +9,7 @@
  * the default layout and reuses AppHeader/AppFooter, like index.vue.
  */
 import { brandConfig, serviceLines } from '~/config/brand'
-import { TARIFAS, mxn } from '~/config/tarifas'
+import { TARIFAS, mxn, type Servicio } from '~/config/tarifas'
 import { TERMINOS_VERSION } from '~/config/terminos'
 
 const blanco = brandConfig.light.neutral
@@ -25,7 +25,7 @@ const papelBase = brandConfig.light.base
 const destacado = `color-mix(in srgb, ${serviceLines.ia} 22%, ${brandConfig.light.neutral})`
 
 const membresias = TARIFAS.membresias
-const servicios = TARIFAS.servicios
+const servicios: Servicio[] = TARIFAS.servicios
 const DEST = 1
 
 const srvNo = TARIFAS.condiciones
@@ -298,7 +298,10 @@ onMounted(() => {
                 </td>
                 <td class="num">
                   <span class="pl-precio">{{ mxn(s.min) }}</span
-                  ><small>{{ t('planes.hasta', { n: mxn(s.max) }) }}</small>
+                  ><small
+                    >{{ t('planes.hasta', { n: mxn(s.max) })
+                    }}<template v-if="s.estimado"> · {{ t('planes.estimado') }}</template></small
+                  >
                 </td>
                 <td>
                   <button
@@ -332,6 +335,7 @@ onMounted(() => {
             </tfoot>
           </table>
         </div>
+        <p class="caption pl-nota">{{ TARIFAS.notaOIA }}</p>
         <p class="caption pl-nota">{{ TARIFAS.notaServicios }} {{ TARIFAS.anticipoServicios }}</p>
       </section>
 

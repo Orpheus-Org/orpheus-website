@@ -30,6 +30,12 @@ export interface Servicio {
   min: number
   max: number
   linea: LineKey
+  /** Required before other services (the OIA) — see `notaOIA`. */
+  obligatorio?: boolean
+  /** Fixed-price variants of one service (OIA remoto / presencial). */
+  modalidades?: Array<{ cod: string; nombre: string; precio: number; nota: string }>
+  /** The range is an estimate, not a closed price — shown with the word «estimado». */
+  estimado?: boolean
 }
 
 export const TARIFAS = {
@@ -86,12 +92,55 @@ export const TARIFAS = {
     {
       cod: 'SRV-07',
       nombre: 'Agentes de IA y asistentes conversacionales',
-      incluye: 'Diseño, configuración, fuentes autorizadas, pruebas y documentación',
+      incluye:
+        'Paquete de 2 agentes complejos o 3 simples, diseño, configuración, fuentes autorizadas, pruebas y documentación',
       min: 25000,
       max: 45000,
       linea: 'ia',
     },
+    {
+      cod: 'SRV-08',
+      nombre: 'Operational Intelligence Assessment (OIA)',
+      incluye:
+        'Levantamiento de procesos, diagramas BPMN AS-IS y TO-BE, KPIs operativos, oportunidades priorizadas y roadmap',
+      min: 6500,
+      max: 10500,
+      linea: 'estrategia',
+      obligatorio: true,
+      modalidades: [
+        { cod: 'SRV-08-R', nombre: 'OIA remoto', precio: 6500, nota: '' },
+        {
+          cod: 'SRV-08-P',
+          nombre: 'OIA presencial',
+          precio: 10500,
+          nota: 'Incluye 2 visitas dentro de Querétaro o 1 visita fuera de Querétaro. Fuera de Querétaro, transporte, hospedaje y alimentos se cobran aparte, a costo.',
+        },
+      ],
+    },
+    {
+      cod: 'SRV-09-1',
+      nombre: 'Plataforma web a la medida · nivel bajo',
+      incluye:
+        'Una sola organización, hasta 2 roles, un panel, 1 integración, diseño, pruebas, documentación y capacitación',
+      min: 40000,
+      max: 55000,
+      linea: 'desarrollo',
+      estimado: true,
+    },
+    {
+      cod: 'SRV-09-2',
+      nombre: 'Plataforma web a la medida · nivel medio',
+      incluye:
+        'Varias organizaciones con datos aislados, varias tiendas por organización, 4 roles con permisos por tienda/módulo, panel administrativo, panel de clientes, conexión inicial con Shopify, diseño, pruebas, documentación y capacitación',
+      min: 80000,
+      max: 120000,
+      linea: 'desarrollo',
+      estimado: true,
+    },
   ] satisfies Servicio[],
+  /** Shown before `notaServicios` wherever services are listed. */
+  notaOIA:
+    'El OIA es obligatorio antes de contratar CRM (SRV-04), automatización (SRV-05), agentes de IA (SRV-07) o plataformas web (SRV-09); en la membresía Commercial Growth, CRM & Automation (MEM-03) ya va incluido. Con él levantamos tus procesos y definimos qué conviene hacer primero.',
   notaServicios:
     'Estos precios presuponen un alcance acotado y una ejecución controlada. Si se requiere más de una integración, una migración compleja, múltiples canales o producción intensiva, se sube de rango o se cotiza por fases.',
   /** Shown after `notaServicios` wherever services are listed. */
@@ -153,11 +202,12 @@ export const TARIFAS = {
     {
       cod: 'MEM-03',
       nombre: 'Commercial Growth, CRM & Automation',
-      precio: 7500,
+      precio: 12500,
       resumen:
-        'Revisión comercial, embudo, indicadores, ajustes menores de automatización y reporte',
+        'OIA presencial incluido, revisión comercial, embudo, indicadores, ajustes menores de automatización y reporte',
       linea: 'automatizacion',
       incluye: [
+        'OIA presencial (Operational Intelligence Assessment) incluido al iniciar la membresía: 2 visitas dentro de Querétaro o 1 visita fuera de Querétaro; fuera de Querétaro, transporte, hospedaje y alimentos se cobran aparte, a costo.',
         '1 sesión mensual de revisión comercial de hasta 60 minutos.',
         'Monitoreo de los sistemas existentes.',
         'Revisión del funcionamiento de automatizaciones y CRM.',
@@ -205,6 +255,18 @@ export const TARIFAS = {
     [
       'Juntas de cambios',
       '$2,500 MXN por una hora de asesoría con el integrante asignado al proyecto.',
+    ],
+    [
+      'Agentes de IA',
+      'El SRV-07 incluye 2 agentes complejos o 3 simples. Los agentes adicionales se cotizan aparte.',
+    ],
+    [
+      'Plataformas web',
+      'En SRV-09-1 y SRV-09-2, los agentes de IA, el CRM, el dashboard avanzado, el hosting, las APIs y las suscripciones se cotizan por separado.',
+    ],
+    [
+      'OIA obligatorio',
+      'Antes de SRV-04, SRV-05, SRV-07 y SRV-09 se realiza el OIA (en la membresía MEM-03 ya va incluido): remoto $6,500 MXN o presencial $10,500 MXN (2 visitas dentro de Querétaro o 1 fuera; fuera de Querétaro, transporte, hospedaje y alimentos se cobran aparte, a costo).',
     ],
   ] as Array<[string, string]>,
 }
