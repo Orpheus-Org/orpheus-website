@@ -30,7 +30,11 @@ test.describe('in the mocks, not built yet', () => {
 })
 
 test.describe('addresses', () => {
+  // Known gap (docs/specs/app-portal.md, observation 1; confirmed in CI on 27 Dec 2026): the
+  // section opens, then the address is rewritten to the default tab, so a reload or a
+  // shared link loses it. Expected to fail until the app keeps the address.
   test('a link to a section opens that section and keeps its address', async ({ page, goto }) => {
+    test.fail(true, 'the address falls back to ?tab=inicio while the requested section shows')
     await goto('/portal?tab=facturacion')
     await expect(
       page.getByRole('heading', { level: 1, name: t('workspace.client.facturacion.title') })

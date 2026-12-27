@@ -1,8 +1,8 @@
 import { CHECKPOINTS, featuresFor } from '../site-map'
 import type { Rule } from '../support/audit'
-import { type AuditedScreen, defineAuditTests } from '../support/audit-suite'
+import { type AuditedScreen, defineAuditTests, openDeskWindow } from '../support/audit-suite'
 import { e2eEnv, STACK_HINT } from '../support/env'
-import { enterCheckpoint, reach } from '../support/flow'
+import { enterCheckpoint, type FlowContext, reach } from '../support/flow'
 import { t } from '../support/i18n'
 import { test } from '../support/test'
 
@@ -24,6 +24,12 @@ const NEEDS_TEXT: Rule[] = [
   t('workspace.client.aprobaciones.requestChanges'),
 ].map((name) => ({ name, role: 'button', reason: 'does nothing until its text box is filled' }))
 
+/** The team desk with the laptop's window open. */
+const deskWindow = async (ctx: FlowContext) => {
+  await enterCheckpoint(ctx, 'equipo')
+  await openDeskWindow(ctx, 'laptop')
+}
+
 const SCREENS: AuditedScreen[] = [
   {
     id: `${CHECKPOINTS.equipo.spec} (sidebar)`,
@@ -36,6 +42,9 @@ const SCREENS: AuditedScreen[] = [
       },
     ],
   },
+  // The resting desk shows neither of these two: they exist once a window is open.
+  { id: 'equipo.espacio (desk window)', enter: deskWindow, root: '.desk-pantalla' },
+  { id: 'equipo.espacio (desk dock)', enter: deskWindow, root: '.dk-dock' },
   ...featuresFor('equipo')
     .filter((feature) => feature.navId || feature.from === 'preview')
     .filter((feature) => feature.id !== 'preview.volver')

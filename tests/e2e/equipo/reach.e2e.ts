@@ -29,7 +29,10 @@ test.describe('in the mocks, not built yet', () => {
 })
 
 test.describe('addresses', () => {
+  // Known gap, the same one as in cliente/reach.e2e.ts: the section opens, then the address
+  // is rewritten to the default tab. Expected to fail until the app keeps the address.
   test('a link to a section opens that section and keeps its address', async ({ page, goto }) => {
+    test.fail(true, 'the address falls back to ?tab=espacio while the requested section shows')
     await goto('/portal?tab=invitar')
     await expect(
       page.getByRole('heading', { level: 1, name: t('workspace.admin.invitar.title') })

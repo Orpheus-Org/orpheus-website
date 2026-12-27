@@ -140,12 +140,18 @@ fails type-checking. The app carries no `data-testid` attributes for this suite.
 
 Tests tagged `@audit` do two things on each screen.
 
-**Controls.** Every button, tab, summary and anchor without a real destination is clicked, one at
-a time. A click passes if anything a user could notice follows: the page, the address, the scroll
-position, stored state or focus changes, or a request, a new tab, a download, a file chooser or a
-browser dialog is caused. A control with none of these is reported as dead. While the audit runs,
-every request that would write (anything but GET) is answered with a 503 by the suite, so "aprobar"
-or "invitar cliente" can be clicked without changing data or sending e-mail.
+**Controls.** Every button, tab, summary and anchor without a real destination that is on screen
+is clicked, one at a time. A click passes if anything a user could notice follows: the page, the
+address, the scroll position, stored state or focus changes, or a request, a new tab, a download, a
+file chooser or a browser dialog is caused. A control with none of these is reported as dead. After
+a click that changed something the screen is entered again, with `localStorage` and
+`sessionStorage` put back as they were, so every control is judged on the same screen. While the
+audit runs, every request that would write (anything but GET) is answered with a 503 by the suite,
+so "aprobar" or "invitar cliente" can be clicked without changing data or sending e-mail.
+
+Only what is on screen in that state is judged: a control that is transparent, cut off by its
+container or not taking pointer events is left out. What appears after an interaction (a dialog, a
+desk window and its dock) is audited as a screen of its own, with an `enter` that opens it.
 
 **Links.** Every `<a href>` has to point at a page that answers, a file that exists, or an anchor
 that is on the target page.

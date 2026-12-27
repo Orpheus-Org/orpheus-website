@@ -1,7 +1,7 @@
 import { CHECKPOINTS, featuresFor } from '../site-map'
-import { type AuditedScreen, defineAuditTests } from '../support/audit-suite'
+import { type AuditedScreen, defineAuditTests, openDeskWindow } from '../support/audit-suite'
 import { e2eEnv, STACK_HINT } from '../support/env'
-import { enterCheckpoint, reach } from '../support/flow'
+import { enterCheckpoint, type FlowContext, reach } from '../support/flow'
 import { t } from '../support/i18n'
 import { test } from '../support/test'
 
@@ -13,6 +13,12 @@ import { test } from '../support/test'
  */
 
 test.skip(!e2eEnv.hasStack, STACK_HINT)
+
+/** The client desk with the laptop's window open. */
+const deskWindow = async (ctx: FlowContext) => {
+  await enterCheckpoint(ctx, 'cliente')
+  await openDeskWindow(ctx, 'laptop')
+}
 
 const SCREENS: AuditedScreen[] = [
   {
@@ -26,6 +32,9 @@ const SCREENS: AuditedScreen[] = [
       },
     ],
   },
+  // The resting desk shows neither of these two: they exist once a window is open.
+  { id: 'cliente.inicio (desk window)', enter: deskWindow, root: '.desk-pantalla' },
+  { id: 'cliente.inicio (desk dock)', enter: deskWindow, root: '.dk-dock' },
   ...featuresFor('cliente')
     .filter((feature) => feature.navId)
     .map(

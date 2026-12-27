@@ -2,6 +2,16 @@ import { auditControls, auditLinks, describeControl, type Rule } from './audit'
 import type { FlowContext } from './flow'
 import { expect, test } from './test'
 
+/**
+ * Opens a window of the desk scene, for auditing what is only on screen while one is open:
+ * the window's own buttons and the dock. `object` is the id of a desk object.
+ */
+export const openDeskWindow = async ({ page }: FlowContext, object: string): Promise<void> => {
+  await page.locator(`[data-atajo="${object}"]`).click()
+  await expect(page.locator('.desk-pantalla'), 'the desk window').toBeVisible()
+  await expect(page.locator('.dk-dock .dk-app').first(), 'the dock').toBeInViewport()
+}
+
 /** A screen to audit: how to get onto it, and what is known about it. */
 export interface AuditedScreen {
   id: string

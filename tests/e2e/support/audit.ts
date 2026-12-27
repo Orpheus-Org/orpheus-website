@@ -124,12 +124,35 @@ export async function listControls(page: Page, root = 'body'): Promise<ControlIn
         }
         return parts.join(' > ')
       }
+      // Visible means a person could point at it: it has a box, nothing up the tree makes
+      // it transparent or cuts it off, and it takes pointer events. A dock parked outside
+      // a clipped stage, or a panel faded to zero, is not on the screen in this state.
       const visible = (el: Element): boolean => {
+        let left = -Infinity
+        let top = -Infinity
+        let right = Infinity
+        let bottom = Infinity
+        const clip = (rect: DOMRect) => {
+          left = Math.max(left, rect.left)
+          top = Math.max(top, rect.top)
+          right = Math.min(right, rect.right)
+          bottom = Math.min(bottom, rect.bottom)
+        }
         const rect = el.getBoundingClientRect()
         if (rect.width === 0 || rect.height === 0) return false
+        clip(rect)
         const style = getComputedStyle(el)
         if (style.visibility === 'hidden' || style.display === 'none') return false
-        return !el.closest('[hidden], [inert], [aria-hidden="true"]')
+        if (style.pointerEvents === 'none') return false
+        if (el.closest('[hidden], [inert], [aria-hidden="true"]')) return false
+        for (let node: Element | null = el; node; node = node.parentElement) {
+          const css = getComputedStyle(node)
+          if (css.opacity === '0') return false
+          if (node !== el && /hidden|clip/.test(`${css.overflowX} ${css.overflowY}`)) {
+            clip(node.getBoundingClientRect())
+          }
+        }
+        return right - left > 1 && bottom - top > 1
       }
 
       return Array.from(scope.querySelectorAll(selector))
@@ -328,6 +351,42 @@ function changedKeys(a: Fingerprint, b: Fingerprint): (keyof Fingerprint)[] {
   return FINGERPRINT_KEYS.filter((key) => a[key] !== b[key])
 }
 
+/* ------------------------------------------------------------- remembered state */
+
+/** What the page keeps in the browser between visits. */
+interface StoredState {
+  origin: string
+  local: [string, string][]
+  session: [string, string][]
+}
+
+async function readStored(page: Page): Promise<StoredState> {
+  return page.evaluate(() => {
+    const entries = (s: Storage) =>
+      Object.keys(s)
+        .sort()
+        .map((key): [string, string] => [key, s.getItem(key) ?? ''])
+    return {
+      origin: location.origin,
+      local: entries(localStorage),
+      session: entries(sessionStorage),
+    }
+  })
+}
+
+async function writeStored(page: Page, state: StoredState): Promise<void> {
+  await page.evaluate((wanted) => {
+    if (location.origin !== wanted.origin) return
+    localStorage.clear()
+    for (const [key, value] of wanted.local) localStorage.setItem(key, value)
+    sessionStorage.clear()
+    for (const [key, value] of wanted.session) sessionStorage.setItem(key, value)
+  }, state)
+}
+
+const sameStored = (a: StoredState, b: StoredState) =>
+  JSON.stringify([a.local, a.session]) === JSON.stringify([b.local, b.session])
+
 /* ------------------------------------------------------------- request shield */
 
 export interface BlockedRequest {
@@ -380,6 +439,18 @@ export async function blockMutations(page: Page): Promise<BlockedRequest[]> {
 /* ------------------------------------------------------------------ click probe */
 
 /** Clicks `control` and reports whether anything observable happened. */
+/** Playwright's first line says only "timeout"; the reason is further down its call log. */
+function whyNotClicked(message: string): string {
+  const lines = message.split('\n').map((line) => line.replace(/^\s*-\s*/, '').trim())
+  const reasons = lines.filter((line) =>
+    /intercepts pointer events|not visible|not stable|not enabled|outside of the viewport|waiting for locator/.test(
+      line
+    )
+  )
+  const why = [...new Set(reasons)].slice(-2).join('; ')
+  return `${lines[0] ?? message}${why ? ` (${why})` : ''}`.slice(0, 300)
+}
+
 export async function probe(
   page: Page,
   control: ControlInfo,
@@ -430,7 +501,7 @@ export async function probe(
     await page.waitForTimeout(settleMs)
     await page.waitForLoadState('domcontentloaded').catch(() => {})
   } catch (e) {
-    error = e instanceof Error ? (e.message.split('\n')[0] ?? e.message) : String(e)
+    error = e instanceof Error ? whyNotClicked(e.message) : String(e)
   } finally {
     page.off('request', onRequest)
     page.off('popup', onPopup)
@@ -523,6 +594,19 @@ export async function auditControls(page: Page, options: AuditOptions): Promise<
     )
   }
 
+  // A click may be remembered by the page (a hidden panel, a saved draft). Every control
+  // has to be judged on the screen as it first was, so what the browser stores is put
+  // back before the screen is entered again.
+  const stored = await readStored(page)
+  const reenter = async () => {
+    await writeStored(page, stored).catch(() => {})
+    await enter()
+    if (!sameStored(await readStored(page), stored)) {
+      await writeStored(page, stored)
+      await enter()
+    }
+  }
+
   const controls = await listControls(page, root)
   const report: AuditReport = {
     controls,
@@ -550,7 +634,7 @@ export async function auditControls(page: Page, options: AuditOptions): Promise<
       continue
     }
     if (dirty) {
-      await enter()
+      await reenter()
       dirty = false
     }
     const blockedBefore = blocked.length
