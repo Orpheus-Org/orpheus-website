@@ -18,6 +18,30 @@ export default defineApiHandler(async (event) => {
   requireClienteAccess(profile, clienteId)
 
   const rows = await useDatabase().select().from(tasks).where(eq(tasks.clienteId, clienteId))
+  if (profile.role === 'equipo') return rows
+  // A client sees its own tasks in full. Team tasks reach it only as an anonymous progress
+  // signal (no title, detail, assignee, priority or internal workflow state), so the portal
+  // can show overall progress without exposing how the team organizes its work.
   // Internal-only team tasks (tareas.visible === false in the mock) never reach a client.
-  return profile.role === 'equipo' ? rows : rows.filter((task) => !task.internalOnly)
+  return rows
+    .filter((task) => !task.internalOnly)
+    .map((task) =>
+      task.owner === 'cliente'
+        ? task
+        : {
+            id: task.id,
+            clienteId: task.clienteId,
+            owner: task.owner,
+            title: '',
+            detail: null,
+            points: 0,
+            dueDate: null,
+            linea: null,
+            assignedTo: null,
+            status: task.status === 'done' ? ('done' as const) : ('in_progress' as const),
+            priority: 'medium' as const,
+            internalOnly: false,
+            createdAt: task.createdAt,
+          }
+    )
 })
