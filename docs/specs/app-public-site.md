@@ -1155,27 +1155,45 @@ Routes with no inbound link
    footer's "volver arriba" (`AppFooter.vue:79-87`, `href="#portada"`) points at an id that does
    not exist.
 
-Dead, leftover or placeholder controls 2. `app/pages/planes.vue:384` renders `<BriefModal />`, but no `BriefModal` component exists in
-`app/components/` (`BriefShell.vue:7` says it was replaced). Vue will warn "Failed to resolve
-component" and emit an empty unknown element (inferred). Dead leftover. 3. "POR DEFINIR" in the live UI: checkout step 2 shows the chip "POR DEFINIR: CLABE de Orpheus
-Studio" in place of the bank account (`PlanCheckout.vue:511`, es.json:1807), so the only enabled
-payment method (SPEI) cannot actually be paid. "Pago en línea" is permanently disabled while
-`planesPagoUrl` is empty (`PlanCheckout.vue:482-494`, `nuxt.config.ts:84`). 4. With `planesWebhookUrl` empty (the default, `nuxt.config.ts:85`) "ya transferí" sends nothing
-and stores nothing (`PlanCheckout.vue:232-245`), yet step 3 tells the visitor "El equipo te
-contactará en {correo}…". The contracting request is silently lost. 5. **No order guards in the brief.** `app/pages/brief/[step].vue:7-10` validates only the slug;
-`agenda.vue` and `gracias.vue` have no guard; `app/middleware/` does not exist. Opening
-`/brief/inversion` directly and pressing "enviar y elegir horario" passes validation
-(`brief.ts:71-75`) and POSTs `brief_enviado` with empty name, company and contact.
-`/brief/agenda` and `/brief/gracias` render with an empty store. 6. **The brief webhook defaults to the live Make hook** (`nuxt.config.ts:75-77`), while the doc
-comment in `app/utils/clientBrief.ts:250-252` still says no webhook "is the current default".
-Any test or local run that completes the brief posts to production unless stubbed. 7. `/brief/gracias`: "abrir Google Calendar otra vez" is an `<a>` with no `href` and no
-`aria-disabled` whenever no slot is in memory (direct visit, reload)
-(`BriefThanks.vue:34-41`). On `/brief/agenda` the disabled "agendar en Google Calendar" is also
-an `<a>` without `href` (87-96), so it has no link role until a slot is chosen. 8. Carousel dots are `<i>` elements with `@click` inside `aria-hidden="true"` containers
-(`CaseStudyCard.vue:352-362`, `ProduccionShowcase.vue:156-166`): mouse-only, no role or name. 9. `TARIFAS.servicios` SRV-08 defines `obligatorio: true` and two `modalidades` (OIA remoto $6,500,
-OIA presencial $10,500, `tarifas.ts:109-118`), but nothing renders or enforces them: the
-checkout always charges 50 % of `min` and never asks for the modality
-(`PlanCheckout.vue:79-91,121-123`). `docs/portal-master-plan.md:42-44` lists this as a known gap. 10. The error page is English template copy ("Page not found", "Go Home", `app/error.vue:17-33`).
+Dead, leftover or placeholder controls
+
+2. `app/pages/planes.vue:384` renders `<BriefModal />`, but no `BriefModal` component exists in
+   `app/components/` (`BriefShell.vue:7` says it was replaced). Vue will warn "Failed to resolve
+   component" and emit an empty unknown element (inferred). Dead leftover.
+
+3. "POR DEFINIR" in the live UI: checkout step 2 shows the chip "POR DEFINIR: CLABE de Orpheus
+   Studio" in place of the bank account (`PlanCheckout.vue:511`, es.json:1807), so the only enabled
+   payment method (SPEI) cannot actually be paid. "Pago en línea" is permanently disabled while
+   `planesPagoUrl` is empty (`PlanCheckout.vue:482-494`, `nuxt.config.ts:84`).
+
+4. With `planesWebhookUrl` empty (the default, `nuxt.config.ts:85`) "ya transferí" sends nothing
+   and stores nothing (`PlanCheckout.vue:232-245`), yet step 3 tells the visitor "El equipo te
+   contactará en {correo}…". The contracting request is silently lost.
+
+5. **No order guards in the brief.** `app/pages/brief/[step].vue:7-10` validates only the slug;
+   `agenda.vue` and `gracias.vue` have no guard; `app/middleware/` does not exist. Opening
+   `/brief/inversion` directly and pressing "enviar y elegir horario" passes validation
+   (`brief.ts:71-75`) and POSTs `brief_enviado` with empty name, company and contact.
+   `/brief/agenda` and `/brief/gracias` render with an empty store.
+
+6. **The brief webhook defaults to the live Make hook** (`nuxt.config.ts:75-77`), while the doc
+   comment in `app/utils/clientBrief.ts:250-252` still says no webhook "is the current default".
+   Any test or local run that completes the brief posts to production unless stubbed.
+
+7. `/brief/gracias`: "abrir Google Calendar otra vez" is an `<a>` with no `href` and no
+   `aria-disabled` whenever no slot is in memory (direct visit, reload)
+   (`BriefThanks.vue:34-41`). On `/brief/agenda` the disabled "agendar en Google Calendar" is also
+   an `<a>` without `href` (87-96), so it has no link role until a slot is chosen.
+
+8. Carousel dots are `<i>` elements with `@click` inside `aria-hidden="true"` containers
+   (`CaseStudyCard.vue:352-362`, `ProduccionShowcase.vue:156-166`): mouse-only, no role or name.
+
+9. `TARIFAS.servicios` SRV-08 defines `obligatorio: true` and two `modalidades` (OIA remoto $6,500,
+   OIA presencial $10,500, `tarifas.ts:109-118`), but nothing renders or enforces them: the
+   checkout always charges 50 % of `min` and never asks for the modality
+   (`PlanCheckout.vue:79-91,121-123`). `docs/portal-master-plan.md:42-44` lists this as a known gap.
+
+10. The error page is English template copy ("Page not found", "Go Home", `app/error.vue:17-33`).
 
 Checked and found clean in the in-scope files: no `href="#"` (the only two are in
 `WorkspaceShell.vue:96,121`, portal scope); no `TODO` / `FIXME` comment; no `<button>` without a
@@ -1185,37 +1203,65 @@ handler or an enclosing form; every in-page anchor resolves to an existing id ex
 at `CaseStudyCard.vue:390-393`, `ProjectCard.vue:89-92`, `DisciplinaList.vue:21-24`,
 `PersonaCard.vue:118-121,131-134` only fire for data that is not present).
 
-Navigation and reachability 11. Below 861 px the header `<nav>` is hidden with no replacement (`AppHeader.vue:133-137`). On a
-phone the six section links do not exist; sections are reachable only by scrolling, and
-`/planes` only through the `#planes` section links or the footer. 12. Hero deck cards 05 to 08 (`#proy-dopme`, `#proy-ticketsaver`, `#proy-candylabs`,
-`#proy-trainon`) start at `opacity: 0` (`HeroPortada.vue:621-642`, `--ad` = index from lines
-63-72) and are revealed only by the scroll-pinned rotation. Under `prefers-reduced-motion:
-    reduce` there is no rotation (`useHeroDeck.ts:52-56`), so these four links stay invisible
-(inferred from the CSS; verify in a browser). Related: cross-page links to `/#section` land on
-a page whose layout grows by about 3.8 viewport heights once the two pins mount
-(`useHeroDeck.ts:92`, `useIsotypeTransition.ts:41`); whether the target is still in view is
-unclear from the code. 13. The header nav item "planes" goes to the landing section, never to `/planes`
-(`AppHeader.vue:32`); from `/planes` it navigates away to `/#planes`.
+Navigation and reachability
 
-Suspected bugs and inconsistencies 14. Checkout data survives across plans: reopening the dialog for another plan keeps every field
-and the "Leí qué incluye y qué no incluye el plan" checkbox checked, because the `watch` resets
-only `paso`, `error` and `metodo` (`PlanCheckout.vue:99-114,134-143`). 15. Checkout "regresar" sets `paso = 1` without clearing `error` (`PlanCheckout.vue:582`), so a
-step-2 error ("Para continuar acepta los Términos y condiciones.") shows under the step-1 form. 16. Checkout treats any HTTP response from the plan webhook as success (`enviado = true` after
-`await fetch`, no `res.ok` check, `PlanCheckout.vue:234-240`). The online-payment branch
-redirects without sending `plan.contratado` and without passing plan, amount or reference to
-the gateway (194-197). 17. `/planes` document title is "Planes · Orpheus Studio - Orpheus Studio": the page sets
-`` `${t('planes.senal.label')} · ${brandConfig.name}` `` (`planes.vue:21`) and `app.vue:7`
-appends the brand again. 18. `brief_enviado` is re-sent every time the last step is submitted (`BriefStepForm.vue:21`), so
-"← revisar brief" followed by "enviar y elegir horario" produces a duplicate event. 19. `toSubmissionPayload` builds `cita` with UTC getters (`iso()`, `clientBrief.ts:55-57`) but
-`cita_inicio` / `cita_fin` with local-time getters (204-206). The dates are noon UTC, so the
-two disagree only in browsers at UTC+12 or beyond. 20. The checkout reference removes only the first hyphen of the code
-(`plan.cod.replace('-', '')`, `PlanCheckout.vue:180`): "OS-MEM02-…" but "OS-SRV09-1-…". 21. `brief.respuestas.whatsapp` has no format validation while the checkout's WhatsApp requires 10
-digits (`clientBrief.ts:183-188` vs `PlanCheckout.vue:164-167`). 22. Unused copy keys: `brief.eyebrow`, `brief.schedule.thanks`, `footer.placeholder`, `common.*`
-(no reference in `app/` outside comments).
+11. Below 861 px the header `<nav>` is hidden with no replacement (`AppHeader.vue:133-137`). On a
+    phone the six section links do not exist; sections are reachable only by scrolling, and
+    `/planes` only through the `#planes` section links or the footer.
 
-Locator hazards (not bugs) 23. Same accessible name twice on one page: "agenda tu diagnóstico" (header and `#contacto`),
-"acceso clientes" (header and footer), "planes" (header nav and footer), "+ 3 más y qué no
-incluye" (MEM-01 and MEM-03), "contratar" (ten service rows on `/planes`), region "Servicios"
-(section and its scroller on `/planes`), "volver al sitio" (brief × and checkout step 3, on
-different pages). 24. Brief and checkout input ids come from `useId()` / implicit labels; there are no `data-testid`
-attributes anywhere in the public pages. Locate by label, role and the section ids listed above.
+12. Hero deck cards 05 to 08 (`#proy-dopme`, `#proy-ticketsaver`, `#proy-candylabs`,
+    `#proy-trainon`) start at `opacity: 0` (`HeroPortada.vue:621-642`, `--ad` = index from lines
+    63-72) and are revealed only by the scroll-pinned rotation. Under `prefers-reduced-motion:
+reduce` there is no rotation (`useHeroDeck.ts:52-56`), so these four links stay invisible
+    (inferred from the CSS; verify in a browser). Related: cross-page links to `/#section` land on
+    a page whose layout grows by about 3.8 viewport heights once the two pins mount
+    (`useHeroDeck.ts:92`, `useIsotypeTransition.ts:41`); whether the target is still in view is
+    unclear from the code.
+
+13. The header nav item "planes" goes to the landing section, never to `/planes`
+    (`AppHeader.vue:32`); from `/planes` it navigates away to `/#planes`.
+
+Suspected bugs and inconsistencies
+
+14. Checkout data survives across plans: reopening the dialog for another plan keeps every field
+    and the "Leí qué incluye y qué no incluye el plan" checkbox checked, because the `watch` resets
+    only `paso`, `error` and `metodo` (`PlanCheckout.vue:99-114,134-143`).
+
+15. Checkout "regresar" sets `paso = 1` without clearing `error` (`PlanCheckout.vue:582`), so a
+    step-2 error ("Para continuar acepta los Términos y condiciones.") shows under the step-1 form.
+
+16. Checkout treats any HTTP response from the plan webhook as success (`enviado = true` after
+    `await fetch`, no `res.ok` check, `PlanCheckout.vue:234-240`). The online-payment branch
+    redirects without sending `plan.contratado` and without passing plan, amount or reference to
+    the gateway (194-197).
+
+17. `/planes` document title is "Planes · Orpheus Studio - Orpheus Studio": the page sets
+    `` `${t('planes.senal.label')} · ${brandConfig.name}` `` (`planes.vue:21`) and `app.vue:7`
+    appends the brand again.
+
+18. `brief_enviado` is re-sent every time the last step is submitted (`BriefStepForm.vue:21`), so
+    "← revisar brief" followed by "enviar y elegir horario" produces a duplicate event.
+
+19. `toSubmissionPayload` builds `cita` with UTC getters (`iso()`, `clientBrief.ts:55-57`) but
+    `cita_inicio` / `cita_fin` with local-time getters (204-206). The dates are noon UTC, so the
+    two disagree only in browsers at UTC+12 or beyond.
+
+20. The checkout reference removes only the first hyphen of the code
+    (`plan.cod.replace('-', '')`, `PlanCheckout.vue:180`): "OS-MEM02-…" but "OS-SRV09-1-…".
+
+21. `brief.respuestas.whatsapp` has no format validation while the checkout's WhatsApp requires 10
+    digits (`clientBrief.ts:183-188` vs `PlanCheckout.vue:164-167`).
+
+22. Unused copy keys: `brief.eyebrow`, `brief.schedule.thanks`, `footer.placeholder`, `common.*`
+    (no reference in `app/` outside comments).
+
+Locator hazards (not bugs)
+
+23. Same accessible name twice on one page: "agenda tu diagnóstico" (header and `#contacto`),
+    "acceso clientes" (header and footer), "planes" (header nav and footer), "+ 3 más y qué no
+    incluye" (MEM-01 and MEM-03), "contratar" (ten service rows on `/planes`), region "Servicios"
+    (section and its scroller on `/planes`), "volver al sitio" (brief × and checkout step 3, on
+    different pages).
+
+24. Brief and checkout input ids come from `useId()` / implicit labels; there are no `data-testid`
+    attributes anywhere in the public pages. Locate by label, role and the section ids listed above.
