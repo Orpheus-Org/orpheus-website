@@ -13,7 +13,7 @@ conventions, `app/config/brand.ts` for Orpheus's actual brand values.
 - **Drizzle ORM** for type-safe PostgreSQL
 - **Vitest** for testing
 - **Zod** for runtime validation
-- **ESLint + Prettier** with auto-formatting
+- **Biome** for linting, formatting and import sorting
 
 ## Quick Start
 
@@ -131,8 +131,8 @@ yarn test --watch
 | `yarn dev`        | Start dev server     |
 | `yarn build`      | Build for production |
 | `yarn test`       | Run tests            |
-| `yarn lint`       | Run ESLint           |
-| `yarn format`     | Format with Prettier |
+| `yarn lint`       | Lint with Biome      |
+| `yarn format`     | Format with Biome    |
 | `yarn type-check` | TypeScript check     |
 | `yarn db:studio`  | Open Drizzle Studio  |
 

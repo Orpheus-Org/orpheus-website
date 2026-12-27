@@ -10,7 +10,7 @@ export default defineNuxtConfig({
 
   devtools: { enabled: true },
 
-  modules: ['@nuxt/eslint', '@pinia/nuxt', '@nuxt/devtools', 'nuxt-i18n-micro', '@nuxtjs/supabase'],
+  modules: ['@pinia/nuxt', '@nuxt/devtools', 'nuxt-i18n-micro', '@nuxtjs/supabase'],
 
   // Spanish-only for now (all real site copy is Spanish per orpheus-mocks); schema +
   // composable are already locale-ready (see app/types/locale.ts, useLocale.ts) so
@@ -134,11 +134,5 @@ export default defineNuxtConfig({
     // clean install). `yarn type-check` (nuxt typecheck) is the real gate and
     // runs clean; this overlay is DX-only, so it's off rather than chased.
     typeCheck: false,
-  },
-
-  eslint: {
-    config: {
-      standalone: false,
-    },
   },
 })
