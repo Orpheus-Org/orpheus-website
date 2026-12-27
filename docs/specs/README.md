@@ -7,8 +7,8 @@ Specs of every screen and control, written from two sources:
   target the app is being built towards (see `docs/portal-master-plan.md`).
 - **`app-*.md`** describe what the Nuxt app in this repo does today.
 
-`user-flows.md` joins the two into user flows per role, and `tests/e2e/` turns those flows into
-browser tests. When a screen or control changes, change its spec, then the flow, then the test.
+`user-flows.md` joins the two into user flows per role, and `tests/e2e/` and `tests/e2e-live/`
+turn those flows into browser tests. When a screen or control changes, change its spec, then the flow, then the test.
 
 ## Files
 

@@ -11,21 +11,32 @@ Browser tests that answer three questions about the site and the portal:
 The flows come from `docs/specs/user-flows.md`, which in turn comes from the screen specs in
 `docs/specs/`. Unit and API tests stay in Vitest (`tests/*.test.ts`); nothing here replaces them.
 
+The tests are in two folders, because half of them need a backend and half do not:
+
+- **`tests/e2e/`** (this folder) needs no secrets and no database: the site map checked against
+  the code, and the public site in a browser with every outside request answered by the suite. CI
+  runs it on every pull request.
+- **`tests/e2e-live/`** signs in through the real login form and reads and writes a real Supabase
+  stack: the client portal, the team console, sign-out. CI does not run it. `yarn test:e2e:live`
+  runs it on a machine with Docker, against a stack it starts for the purpose.
+
+Both halves share the site map, the helpers in `support/` and everything this document describes.
+
 ## Running
 
 ```bash
 yarn test:e2e:install     # once per machine: Chromium and its system libraries
 yarn test:e2e:contract    # no browser, no server: the site map against the code (seconds)
 yarn test:e2e:public      # signed-out visitor; builds and starts the app first
-yarn test:e2e:portal      # client portal, team console, sign-out (needs the Supabase stack)
-yarn test:e2e             # everything
-yarn test:e2e:types       # type-check the suite (nuxt typecheck does not cover tests/)
+yarn test:e2e             # the two above: what CI runs
+yarn test:e2e:live        # the signed-in half, against its own Supabase stack (see below)
+yarn test:e2e:types       # type-check both suites (nuxt typecheck does not cover tests/)
 ```
 
 Useful flags, all standard Playwright: `--grep @audit` (only the dead-control and link audits),
 `--grep-invert @audit` (everything else, a faster pass), `--ui`, `--headed`, `--debug`,
 `-g "<part of a test title>"`. After a failed run, `yarn playwright show-report tests/e2e/.report`
-opens the report with traces and screenshots.
+(or `tests/e2e-live/.report`) opens the report with traces and screenshots.
 
 Use Node 22 or newer: on Node 20 the built server answers 500 on every route, because the Supabase
 client needs a global `WebSocket`.
@@ -33,65 +44,91 @@ client needs a global `WebSocket`.
 By default Playwright builds the app (`yarn build`) and starts the production server on port 3100.
 Environment variables change that:
 
-| Variable                                              | Effect                                                                                                                                 |
-| ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `E2E_BASE_URL`                                        | Test an app that is already running (a dev server, a preview deployment). Nothing is built or started.                                 |
-| `E2E_SKIP_BUILD=1`                                    | Start the existing `.output/` without rebuilding.                                                                                      |
-| `E2E_NO_SERVER=1`                                     | Start nothing. Only the `contract` project works this way.                                                                             |
-| `E2E_PORT`                                            | Port for the self-started server (default 3100).                                                                                       |
-| `E2E_ALLOW_ORIGINS`                                   | Comma-separated extra origins the browser may really reach. Every other cross-origin request is answered by the suite.                 |
-| `E2E_STRICT_CONSOLE=1`                                | Also fail a test on any `console.error`. Uncaught exceptions always fail it; console errors are otherwise only attached to the report. |
-| `E2E_UPDATE_DOCS=1`                                   | With `yarn test:e2e:contract`: rewrite the generated index in `docs/specs/user-flows.md`.                                              |
-| `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `DATABASE_URL` | The Supabase test stack. Without all three, the signed-in projects skip themselves and say why.                                        |
+| Variable               | Effect                                                                                                                                 |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `E2E_BASE_URL`         | Test an app that is already running (a dev server, a preview deployment). Nothing is built or started.                                 |
+| `E2E_SKIP_BUILD=1`     | Start the existing `.output/` without rebuilding.                                                                                      |
+| `E2E_NO_SERVER=1`      | Start nothing. Only the `contract` project works this way.                                                                             |
+| `E2E_PORT`             | Port for the self-started server (default 3100).                                                                                       |
+| `E2E_CHANNEL=chrome`   | Drive the Google Chrome installed on the machine instead of Playwright's Chromium. Then `yarn test:e2e:install` is not needed.         |
+| `E2E_ALLOW_ORIGINS`    | Comma-separated extra origins the browser may really reach. Every other cross-origin request is answered by the suite.                 |
+| `E2E_STRICT_CONSOLE=1` | Also fail a test on any `console.error`. Uncaught exceptions always fail it; console errors are otherwise only attached to the report. |
+| `E2E_UPDATE_DOCS=1`    | With `yarn test:e2e:contract`: rewrite the generated index in `docs/specs/user-flows.md`.                                              |
+
+### The live half
+
+`yarn test:e2e:live` runs `tests/e2e-live/run.sh`, which:
+
+1. starts a Supabase stack named `orpheus-website-e2e` on ports 5632x (`E2E_STACK_PORTS` changes
+   the prefix), separate from the stack you develop against, so the seed never touches your data;
+2. applies the migrations and `server/database/storage-setup.sql` to it;
+3. builds the app against it and runs Playwright with `playwright.live.config.ts`, passing any
+   flags along (`yarn test:e2e:live --project=equipo -g "invitar"`).
+
+It needs Docker and the Supabase CLI. The stack stays up between runs; `yarn test:e2e:live --stop`
+stops it and deletes its data. The browser runs headless, so this works over SSH.
+
+To run against a stack of your own choosing instead, export `SUPABASE_URL`, `SUPABASE_KEY`,
+`SUPABASE_SECRET_KEY` and `DATABASE_URL` and call
+`yarn playwright test -c playwright.live.config.ts`. Without those four the live config stops with
+a message; it does not skip.
 
 On the Orpheus machines the app is built and run on `pathos-workstation`, as the workspace
-`CLAUDE.md` describes: start the Supabase stack there, export the same variables the Vitest suite
-uses, and run the commands above from a worktree of your own.
+`CLAUDE.md` describes: run `E2E_CHANNEL=chrome yarn test:e2e:live` there, from a worktree of your
+own.
 
 ## Projects
 
-| Project    | Who                 | Needs                    | What it covers                                                                                  |
-| ---------- | ------------------- | ------------------------ | ----------------------------------------------------------------------------------------------- |
-| `contract` | nobody (no browser) | nothing                  | The site map against `app/pages/`, the sidebar config, the brief steps and the flows document.  |
-| `public`   | signed-out visitor  | the app                  | Landing, `/planes` and its checkout, the brief, the login and activation screens, orphan crawl. |
-| `setup`    |                     | the app + Supabase stack | Seeds the test accounts, signs in once per role through the login form, saves the session.      |
-| `cliente`  | a client contact    | `setup`                  | Portal sections by sidebar and by desk, what each section lets a client do, deep links.         |
-| `equipo`   | a team member       | `setup`                  | Console sections, the invite form, the preview of a client's portal.                            |
-| `sesion`   | throwaway accounts  | the app + Supabase stack | Sign-out. Separate because signing out ends every session of that user.                         |
+| Suite | Project    | Who                 | Needs               | What it covers                                                                                  |
+| ----- | ---------- | ------------------- | ------------------- | ----------------------------------------------------------------------------------------------- |
+| CI    | `contract` | nobody (no browser) | nothing             | The site map against `app/pages/`, the sidebar config, the brief steps and the flows document.  |
+| CI    | `public`   | signed-out visitor  | the app             | Landing, `/planes` and its checkout, the brief, the login and activation screens, orphan crawl. |
+| live  | `acceso`   | signed-out visitor  | the app + the stack | What the login form says when the auth server turns the credentials down.                       |
+| live  | `setup`    |                     | the app + the stack | Seeds the test accounts, signs in once per role through the login form, saves the session.      |
+| live  | `cliente`  | a client contact    | `setup`             | Portal sections by sidebar and by desk, what each section lets a client do, deep links.         |
+| live  | `equipo`   | a team member       | `setup`             | Console sections, the invite form, the preview of a client's portal.                            |
+| live  | `sesion`   | throwaway accounts  | the app + the stack | Sign-out. Separate because signing out ends every session of that user.                         |
 
 ## In CI
 
 `.github/workflows/e2e.yaml` runs on every pull request and on `main`:
 
-- **Site map contract:** type-checks the suite and runs the `contract` project. Seconds.
+- **Site map contract:** type-checks both suites and runs the `contract` project. Seconds.
 - **Public site:** builds the app with no secrets and no database, and runs the `public` project.
-- **Portal:** starts a Supabase stack inside the job (`supabase start`), applies the migrations and
-  `storage-setup.sql`, builds the app against it and runs `cliente`, `equipo` and `sesion`. The
-  stack is gone when the job ends.
+  Its HTML report is uploaded as the artifact `e2e-report-public`, with a trace and a screenshot
+  for every failed test.
 
-Each browser job uploads its HTML report as an artifact (`e2e-report-public`,
-`e2e-report-portal`), with a trace and a screenshot for every failed test.
+The live half is not run there. The contract job still fails when the portal's sidebar and the
+site map disagree, which is the signal to run `yarn test:e2e:live` before merging a change to the
+portal.
 
 ## Layout
 
 ```
-tests/e2e/
+tests/e2e/               what CI runs
 ├── site-map.ts          the map: checkpoints, features, routes (start here)
 ├── contract/            the map against the code, no browser
 ├── public/              reach · brief · checkout · acceso · orphans · audit
-├── auth/                session.setup.ts: seed and sign in
-├── cliente/             reach · portal · audit
-├── equipo/              reach · console · audit
-├── sesion/              sign-out
 └── support/
     ├── test.ts          the `test` every file imports: hydration, request stubs, page problems
     ├── flow.ts          walks the map: checkpoints, steps, arrivals
     ├── audit.ts         the dead-control and link audit
     ├── audit-suite.ts   turns a list of screens into audit tests
-    ├── seed.ts          accounts and rows in the test stack
-    ├── fixtures.ts      what the seed creates (ids, names, titles)
+    ├── fixtures.ts      what the live seed creates (ids, names, titles)
     ├── i18n.ts          `t('some.key')` from locales/es.json
-    └── env.ts · pages.ts · docs.ts · session.ts
+    ├── config.ts        what the two Playwright configs share
+    └── env.ts · pages.ts · docs.ts
+
+tests/e2e-live/          what needs a real backend
+├── run.sh               `yarn test:e2e:live`: stack, migrations, build, Playwright
+├── acceso/              the login form against the auth server
+├── auth/                session.setup.ts: seed and sign in
+├── cliente/             reach · portal · audit
+├── equipo/              reach · console · audit
+├── sesion/              sign-out
+└── support/
+    ├── seed.ts          accounts and rows in the stack
+    └── session.ts       signing in through the form
 ```
 
 Files are named `*.e2e.ts` and `*.setup.ts` so that Vitest, which has no `include` filter, does
@@ -135,6 +172,8 @@ fails type-checking. The app carries no `data-testid` attributes for this suite.
 - **A multi-step flow** (a wizard, a checkout): write a test file for it and register it in
   `FLOW_TESTS`, so routes that are only reachable through it can name it.
 - **A new screen to audit:** add it to the `SCREENS` list of the right `audit.e2e.ts`.
+- **A test of your own:** if it needs a session or a row in the database it goes in
+  `tests/e2e-live/`; if the public pages and stubbed requests are enough, here.
 
 ## The audit
 
@@ -196,13 +235,14 @@ map this is done for you: the steps must succeed and only the arrival is expecte
 - **The network.** Every request to another origin is answered by the suite (`support/test.ts`),
   including the Make webhooks and Google Calendar. Tests assert on what would have been sent. The
   self-started server is also given webhook URLs on a domain that cannot resolve.
-- **The database.** Only the signed-in projects write, and only to a Supabase stack on this
-  machine or a private network: `support/seed.ts` refuses any other host and has no override. It
+- **The database.** Only the live half writes, and only to a Supabase stack on this machine or a
+  private network: `tests/e2e-live/support/seed.ts` refuses any other host and has no override. It
   creates the accounts and rows of `support/fixtures.ts` (ids starting `e2e00000-`, addresses at
-  `example.com`) and resets them on every run. It also applies `seed-demo-client.sql`.
+  `example.com`) and resets them on every run. It also applies `seed-demo-client.sql`. Run through
+  `yarn test:e2e:live`, that stack is the suite's own and not the one you develop against.
 - **Passwords.** Generated at random on each run, set through the Supabase admin API, typed into
   the login form, and never written to disk: the projects that type them keep no trace or
-  screenshot. Saved sessions go to `tests/e2e/.auth/`, which git ignores.
+  screenshot. Saved sessions go to `tests/e2e-live/.auth/`, which git ignores.
 
 ## Why Playwright
 

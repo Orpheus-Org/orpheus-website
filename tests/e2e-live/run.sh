@@ -50,7 +50,10 @@ if [ ! -f "$config" ]; then
 fi
 
 echo "e2e-live: Supabase stack \"$PROJECT\" on ports ${PORTS}x"
-supabase --workdir "$STACK" start -x "$EXCLUDE" >/dev/null
+start_stack() { supabase --workdir "$STACK" start -x "$EXCLUDE" >/dev/null; }
+# A first boot can outlast the CLI's health checks, which then stops everything. The
+# second try finds the containers' first-run work already cached.
+start_stack || start_stack
 
 # The keys are the ones the CLI generates for local development. They go from the CLI
 # into this process and its children, never to a file or to the terminal.

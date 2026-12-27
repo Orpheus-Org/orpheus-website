@@ -3,8 +3,11 @@
 This document maps what each kind of user does on the Orpheus Studio site and portal, screen by
 screen. It is the middle of three layers. The **specs** describe screens: `mock-*.md` is what the
 mock of 23 Dec 2026 specifies, `app-*.md` is what the app does today. The **flows** in this file
-join those screens into the paths a user walks to get something done. The **tests** in
-`tests/e2e/`, generated from `tests/e2e/site-map.ts`, walk the flows.
+join those screens into the paths a user walks to get something done. The **tests**, generated
+from `tests/e2e/site-map.ts`, walk the flows. They are in two folders. `tests/e2e/` holds the ones
+that need no backend and run in CI: `contract/` and `public/`. `tests/e2e-live/` holds the ones
+that sign in and use a real database, run by hand with `yarn test:e2e:live`: `acceso/`, `auth/`,
+`cliente/`, `equipo/` and `sesion/`. Test files are cited below by folder and name only.
 
 How to read a flow. **Goal** is what the user wants. **Path** is a chain of screen ids joined by
 the exact label of the control that leads on, for example `public.home` → "agenda tu diagnóstico" →
@@ -189,7 +192,8 @@ prove a feature can be reached from the home page, and no test repeats the same 
 - **Covered by:** checkpoints `login`, `cliente`, `equipo`; `home.footer.acceso`, `acceso.activar`,
   `acceso.activar.volver` (live); flow `acceso.entrar` in `auth/session.setup.ts` ("entrar" once
   per role); `public/acceso.e2e.ts` (the guard on `/portal`, `/portal?tab=facturacion` and
-  `/preview/<id>`, an invalid mail, wrong credentials, the two password rules);
+  `/preview/<id>`, an invalid mail, the two password rules); `acceso/login.e2e.ts` (wrong
+  credentials);
   `sesion/sign-out.e2e.ts` ("Cerrar sesión" for a client and for a team account). Finishing an
   activation with a real token: not covered (needs a one-time link from a real invitation e-mail).
 - **Source:** mock-portal-shell §2 `acceso.*`, §5 "Demo-only scaffolding", "Routing behaviour worth
