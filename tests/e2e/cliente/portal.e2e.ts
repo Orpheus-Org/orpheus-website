@@ -1,3 +1,5 @@
+import type { Page } from '@playwright/test'
+
 import { FEATURES } from '../site-map'
 import { e2eEnv, STACK_HINT } from '../support/env'
 import { E2E_ACCOUNTS, E2E_CONTENT } from '../support/fixtures'
@@ -57,17 +59,16 @@ test('documentos: what was asked for and what was delivered are listed', async (
   await expect(page.getByLabel(t('workspace.client.documentos.categoryLabel'))).toBeVisible()
 })
 
+/** The card of one approval: the section that holds its title. */
+const approvalCard = (page: Page, title: string) =>
+  page.locator('section.card', { has: page.getByRole('heading', { name: title, exact: true }) })
+
 test('aprobaciones: a pending approval can be approved', async ({ page, goto }) => {
   await reach({ page, goto }, section('aprobaciones'))
-  await expect(
-    page.getByRole('heading', { name: approvals.pendiente.title, exact: true })
-  ).toBeVisible()
-  await expect(page.getByText(approvals.pendiente.detail)).toBeVisible()
-  await expect(
-    page.getByPlaceholder(t('workspace.client.aprobaciones.changeCommentPlaceholder'))
-  ).toBeVisible()
+  const card = approvalCard(page, approvals.pendiente.title)
+  await expect(card).toContainText(approvals.pendiente.detail)
 
-  const approve = page.getByRole('button', {
+  const approve = card.getByRole('button', {
     name: t('workspace.client.aprobaciones.approve'),
     exact: true,
   })
@@ -79,9 +80,39 @@ test('aprobaciones: a pending approval can be approved', async ({ page, goto }) 
   await approve.click()
   expect((await saved).ok(), 'the server accepted the approval').toBe(true)
   await expect(
-    page.getByText(t('workspace.client.aprobaciones.statusApproved'), { exact: true })
+    card.getByText(t('workspace.client.aprobaciones.statusApproved'), { exact: true })
   ).toBeVisible()
-  await expect(approve).toHaveCount(0)
+  await expect(card.getByRole('button')).toHaveCount(0)
+})
+
+test('aprobaciones: changes can be asked for, with a comment', async ({ page, goto }) => {
+  await reach({ page, goto }, section('aprobaciones'))
+  const card = approvalCard(page, approvals.paraCambios.title)
+  const ask = card.getByRole('button', {
+    name: t('workspace.client.aprobaciones.requestChanges'),
+    exact: true,
+  })
+
+  // Without a comment the button does nothing: no request, the card stays as it was.
+  await ask.click()
+  await expect(ask).toBeVisible()
+
+  const comment = 'E2E · Más corto, por favor.'
+  await card
+    .getByPlaceholder(t('workspace.client.aprobaciones.changeCommentPlaceholder'))
+    .fill(comment)
+  const saved = page.waitForResponse(
+    (r) =>
+      r.url().includes(`/api/approvals/${approvals.paraCambios.id}`) &&
+      r.request().method() === 'PATCH'
+  )
+  await ask.click()
+  expect((await saved).ok(), 'the server accepted the request for changes').toBe(true)
+  await expect(
+    card.getByText(t('workspace.client.aprobaciones.statusChanges'), { exact: true })
+  ).toBeVisible()
+  await expect(card).toContainText(comment)
+  await expect(card.getByRole('button')).toHaveCount(0)
 })
 
 test('brief: progress can be saved', async ({ page, goto }) => {

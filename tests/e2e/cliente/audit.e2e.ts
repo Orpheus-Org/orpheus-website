@@ -33,6 +33,13 @@ const SCREENS: AuditedScreen[] = [
         id: feature.spec,
         enter: (ctx) => reach(ctx, feature),
         root: 'main.main',
+        skip: [
+          {
+            name: t('workspace.client.aprobaciones.requestChanges'),
+            role: 'button',
+            reason: 'does nothing until a comment is typed; see cliente/portal.e2e.ts',
+          },
+        ],
       })
     ),
 ]

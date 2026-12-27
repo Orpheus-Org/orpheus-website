@@ -14,13 +14,14 @@ import { test } from '../support/test'
 test.skip(!e2eEnv.hasStack, STACK_HINT)
 
 /**
- * The team's one-line forms inside a preview ignore a click while their text box is
- * empty. Each is exercised with text in equipo/console.e2e.ts.
+ * The one-line forms inside a preview ignore a click while their text box is empty. They
+ * are exercised with text in equipo/console.e2e.ts and cliente/portal.e2e.ts.
  */
 const NEEDS_TEXT: Rule[] = [
   t('workspace.client.tareas.addTask'),
   t('workspace.client.documentos.requestButton'),
   t('workspace.client.aprobaciones.addButton'),
+  t('workspace.client.aprobaciones.requestChanges'),
 ].map((name) => ({ name, role: 'button', reason: 'does nothing until its text box is filled' }))
 
 const SCREENS: AuditedScreen[] = [

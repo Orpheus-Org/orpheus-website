@@ -263,13 +263,15 @@ export async function seedWorkspace(equipoUserId: string): Promise<void> {
       },
     ])
 
-    await db.insert(schema.approvals).values({
-      id: approvals.pendiente.id,
-      clienteId,
-      title: approvals.pendiente.title,
-      detail: approvals.pendiente.detail,
-      status: 'pending',
-    })
+    await db.insert(schema.approvals).values(
+      [approvals.pendiente, approvals.paraCambios].map((approval) => ({
+        id: approval.id,
+        clienteId,
+        title: approval.title,
+        detail: approval.detail,
+        status: 'pending' as const,
+      }))
+    )
 
     await db.insert(schema.invoices).values({
       id: invoices.abierta.id,

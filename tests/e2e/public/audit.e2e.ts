@@ -59,7 +59,7 @@ const SCREENS: AuditedScreen[] = [
         name: t('brief.schedule.gcalCtaAgain'),
         reason:
           'After a reload there is no slot in memory, so this link has no href and does ' +
-          'nothing (docs/specs/app-public-site.md, observation 8).',
+          'nothing (docs/specs/app-public-site.md, observation 7).',
       },
     ],
   },

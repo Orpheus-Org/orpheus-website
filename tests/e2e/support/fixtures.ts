@@ -85,6 +85,12 @@ export const E2E_CONTENT = {
       title: 'E2E · Calendario de contenido de enero',
       detail: 'Doce piezas para Instagram y TikTok.',
     },
+    /** A second pending one, so asking for changes does not depend on the test that approves. */
+    paraCambios: {
+      id: id(302),
+      title: 'E2E · Guion del video de bienvenida',
+      detail: 'Dos minutos, voz en off.',
+    },
   },
   invoices: {
     abierta: {

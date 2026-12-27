@@ -195,7 +195,7 @@ test('an unknown step is a 404, not a blank form', async ({ page }) => {
   expect(response?.status()).toBe(404)
 })
 
-// Known gap (docs/specs/app-public-site.md, observation 3): the steps have no order guard,
+// Known gap (docs/specs/app-public-site.md, observation 5): the steps have no order guard,
 // so the last one can be opened cold and "sent" with no name, company or contact. Marked
 // as an expected failure; when a guard ships this turns red and the marker comes off.
 test('the last step cannot be sent by someone who skipped the contact step', async ({

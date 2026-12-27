@@ -30,7 +30,7 @@ test.describe('landing', () => {
     }
   })
 
-  // Known gap (docs/specs/app-public-site.md, observation 7): under 860px the header's
+  // Known gap (docs/specs/app-public-site.md, observation 11): under 860px the header's
   // section links are hidden and nothing replaces them; the mock has a menu overlay.
   // Marked as an expected failure so the day a menu ships this turns red and the marker goes.
   test('at phone width the header still offers a way to the sections', async ({ page, goto }) => {
