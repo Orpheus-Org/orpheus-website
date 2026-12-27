@@ -1611,6 +1611,7 @@
         "open": "abrir",
         "review": "revisar y aprobar",
         "openError": "No pudimos abrir el archivo. Inténtalo de nuevo o escríbenos.",
+        "teamOnly": "Solo equipo · el cliente no lo ve",
         "teamUploadTitle": "Compartir un entregable (equipo)",
         "teamUploadHelp": "El archivo se comparte con el cliente y aparece en sus Entregables.",
         "teamUploadButton": "subir entregable"

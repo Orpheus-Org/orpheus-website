@@ -47,6 +47,8 @@ interface DocumentRow {
   direction: string
   bucketPath: string | null
   version: string | null
+  /** Only ever `false` in an `equipo` session — the API never sends a client its hidden rows. */
+  visibleToClient: boolean
   createdAt: string
 }
 interface Approval {
@@ -879,9 +881,16 @@ const deskObjects = computed<Partial<Record<DeskObjectId, DeskObjectDef>>>(() =>
               >
             </div>
             <span class="fila-der">
-              <StatusChip :variant="DELIVERABLE_VARIANT[item.state]">{{
-                t(`workspace.client.entregables.state.${item.state}`)
-              }}</StatusChip>
+              <StatusChip
+                v-if="!item.doc.visibleToClient"
+                variant="rojo"
+                >{{ t('workspace.client.entregables.teamOnly') }}</StatusChip
+              >
+              <StatusChip
+                v-else
+                :variant="DELIVERABLE_VARIANT[item.state]"
+                >{{ t(`workspace.client.entregables.state.${item.state}`) }}</StatusChip
+              >
               <button
                 v-if="item.state === 'aprobacion' && item.approval"
                 type="button"
@@ -1015,9 +1024,16 @@ const deskObjects = computed<Partial<Record<DeskObjectId, DeskObjectDef>>>(() =>
             </div>
             <div class="t-head">
               <h3 class="ent-n">{{ deliverableName(item.doc) }}</h3>
-              <StatusChip :variant="DELIVERABLE_VARIANT[item.state]">{{
-                t(`workspace.client.entregables.state.${item.state}`)
-              }}</StatusChip>
+              <StatusChip
+                v-if="!item.doc.visibleToClient"
+                variant="rojo"
+                >{{ t('workspace.client.entregables.teamOnly') }}</StatusChip
+              >
+              <StatusChip
+                v-else
+                :variant="DELIVERABLE_VARIANT[item.state]"
+                >{{ t(`workspace.client.entregables.state.${item.state}`) }}</StatusChip
+              >
             </div>
             <p
               v-if="item.approval?.detail"
