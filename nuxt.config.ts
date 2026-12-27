@@ -1,5 +1,3 @@
-import Unfonts from 'unplugin-fonts/vite'
-
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   compatibilityDate: '2025-01-01',
@@ -10,7 +8,14 @@ export default defineNuxtConfig({
 
   devtools: { enabled: true },
 
-  modules: ['@nuxt/eslint', '@pinia/nuxt', '@nuxt/devtools', 'nuxt-i18n-micro', '@nuxtjs/supabase'],
+  modules: [
+    '@nuxt/eslint',
+    '@pinia/nuxt',
+    '@nuxt/devtools',
+    'nuxt-i18n-micro',
+    '@nuxtjs/supabase',
+    'unplugin-fonts/nuxt',
+  ],
 
   // Spanish-only for now (all real site copy is Spanish per orpheus-mocks); schema +
   // composable are already locale-ready (see app/types/locale.ts, useLocale.ts) so
@@ -41,26 +46,28 @@ export default defineNuxtConfig({
     },
   },
 
-  vite: {
-    plugins: [
-      // Self-hosted via @fontsource (bundled by Vite) instead of the Google Fonts
-      // CDN — avoids a third-party request/connection on every page load. Family
-      // `name`s are @fontsource package slugs; see app/config/brand.ts for the
-      // brand rationale (Orpheus Studio manual de marca v26).
-      Unfonts({
-        fontsource: {
-          families: [
-            { name: 'anton', weights: [400] }, // font-logo
-            { name: 'syne', variable: true }, // font-headers (use font-extrabold for ExtraBold)
-            { name: 'inter', variable: true }, // font-primary
-            { name: 'ibm-plex-mono', weights: [400, 500] }, // font-secondary
-            { name: 'instrument-serif', weights: [400], styles: ['normal', 'italic'] }, // quotes
-            { name: 'permanent-marker', weights: [400] }, // hand annotations (bold)
-            { name: 'caveat', variable: true }, // hand annotations (script)
-          ],
-        },
-      }),
-    ],
+  // Brand fonts, self-hosted via @fontsource (bundled by Vite) instead of the
+  // Google Fonts CDN — avoids a third-party request/connection on every page
+  // load. Family `name`s are @fontsource package slugs, and each needs its
+  // package installed (`@fontsource/<name>`, or `@fontsource-variable/<name>`
+  // for `variable: true`); see app/config/brand.ts for the brand rationale
+  // (Orpheus Studio manual de marca v26).
+  //
+  // This has to be the Nuxt module: it adds each family's stylesheet to `css`.
+  // The bare Vite plugin only injects fonts into an index.html, which a Nuxt
+  // app does not have, so with it no font was ever loaded.
+  unfonts: {
+    fontsource: {
+      families: [
+        { name: 'anton', weights: [400] }, // font-logo
+        { name: 'syne', variable: true }, // font-headers (use font-extrabold for ExtraBold)
+        { name: 'inter', variable: true }, // font-primary
+        { name: 'ibm-plex-mono', weights: [400, 500] }, // font-secondary
+        { name: 'instrument-serif', weights: [400], styles: ['normal', 'italic'] }, // quotes
+        { name: 'permanent-marker', weights: [400] }, // hand annotations (bold)
+        { name: 'caveat', variable: true }, // hand annotations (script)
+      ],
+    },
   },
 
   runtimeConfig: {

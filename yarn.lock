@@ -981,6 +981,55 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@fontsource-variable/caveat@npm:^6.0.1":
+  version: 6.0.1
+  resolution: "@fontsource-variable/caveat@npm:6.0.1"
+  checksum: 10c0/94195a5400879452ba328d37ee9a09916bb414de2411de105dd02e016ef3ab4b3de99286841b5275d95b51a5d538068e3adf3813cff980379527bbfbae03afb2
+  languageName: node
+  linkType: hard
+
+"@fontsource-variable/inter@npm:^6.0.1":
+  version: 6.0.1
+  resolution: "@fontsource-variable/inter@npm:6.0.1"
+  checksum: 10c0/665781305f25155885b01501fea3dd1f2efb64ad21da1f96dcc65984234204562447c1c063c59c2c70fd91ba3c935074d4762650e9db1d950069032f3a7a3820
+  languageName: node
+  linkType: hard
+
+"@fontsource-variable/syne@npm:^6.0.0":
+  version: 6.0.0
+  resolution: "@fontsource-variable/syne@npm:6.0.0"
+  checksum: 10c0/1dd905e9b13640074eb41592beee5d18f7d33f1c7d16f5f983d1bba0a60bbde787a6168279771ee0a98c891f456cf19d9ab1c2a4c7ef4dc8ced79b18cc5d910f
+  languageName: node
+  linkType: hard
+
+"@fontsource/anton@npm:^6.0.1":
+  version: 6.0.1
+  resolution: "@fontsource/anton@npm:6.0.1"
+  checksum: 10c0/937e1fcae89a75cc3ecccb356457939d2d37af19910c6598d9b2289034192a424ea65055c1b1a70185749e00db95c5cce7cf0bf0767c46b88d4209911426c455
+  languageName: node
+  linkType: hard
+
+"@fontsource/ibm-plex-mono@npm:^6.0.1":
+  version: 6.0.1
+  resolution: "@fontsource/ibm-plex-mono@npm:6.0.1"
+  checksum: 10c0/7a9e3de706fdf91d59b72720463cf2bb7924a38f6205e4c12067e5287d7fa7e336d6667b4365e7a8422bc8b34785daa121adf959c994cabeed958c9d904095cd
+  languageName: node
+  linkType: hard
+
+"@fontsource/instrument-serif@npm:^6.0.0":
+  version: 6.0.0
+  resolution: "@fontsource/instrument-serif@npm:6.0.0"
+  checksum: 10c0/12eab91db577afcfa65cf7f4d5fe288bf7d0643dca01c62e34ff7d83434542fd0364185875169d214911903b1e3ad74c48e1190cf93d127ce8bee7a00d134b8e
+  languageName: node
+  linkType: hard
+
+"@fontsource/permanent-marker@npm:^6.0.0":
+  version: 6.0.0
+  resolution: "@fontsource/permanent-marker@npm:6.0.0"
+  checksum: 10c0/00c333e3b5639122723a89058a95bc2ef1ccc329efd46b04c7dd3bab3a4317ba2a432f66e5dab4e66a475d7cf3ec939686b9b4ca8b296955d7ef5b886d4ccfe4
+  languageName: node
+  linkType: hard
+
 "@humanfs/core@npm:^0.19.1":
   version: 0.19.1
   resolution: "@humanfs/core@npm:0.19.1"
@@ -8148,6 +8197,13 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "orpheus-website@workspace:."
   dependencies:
+    "@fontsource-variable/caveat": "npm:^6.0.1"
+    "@fontsource-variable/inter": "npm:^6.0.1"
+    "@fontsource-variable/syne": "npm:^6.0.0"
+    "@fontsource/anton": "npm:^6.0.1"
+    "@fontsource/ibm-plex-mono": "npm:^6.0.1"
+    "@fontsource/instrument-serif": "npm:^6.0.0"
+    "@fontsource/permanent-marker": "npm:^6.0.0"
     "@nuxt/devtools": "npm:^3.1.1"
     "@nuxt/eslint": "npm:^1.5.0"
     "@nuxt/test-utils": "npm:^3.21.0"
