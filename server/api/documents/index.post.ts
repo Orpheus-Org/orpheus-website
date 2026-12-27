@@ -1,8 +1,9 @@
 import { and, eq } from 'drizzle-orm'
 import { z } from 'zod'
 
+import { INTERNAL_MATERIAL_FOLDERS } from '../../../app/config/production'
 import { useDatabase } from '../../database'
-import { documentDirection, documents } from '../../database/schema'
+import { documentDirection, documents, scripts } from '../../database/schema'
 import { defineApiHandler, Errors } from '../../lib'
 import { logActivity } from '../../utils/activity'
 import { requireClienteAccess, requireEquipo, requireProfile } from '../../utils/auth'
@@ -25,6 +26,11 @@ const bodySchema = z
     mimeType: z.string().min(1).optional(),
     sizeBytes: z.number().int().nonnegative().optional(),
     version: z.string().optional(),
+    /** Team only: whether the client can see the file. Left out, a file in one
+     * of production's internal folders is not shared, and any other is. */
+    visibleToClient: z.boolean().optional(),
+    /** Team only: the script this file is for. */
+    scriptId: z.string().uuid().optional(),
   })
   .refine(
     (data) => !data.bucketPath || (data.fileName && data.mimeType && data.sizeBytes !== undefined),
@@ -86,6 +92,22 @@ export default defineApiHandler(async (event) => {
     return updated
   }
 
+  // What a client uploads is always its own to see. A team file follows what
+  // was asked, and unasked stays inside the team when its folder is internal.
+  const fromTeam = profile.role === 'equipo' && body.direction === 'team_upload'
+  const visibleToClient = fromTeam
+    ? (body.visibleToClient ?? !INTERNAL_MATERIAL_FOLDERS.includes(body.category))
+    : true
+  let scriptId: string | null = null
+  if (fromTeam && body.scriptId) {
+    const [script] = await db
+      .select({ id: scripts.id })
+      .from(scripts)
+      .where(and(eq(scripts.id, body.scriptId), eq(scripts.clienteId, body.clienteId)))
+    if (!script) throw Errors.validation('scriptId: not a script of this client')
+    scriptId = script.id
+  }
+
   const [created] = await db
     .insert(documents)
     .values({
@@ -97,6 +119,8 @@ export default defineApiHandler(async (event) => {
       mimeType: body.mimeType,
       sizeBytes: body.sizeBytes,
       version: body.version,
+      visibleToClient,
+      scriptId,
       status: hasFile ? 'uploaded' : 'requested',
       uploadedBy: hasFile ? profile.userId : null,
     })

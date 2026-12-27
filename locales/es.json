@@ -1428,6 +1428,7 @@
     },
     "navGroups": {
       "detalle": "Tu proyecto a detalle",
+      "contenido": "Contenido y producción",
       "cuenta": "Resultados y cuenta"
     },
     "teamRoles": {
@@ -1481,6 +1482,10 @@
       "tarifas": "Tarifas",
       "comisiones": "Comisiones",
       "clientes": "Clientes y proyectos",
+      "rodajes": "Grabación y entrega",
+      "guiones": "Guiones",
+      "material": "Material de clientes",
+      "calendario": "Calendario de contenido",
       "invitar": "Invitar",
       "modulos": "Módulos por proyecto",
       "reportes": "Reportes",
@@ -1909,6 +1914,17 @@
         "send": "enviar",
         "hours": "Respondemos en horario laboral.",
         "teamNote": "El cliente recibe un aviso cuando el equipo responde."
+      },
+      "campanas": {
+        "description": "Campañas activas, en diseño y planeadas.",
+        "loadFailed": "No se pudieron cargar las campañas. Recarga la página.",
+        "name": "Campaña",
+        "channel": "Canal",
+        "state": "Estado",
+        "start": "Inicio",
+        "result": "Resultado",
+        "noStart": "por definir",
+        "empty": "Sin campañas todavía."
       },
       "modulos": {
         "loadFailed": "No se pudo cargar esta sección. Recarga la página.",
@@ -2357,6 +2373,287 @@
         "createdWithInvite": "Cliente creado. Invitación enviada a {correo}.",
         "createdNoInvite": "Cliente creado. Falta configurar la invitación automática — invita manualmente.",
         "createFailed": "No se pudo crear el cliente: {reason}"
+      }
+    },
+    "produccion": {
+      "loadError": "No se pudo cargar el espacio de producción. Recarga la página.",
+      "loading": "Cargando…",
+      "saveError": "No se pudo guardar. Revisa los datos e inténtalo de nuevo.",
+      "clientLabel": "Cliente",
+      "noClients": "Todavía no hay clientes.",
+      "prevMonth": "Mes anterior",
+      "nextMonth": "Mes siguiente",
+      "stage": {
+        "idea": "Idea",
+        "guion": "Guion",
+        "grabado": "Grabado",
+        "edicion": "En edición",
+        "aprobado": "Aprobado",
+        "publicado": "Publicado"
+      },
+      "scriptState": {
+        "borrador": "Borrador",
+        "por_aprobar": "Por aprobar",
+        "aprobado": "Aprobado",
+        "grabado": "Grabado"
+      },
+      "shootType": {
+        "grabacion": "Grabación",
+        "foto": "Sesión de foto",
+        "entrega": "Entrega"
+      },
+      "campaignState": {
+        "activa": "Activa",
+        "diseno": "En diseño",
+        "planeada": "Planeada",
+        "terminada": "Terminada"
+      },
+      "espacio": {
+        "title": "Mi estudio",
+        "header": "Toca un objeto para ir a tus guiones, tus grabaciones o el material de cada cliente.",
+        "kpiGrabaciones": "Grabaciones",
+        "kpiGrabacionesDetail": "en los próximos 7 días",
+        "kpiEntrega": "Próxima entrega",
+        "kpiEntregaDetail": "{empresa} · {n} por entregar",
+        "kpiEntregaNone": "nada por entregar",
+        "kpiGuiones": "Guiones",
+        "kpiGuionesDetail": "aprobados para grabar · {n} por aprobar",
+        "kpiMaterial": "Material subido",
+        "kpiMaterialDetail": "archivos en los últimos 7 días",
+        "week": "Mi semana",
+        "seeCalendar": "ver calendario",
+        "noWeek": "Nada con fecha esta semana.",
+        "scripts": "Guiones por grabar y por aprobar",
+        "seeScripts": "ver guiones",
+        "noScripts": "No hay guiones pendientes.",
+        "desk": {
+          "quien": "Producción",
+          "pantalla": "PRODUCCIÓN",
+          "proyecto": "Guiones grabados",
+          "pie": "Por grabar: {guiones} · Fechas por venir: {fechas}",
+          "cuadernoLabel": "GUIONES",
+          "carpetaLabel": "MATERIAL",
+          "tazaLabel": "SEMANA",
+          "camaraLabel": "REC",
+          "laptop": {
+            "nombre": "Edición en curso",
+            "label": "En la isla de edición",
+            "count": "{n} piezas en edición",
+            "none": "Nada en edición.",
+            "action": "abrir material de clientes"
+          },
+          "cuaderno": {
+            "nombre": "Guiones",
+            "label": "Qué grabar y cómo",
+            "count": "{n} listos para grabar",
+            "none": "No hay guiones pendientes.",
+            "action": "ver guiones"
+          },
+          "camara": {
+            "nombre": "Grabación y entrega",
+            "label": "Lo que viene",
+            "title": "Calendario de grabación",
+            "none": "Nada agendado.",
+            "action": "abrir calendario"
+          },
+          "taza": {
+            "nombre": "Mi semana",
+            "label": "Próximos 7 días",
+            "none": "Nada con fecha esta semana.",
+            "action": "ver calendario"
+          },
+          "carpeta": {
+            "nombre": "Material de clientes",
+            "label": "Fotos y video por cliente",
+            "count": "{n} carpetas",
+            "files": "{n} archivos",
+            "action": "abrir material de clientes"
+          }
+        }
+      },
+      "rodajes": {
+        "header": "Grabaciones, sesiones de foto y entregas de todos los clientes.",
+        "gridAria": "Calendario de grabación y entrega",
+        "publication": "publicación",
+        "upcoming": "Lo que viene",
+        "upcomingHint": "grabaciones, sesiones y entregas por hacer",
+        "scripts": "Guiones:",
+        "calendar": "Google Calendar",
+        "markDone": "marcar hecho",
+        "markDelivered": "marcar entregado",
+        "uploadDelivery": "subir entrega",
+        "empty": "No hay nada agendado.",
+        "bookTitle": "Agendar grabación o entrega",
+        "client": "Cliente",
+        "type": "Tipo",
+        "what": "Qué se graba o se entrega",
+        "whatPlaceholder": "Ej. Reels de diciembre",
+        "date": "Fecha",
+        "hour": "Hora",
+        "place": "Lugar",
+        "placePlaceholder": "Locación, estudio o remoto",
+        "covers": "Guiones que cubre",
+        "noScripts": "Este cliente no tiene guiones pendientes.",
+        "notes": "Notas para el equipo",
+        "notesPlaceholder": "Equipo, permisos, vestuario, lo que el cliente debe preparar",
+        "book": "agendar",
+        "bookHint": "Al agendar puedes abrir el evento en Google Calendar, con el cliente invitado, para guardarlo en el calendario de Orpheus.",
+        "booked": "{tipo} agendada para el {fecha} a las {hora}.",
+        "saveInCalendar": "guardar en Google Calendar"
+      },
+      "guiones": {
+        "header": "Cada pieza del calendario de contenido tiene su guion. Dirección lo aprueba con el cliente antes de grabar; aquí ves qué toca grabar y con qué tomas.",
+        "listTitle": "Guiones",
+        "empty": "Todavía no hay guiones.",
+        "newTitle": "Nuevo guion",
+        "client": "Cliente",
+        "publication": "Publicación del calendario",
+        "noPublication": "Sin publicación",
+        "piece": "Pieza",
+        "piecePlaceholder": "Ej. Reel del nuevo menú",
+        "format": "Formato",
+        "channel": "Canal",
+        "duration": "Duración",
+        "durationPlaceholder": "30 s",
+        "create": "crear guion",
+        "publishes": "Publicación:",
+        "records": "Grabación:",
+        "noShoot": "Sin grabación agendada.",
+        "hook": "Gancho (primeros 3 segundos)",
+        "scenes": "Escenas y tomas",
+        "scene": {
+          "shot": "Toma",
+          "action": "Qué pasa en cámara",
+          "voice": "Texto o voz en off",
+          "shotOf": "Toma de la escena {n}",
+          "actionOf": "Acción de la escena {n}",
+          "voiceOf": "Texto de la escena {n}",
+          "remove": "Quitar escena {n}",
+          "add": "+ agregar escena"
+        },
+        "closing": "Cierre / llamado a la acción",
+        "notes": "Notas para el set",
+        "save": "guardar",
+        "send": "mandar a aprobación",
+        "approve": "aprobar",
+        "waiting": "Esperando el visto bueno de Dirección y el cliente.",
+        "markRecorded": "marcar como grabado",
+        "backToDraft": "regresar a borrador",
+        "schedule": "agendar grabación",
+        "shots": {
+          "open": "ver lista de tomas",
+          "suffix": "lista de tomas",
+          "hook": "Gancho",
+          "closing": "Cierre"
+        },
+        "saved": "Guion guardado.",
+        "moved": {
+          "por_aprobar": "{titulo}: enviado a aprobación. Dirección tiene la tarea en el tablero.",
+          "aprobado": "{titulo}: aprobado.",
+          "grabado": "{titulo}: grabado.",
+          "borrador": "{titulo}: de vuelta en borrador."
+        },
+        "pick": "Elige un guion para ver sus escenas, tomas y fechas."
+      },
+      "material": {
+        "header": "Sube fotos y video y revisa las carpetas de cada cliente.",
+        "uploadLabel": "Portal de subida",
+        "uploadTitle": "Subir fotos y video de {empresa}",
+        "seePortal": "ver su portal",
+        "whatIsIt": "¿Qué es?",
+        "forPiece": "¿Para qué pieza?",
+        "noPiece": "Sin pieza específica",
+        "dropTitle": "Arrastra fotos o videos",
+        "dropHint": "o haz clic para elegirlos · puedes subir varios a la vez",
+        "uploading": "Subiendo {done} de {total}…",
+        "uploadFailed": "No se pudo subir: {archivos}. Revisa el tamaño del archivo e inténtalo de nuevo.",
+        "openFailed": "No se pudo abrir el archivo.",
+        "open": "Abrir {nombre}",
+        "fromClient": "Cliente",
+        "fromTeam": "Equipo",
+        "send": "mandar a aprobación",
+        "status": {
+          "uploaded": "en revisión",
+          "approved": "aprobado",
+          "changes_requested": "con cambios"
+        },
+        "kind": {
+          "video": "Video",
+          "foto": "Foto",
+          "pdf": "PDF",
+          "archivo": "Archivo"
+        },
+        "group": {
+          "interno": {
+            "label": "Internos",
+            "hint": "Solo los ve el equipo de Orpheus"
+          },
+          "externo": {
+            "label": "Externos",
+            "hint": "Los ve {contacto} en su portal"
+          }
+        },
+        "folder": {
+          "cliente": {
+            "option": "Material del cliente",
+            "title": "Material del cliente",
+            "desc": "lo que mandó {contacto}",
+            "help": "Fotos y videos que te mandó el cliente (producto, local, equipo). Solo lo ve el equipo.",
+            "empty": "El cliente todavía no manda material. Arrastra aquí lo que te comparta por WhatsApp o correo."
+          },
+          "crudos": {
+            "option": "Material en bruto",
+            "title": "Material en bruto",
+            "desc": "fotos y video sin editar",
+            "help": "Lo que grabaste o fotografiaste, sin editar. Solo lo ve el equipo.",
+            "empty": "Carpeta vacía. Arrastra archivos aquí."
+          },
+          "editados": {
+            "option": "Editados en proceso",
+            "title": "Editados en proceso",
+            "desc": "aún no los ve el cliente",
+            "help": "Versiones en edición. Cuando una esté lista, la mandas a aprobación y el cliente la ve.",
+            "empty": "Nada en edición. Lo que mandas a aprobación pasa a Entregados."
+          },
+          "externo": {
+            "option": "Entrega para el cliente",
+            "title": "Entregados al cliente",
+            "desc": "fotos y video en su portal",
+            "help": "Lo ve el cliente en su portal, en Entregables.",
+            "empty": "Todavía no entregas fotos ni video a este cliente."
+          }
+        }
+      },
+      "calendario": {
+        "header": "El calendario de contenido de cada cliente y sus campañas.",
+        "gridAria": "Calendario de contenido de {empresa}",
+        "emptyMonth": "Sin publicaciones este mes.",
+        "close": "cerrar",
+        "stage": "Etapa",
+        "owner": "Responsable",
+        "date": "Fecha",
+        "channelFormat": "Canal y formato",
+        "addTitle": "Agregar publicación",
+        "title": "Título",
+        "titlePlaceholder": "Ej. Reel del nuevo menú",
+        "format": "Formato",
+        "channel": "Canal",
+        "add": "agregar al calendario",
+        "campaigns": {
+          "title": "Campañas de {empresa}",
+          "hint": "El cliente las ve en su portal cuando Campañas está activo en Módulos por proyecto.",
+          "name": "Campaña",
+          "state": "Estado",
+          "start": "Inicio",
+          "result": "Resultado",
+          "stateOf": "Estado de {nombre}",
+          "startOf": "Inicio de {nombre}",
+          "resultOf": "Resultado de {nombre}",
+          "resultPlaceholder": "Ej. 6.2k de alcance",
+          "empty": "Sin campañas todavía.",
+          "namePlaceholder": "Ej. Temporada de otoño",
+          "add": "agregar campaña"
+        }
       }
     },
     "ventas": {

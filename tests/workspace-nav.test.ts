@@ -50,19 +50,24 @@ describe('teamNav', () => {
   })
 
   it('gives collections and closure to Dirección alone', () => {
-    // After it come only the two sales sections Dirección also sees.
-    expect(navIds(teamNav('direccion')).slice(-3)).toEqual(['cobranza', 'pipeline', 'comisiones'])
+    // After it come only the two sales sections Dirección also sees; content
+    // and production's sit in a group of their own.
+    expect(
+      teamNav('direccion')
+        .items.map((item) => item.id)
+        .slice(-3)
+    ).toEqual(['cobranza', 'pipeline', 'comisiones'])
     for (const role of ['desarrollo', 'produccion', 'ventas'] as const)
       expect(navIds(teamNav(role))).not.toContain('cobranza')
   })
 
   it('gives production the board, approvals and documents, but no client management', () => {
-    expect(navIds(teamNav('produccion'))).toEqual([
-      'espacio',
-      'tablero',
-      'aprobaciones',
-      'documentos',
-    ])
+    const ids = navIds(teamNav('produccion'))
+    expect(ids).toEqual(
+      expect.arrayContaining(['espacio', 'tablero', 'aprobaciones', 'documentos'])
+    )
+    for (const id of ['clientes', 'modulos', 'invitar', 'cobranza'])
+      expect(ids, id).not.toContain(id)
   })
 
   it('gives sales its own workspace and none of the project sections', () => {

@@ -32,9 +32,12 @@ describe('client sidebar — results and modules', () => {
         { id: 'documentacion', linea: 5 },
       ],
     })
-    // Campañas has no view yet, so it stays out even when turned on.
-    expect(navIds(clientNav(['campanas', 'pruebas']))).not.toContain('campanas')
-    expect(navIds(clientNav(['campanas', 'pruebas']))).toContain('pruebas')
+    // Every optional module has its view now: turned on, it shows, in the
+    // catalog's order whatever order the client's list has.
+    expect(clientNav(['pruebas', 'campanas']).groups[0]!.items).toEqual([
+      { id: 'campanas', linea: 2 },
+      { id: 'pruebas', linea: 3 },
+    ])
   })
 })
 

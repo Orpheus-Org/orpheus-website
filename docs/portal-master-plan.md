@@ -340,6 +340,62 @@ To know before it goes live:
 - **Schema**: `campaigns` (cliente, nombre, canal, estado, inicio, resultado), `content_pieces` (cliente, formato, canal, etapa Idea→Publicado, fecha), `scripts` (cliente, título, estado Borrador→Grabado, body), `shoots` (cliente, tipo, inicio, duración, calendar event id).
 - **UI**: client tab **Campañas** (gated by `modulos`); `ProduccionConsole.vue` for role `produccion` — Mi espacio (`deskProd`), Carpeta, Guiones, Rodajes (calendar + Make invite), Material (uploads into the existing `documents` table using the `crudos/editados/cliente/externo` categories — no new storage).
 
+**Status: built on branch `portal-pr7-produccion` (stacked on PR 6).**
+
+What shipped:
+
+- **Config** `app/config/production.ts`: content formats, channels and stages, a script's
+  states and who may move it between them (`canMoveScript`), the kinds of shooting date, the
+  material folders and which of them stay inside the team, the Google Calendar link.
+- **Schema** (migration `20261227201203_production_workspace`, additive): `campaigns`,
+  `content_pieces`, `scripts` (scenes as JSON), `shoots`, `shoot_scripts`, and a nullable
+  `documents.script_id`.
+- **API**: `GET /api/production` (everything, for Producción and Dirección),
+  `POST/PATCH /api/content-pieces`, `POST/PATCH /api/scripts`, `POST/PATCH /api/shoots`,
+  `GET/POST/PATCH /api/campaigns`, `POST /api/documents/[id]/send`. `POST /api/documents`
+  now takes `visibleToClient` and `scriptId` from the team.
+- **UI** `ProduccionConsole.vue` with one screen per section: Mi estudio (production desk on
+  `DeskScene`, the week, scripts waiting), Grabación y entrega (month, what is coming, booking
+  form), Guiones (list, new script, hook and scenes, shot list to print), Material de clientes
+  (upload, three team-only folders and what the client has), Calendario de contenido (month by
+  stage, the open publication, add form, the client's campaigns). Producción has all of it
+  ahead of its board, approvals and documents; Dirección reaches the four screens from a
+  "Contenido y producción" group in its sidebar.
+- **Client**: the Campañas tab, read-only, for clients with the module turned on.
+- **How the pieces move each other**: a script started from a publication moves it to
+  "Guion"; a script sent to approval leaves a task on the team board; a recording marked as
+  done turns its approved scripts into recorded ones and their publications into "Grabado"; an
+  edit sent to approval becomes a deliverable and asks the client for its approval.
+
+Where it departs from the plan, and why:
+
+- **No "Carpeta" section.** In the prototype production opens a client's folder with five
+  tabs. Its file tabs are Material de clientes here, its calendar tab is Calendario de
+  contenido, and its record, documents and tasks already have their own sections.
+- **Dates open in Google Calendar by link**, with the client invited, as in PR 6. The
+  prototype also posts to a Make webhook that creates the event in the studio's calendar; its
+  address is written in the prototype's source, and no deployment has it configured. The
+  `shoots` table therefore has no calendar event id.
+- **Only Dirección approves a script.** The prototype has the state but no control that
+  sets it. Production sends a draft and marks an approved script as recorded; Dirección
+  approves it or sends it back.
+- **Files inside the team are decided by the server**: a team upload into `cliente`, `crudos`
+  or `editados` is registered as not visible to the client unless the team says otherwise. Any
+  other folder keeps sharing with the client, as before this change.
+- **No thumbnails.** A file shows what it is (video, photo, PDF) and opens through a signed
+  link. The prototype draws thumbnails from files that never leave the browser.
+- **A piece's owner is a role** (Producción or Dirección), not a person, like everything else
+  in the portal.
+- **A campaign's start is a date or nothing**, where the prototype has free text ("dic").
+- **A delivery marked as done writes nothing to the client's activity.** The client hears of a
+  delivery when the file is sent to approval.
+
+Known limits:
+
+- Upload size is whatever the Supabase project allows per file. Raw video will often be larger
+  than that; this change does not raise it and does not upload in parts.
+- Scripts, publications, dates and campaigns cannot be deleted from the screens.
+
 ## Dependency order
 
 `0 → 1 → {2, 3, 4, 5}` in any order `→ 6` (needs 5 for commercial docs, 4 for Make util) `→ 7`.
