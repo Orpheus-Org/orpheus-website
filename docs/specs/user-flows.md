@@ -1,0 +1,124 @@
+<!-- e2e:index:start (generated from tests/e2e/site-map.ts; do not edit by hand) -->
+
+**Checkpoints**
+
+- `home` · publico · `/` · entry point · Landing (`public.home`)
+- `planes` · publico · `/planes` · from `home` · Planes y precios (`planes.catalogo`)
+- `brief` · publico · `/brief` · from `home` · Client Brief (`brief.intro`)
+- `login` · publico · `/portal/login` · from `home` · Acceso clientes (`acceso.login`)
+- `cliente` · cliente · `/portal` · from `home` · Portal del cliente (`cliente.inicio`)
+- `equipo` · equipo · `/portal` · from `home` · Panel del equipo (`equipo.espacio`)
+- `preview` · equipo · `/preview/e2e00000-0000-4000-8000-000000000001` · from `equipo` · Vista previa del portal de un cliente (`equipo.preview`)
+
+**Flows**
+
+- `home.nav.nosotros` · publico · from `home` · live · Header "nosotros" scrolls to #equipo
+- `home.nav.servicios` · publico · from `home` · live · Header "servicios" scrolls to #servicios
+- `home.nav.portafolio` · publico · from `home` · live · Header "portafolio" scrolls to #casos
+- `home.nav.planes` · publico · from `home` · live · Header "planes" scrolls to #planes
+- `home.nav.metodologia` · publico · from `home` · live · Header "metodología" scrolls to #enfoque
+- `home.nav.contacto` · publico · from `home` · live · Header "contacto" scrolls to #contacto
+- `home.hero.enfoque` · publico · from `home` · live · Hero "Enfoque y metodología" scrolls to #enfoque
+- `home.casos.cat-estrategia` · publico · from `home` · live · Portfolio index "Estrategia e innovación" scrolls to #cat-estrategia
+- `home.casos.cat-marketing` · publico · from `home` · live · Portfolio index "Marketing y contenido" scrolls to #cat-marketing
+- `home.casos.cat-ia` · publico · from `home` · live · Portfolio index "IA y automatización" scrolls to #cat-ia
+- `home.casos.cat-desarrollo` · publico · from `home` · live · Portfolio index "Software e integraciones" scrolls to #cat-desarrollo
+- `home.planes.completos` · publico · from `home` · live · Landing price summary → full price list
+- `home.planes.comparativa` · publico · from `home` · live · Landing "+ N más y qué no incluye" → membership comparison
+- `home.planes.contratar` · publico · from `home` · live · Landing "contratar Strategy & Growth Direction" → checkout already open
+- `home.planes.terminos` · publico · from `home` · live · Landing "condiciones y términos" → terms on the price list
+- `home.contacto.cta` · publico · from `home` · live · Closing call to action → Client Brief
+- `home.footer.arriba` · publico · from `home` · live · Footer "volver arriba" scrolls to the top
+- `home.footer.acceso` · publico · from `home` · live · Footer "acceso clientes" → login
+- `planes.contratar.MEM-01` · publico · from `planes` · live · "contratar" MEM-01 (Strategy & Growth Direction) opens its checkout
+- `planes.contratar.MEM-02` · publico · from `planes` · live · "contratar" MEM-02 (Marketing, Content & Positioning) opens its checkout
+- `planes.contratar.MEM-03` · publico · from `planes` · live · "contratar" MEM-03 (Commercial Growth, CRM & Automation) opens its checkout
+- `planes.contratar.SRV-01` · publico · from `planes` · live · "contratar" SRV-01 (Diagnóstico estratégico) opens its checkout
+- `planes.contratar.SRV-02` · publico · from `planes` · live · "contratar" SRV-02 (Estrategia de marca y posicionamiento) opens its checkout
+- `planes.contratar.SRV-03` · publico · from `planes` · live · "contratar" SRV-03 (Estrategia y producción de contenido) opens its checkout
+- `planes.contratar.SRV-04` · publico · from `planes` · live · "contratar" SRV-04 (CRM y seguimiento comercial) opens its checkout
+- `planes.contratar.SRV-05` · publico · from `planes` · live · "contratar" SRV-05 (Automatización e integración) opens its checkout
+- `planes.contratar.SRV-06` · publico · from `planes` · live · "contratar" SRV-06 (Growth strategy) opens its checkout
+- `planes.contratar.SRV-07` · publico · from `planes` · live · "contratar" SRV-07 (Agentes de IA y asistentes conversacionales) opens its checkout
+- `planes.contratar.SRV-08` · publico · from `planes` · live · "contratar" SRV-08 (Operational Intelligence Assessment (OIA)) opens its checkout
+- `planes.contratar.SRV-09-1` · publico · from `planes` · live · "contratar" SRV-09-1 (Plataforma web a la medida · nivel bajo) opens its checkout
+- `planes.contratar.SRV-09-2` · publico · from `planes` · live · "contratar" SRV-09-2 (Plataforma web a la medida · nivel medio) opens its checkout
+- `planes.nav.nosotros` · publico · from `planes` · live · Header "nosotros" from the price list lands on the landing's #equipo
+- `planes.nav.servicios` · publico · from `planes` · live · Header "servicios" from the price list lands on the landing's #servicios
+- `planes.nav.portafolio` · publico · from `planes` · live · Header "portafolio" from the price list lands on the landing's #casos
+- `planes.nav.planes` · publico · from `planes` · live · Header "planes" from the price list lands on the landing's #planes
+- `planes.nav.metodologia` · publico · from `planes` · live · Header "metodología" from the price list lands on the landing's #enfoque
+- `planes.nav.contacto` · publico · from `planes` · live · Header "contacto" from the price list lands on the landing's #contacto
+- `planes.logo` · publico · from `planes` · live · Header logo from the price list → landing
+- `brief.empezar` · publico · from `brief` · live · "empezar el brief" opens the first step
+- `brief.salir` · publico · from `brief` · live · The × leaves the brief for the landing
+- `acceso.activar` · publico · from `login` · live · "recibí una invitación" → create your password
+- `acceso.activar.volver` · publico · from `login` · live · "ya tengo cuenta" → back to the login
+- `cliente.inicio` · cliente · from `cliente` · live · Client sidebar "Inicio"
+- `cliente.tareas` · cliente · from `cliente` · live · Client sidebar "Mis tareas"
+- `cliente.documentos` · cliente · from `cliente` · live · Client sidebar "Documentos"
+- `cliente.aprobaciones` · cliente · from `cliente` · live · Client sidebar "Aprobaciones"
+- `cliente.brief` · cliente · from `cliente` · live · Client sidebar "Brief"
+- `cliente.facturacion` · cliente · from `cliente` · live · Client sidebar "Membresía y facturación"
+- `cliente.escritorio.laptop` · cliente · from `cliente` · live · Desk object "laptop" → "ver mis tareas" opens Mis tareas
+- `cliente.escritorio.corcho` · cliente · from `cliente` · live · Desk object "corcho" → "ir a aprobaciones" opens Aprobaciones
+- `cliente.escritorio.cuaderno` · cliente · from `cliente` · live · Desk object "cuaderno" → "ver mis tareas" opens Mis tareas
+- `cliente.escritorio.carpeta` · cliente · from `cliente` · live · Desk object "carpeta" → "ir a documentos" opens Documentos
+- `cliente.escritorio.repisa` · cliente · from `cliente` · live · Desk object "repisa" → "ir al brief" opens Brief
+- `cliente.escritorio.taza` · cliente · from `cliente` · live · Desk object "taza" → "ver membresía y facturas" opens Membresía y facturación
+- `cliente.escritorio.telefono` · cliente · from `cliente` · live · Desk object "telefono" → "ver facturación" opens Membresía y facturación
+- `cliente.escritorio.camara` · cliente · from `cliente` · live · Desk object "camara" → "ir a documentos" opens Documentos
+- `equipo.espacio` · equipo · from `equipo` · live · Team sidebar "Mi espacio"
+- `equipo.clientes` · equipo · from `equipo` · live · Team sidebar "Clientes y proyectos"
+- `equipo.invitar` · equipo · from `equipo` · live · Team sidebar "Invitar cliente"
+- `equipo.escritorio.laptop` · equipo · from `equipo` · live · Desk object "laptop" → "ver clientes" opens Clientes y proyectos
+- `equipo.escritorio.corcho` · equipo · from `equipo` · live · Desk object "corcho" → "ver clientes" opens Clientes y proyectos
+- `equipo.escritorio.telefono` · equipo · from `equipo` · live · Desk object "telefono" → "invitar cliente" opens Invitar cliente
+- `equipo.escritorio.carpeta` · equipo · from `equipo` · live · Desk object "carpeta" → "ver clientes y proyectos" opens Clientes y proyectos
+- `equipo.escritorio.repisa` · equipo · from `equipo` · live · Desk object "repisa" → "ver clientes y proyectos" opens Clientes y proyectos
+- `equipo.escritorio.camara` · equipo · from `equipo` · live · Desk object "camara" → "ver cliente demo" opens the demo client's portal
+- `preview.inicio` · equipo · from `preview` · live · Preview sidebar "Inicio"
+- `preview.tareas` · equipo · from `preview` · live · Preview sidebar "Mis tareas"
+- `preview.documentos` · equipo · from `preview` · live · Preview sidebar "Documentos"
+- `preview.aprobaciones` · equipo · from `preview` · live · Preview sidebar "Aprobaciones"
+- `preview.brief` · equipo · from `preview` · live · Preview sidebar "Brief"
+- `preview.facturacion` · equipo · from `preview` · live · Preview sidebar "Membresía y facturación"
+- `preview.volver` · equipo · from `preview` · live · "volver al panel" leaves the preview for the team console
+- `cliente.entregables` · cliente · from `cliente` · planned, PR 0 (GitHub #1) · Client sidebar "Entregables"
+- `cliente.solicitudes` · cliente · from `cliente` · planned, PR 0 (GitHub #1) · Client sidebar "Solicitudes y aprobaciones"
+- `cliente.progreso` · cliente · from `cliente` · planned, PR 2 · Client sidebar "Progreso del proyecto"
+- `cliente.reportes` · cliente · from `cliente` · planned, PR 3 · Client sidebar "Reportes"
+- `cliente.soporte` · cliente · from `cliente` · planned, PR 3 · Client sidebar "Soporte"
+- `cliente.flujos` · cliente · from `cliente` · planned, PR 3 · Client sidebar "Flujos"
+- `cliente.pruebas` · cliente · from `cliente` · planned, PR 3 · Client sidebar "Pruebas"
+- `cliente.documentacion` · cliente · from `cliente` · planned, PR 3 · Client sidebar "Documentación técnica"
+- `cliente.campanas` · cliente · from `cliente` · planned, PR 7 · Client sidebar "Campañas"
+- `equipo.modulos` · equipo · from `equipo` · planned, PR 1 · Team sidebar "Módulos por proyecto"
+- `equipo.tablero` · equipo · from `equipo` · planned, PR 4 · Team sidebar "Tablero de tareas"
+- `equipo.aprobaciones` · equipo · from `equipo` · planned, PR 4 · Team sidebar "Aprobaciones"
+- `equipo.cobranza` · equipo · from `equipo` · planned, PR 4 · Team sidebar "Cobranza y cierres"
+- `equipo.documentos` · equipo · from `equipo` · planned, PR 5 · Team sidebar "Documentos"
+- `equipo.pipeline` · equipo · from `equipo` · planned, PR 6 · Team sidebar "Tablero de interés"
+- `equipo.briefs` · equipo · from `equipo` · planned, PR 6 · Team sidebar "Client briefs"
+- `equipo.agenda` · equipo · from `equipo` · planned, PR 6 · Team sidebar "Agenda"
+- `equipo.tarifas` · equipo · from `equipo` · planned, PR 6 · Team sidebar "Tarifas"
+- `equipo.comisiones` · equipo · from `equipo` · planned, PR 6 · Team sidebar "Comisiones"
+- `equipo.rodajes` · equipo · from `equipo` · planned, PR 7 · Team sidebar "Grabación y entrega"
+- `equipo.guiones` · equipo · from `equipo` · planned, PR 7 · Team sidebar "Guiones"
+- `equipo.material` · equipo · from `equipo` · planned, PR 7 · Team sidebar "Material de clientes"
+
+**Routes**
+
+- `/` · entry · via `home`
+- `/planes` · link · via `planes`
+- `/brief` · link · via `brief`
+- `/brief/:step` · flow · via `brief.wizard`
+- `/brief/agenda` · flow · via `brief.wizard`
+- `/brief/gracias` · flow · via `brief.wizard`
+- `/portal` · flow · via `acceso.entrar` · Linked from the header and footer, but it needs a session: signed out it redirects to /portal/login.
+- `/portal/login` · link · via `login`
+- `/portal/activar` · link · via `acceso.activar` · Also the landing page of the invitation e-mail (?token_hash=…&type=invite).
+- `/preview/:clienteId` · flow · via `preview`
+- `/about` · orphan · Leftover page of the Nuxt template, in English. Nothing links to it; delete it or link it.
+
+<!-- e2e:index:end -->
