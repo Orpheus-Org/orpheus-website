@@ -99,6 +99,33 @@ export const useBriefStore = defineStore('brief', () => {
       config.public.briefCorreoOrpheus
     )
     void submitBrief(payload, config.public.briefWebhookUrl)
+    void registrar(evento)
+  }
+
+  /**
+   * Put the brief on the sales board as a prospect (and, once a slot is picked,
+   * book the diagnosis). Best-effort like the webhook: the visitor's flow never
+   * waits on it or fails because of it.
+   */
+  async function registrar(evento: BriefEvento) {
+    const dia = cita.value.dia
+    const conCita = evento === 'cita_agendada' && dia && cita.value.hora
+    try {
+      await $fetch('/api/brief/lead', {
+        method: 'POST',
+        body: {
+          answers: respuestas.value,
+          ...(conCita && {
+            cita: {
+              fecha: `${dia.getFullYear()}-${String(dia.getMonth() + 1).padStart(2, '0')}-${String(dia.getDate()).padStart(2, '0')}`,
+              hora: cita.value.hora,
+            },
+          }),
+        },
+      })
+    } catch {
+      /* the team still gets the webhook; nothing to tell the visitor */
+    }
   }
 
   /**

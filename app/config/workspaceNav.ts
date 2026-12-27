@@ -104,8 +104,10 @@ export function clientNav(modulos: readonly string[] = []): WorkspaceNav {
   }
 }
 
-/** Team sections that exist today, per role, in the prototype's order. Sales and
- * production get their own workspaces later (blocks 6 and 7). */
+/** Team sections that exist today, per role, in the prototype's order. Sales has
+ * its own workspace (pipeline, agenda, price list, commissions), of which
+ * Dirección sees the pipeline and commissions; production gets its own later
+ * (block 7). */
 const TEAM_SECTIONS: Record<TeamRole, string[]> = {
   direccion: [
     'espacio',
@@ -116,6 +118,8 @@ const TEAM_SECTIONS: Record<TeamRole, string[]> = {
     'invitar',
     'documentos',
     'cobranza',
+    'pipeline',
+    'comisiones',
   ],
   desarrollo: [
     'espacio',
@@ -127,12 +131,12 @@ const TEAM_SECTIONS: Record<TeamRole, string[]> = {
     'documentos',
   ],
   produccion: ['espacio', 'tablero', 'aprobaciones', 'documentos'],
-  ventas: ['espacio'],
+  ventas: ['espacio', 'pipeline', 'briefs', 'agenda', 'tarifas', 'comisiones'],
 }
 
 /** A team member's sidebar. An unknown or missing role gets the smallest one. */
 export function teamNav(teamRole: TeamRole | null | undefined): WorkspaceNav {
-  const sections = (teamRole && TEAM_SECTIONS[teamRole]) || TEAM_SECTIONS.ventas
+  const sections = (teamRole && TEAM_SECTIONS[teamRole]) || ['espacio']
   return { items: sections.map((id) => ({ id })), groups: [] }
 }
 

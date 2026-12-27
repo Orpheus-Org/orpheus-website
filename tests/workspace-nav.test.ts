@@ -50,7 +50,8 @@ describe('teamNav', () => {
   })
 
   it('gives collections and closure to Dirección alone', () => {
-    expect(navIds(teamNav('direccion')).at(-1)).toBe('cobranza')
+    // After it come only the two sales sections Dirección also sees.
+    expect(navIds(teamNav('direccion')).slice(-3)).toEqual(['cobranza', 'pipeline', 'comisiones'])
     for (const role of ['desarrollo', 'produccion', 'ventas'] as const)
       expect(navIds(teamNav(role))).not.toContain('cobranza')
   })
@@ -64,8 +65,15 @@ describe('teamNav', () => {
     ])
   })
 
-  it('keeps sales to its desk', () => {
-    expect(navIds(teamNav('ventas'))).toEqual(['espacio'])
+  it('gives sales its own workspace and none of the project sections', () => {
+    expect(navIds(teamNav('ventas'))).toEqual([
+      'espacio',
+      'pipeline',
+      'briefs',
+      'agenda',
+      'tarifas',
+      'comisiones',
+    ])
   })
 
   it('gives a missing role the smallest sidebar, and every role its desk', () => {

@@ -283,6 +283,58 @@ Not built, and why:
 - **UI** (`VentasConsole.vue`, role `ventas`; `direccion` sees pipeline + comisiones): Mi espacio with `deskVentas()` object mapping on the existing `DeskScene`, Tablero de interés (stage columns + close rate), Seguimientos, Client briefs, Agenda (calendar event via Make), Tarifas (read-only from `tarifas.ts`), Mis comisiones.
 - Public `/brief` flow writes a `leads` row instead of only firing the webhook.
 
+**Status: built on branch `portal-pr6-ventas` (stacked on PR 5a).**
+
+What shipped:
+
+- **Config** `app/config/sales.ts`: stages, interest, origins, appointment kinds, and the
+  arithmetic the prototype does inline (a prospect's value from the price list, the commission
+  on what was collected, the Google Calendar link). Server and screens use the same functions.
+- **Schema** (migration `20261227193837_sales_workspace`, additive): `leads`, `appointments`,
+  `commission_scheme` (one row).
+- **API**: `GET/POST /api/leads`, `PATCH /api/leads/[id]`, `POST /api/leads/[id]/convert`,
+  `POST /api/appointments`, `PATCH /api/appointments/[id]`, `PUT /api/commissions/scheme`, and
+  the public `POST /api/brief/lead`. Ventas and Dirección work the board; only Dirección sets
+  the percentages and turns a won prospect into a client.
+- **UI** `VentasConsole.vue` with one screen per section: Mi espacio (sales desk on
+  `DeskScene`, follow-ups, next appointments), Tablero de interés (drag between stages, close
+  rate, amount collected on won cards), Client briefs, Agenda, Tarifas, Comisiones. Ventas has
+  all six; Dirección gets the board and commissions next to its own sections.
+- **Public brief**: sending the brief creates a prospect with its answers; picking a slot books
+  the diagnosis and moves it to "Diagnóstico agendado". The Make webhook still fires as before.
+
+Where it departs from the plan, and why:
+
+- **A prospect's brief lives on the prospect** (`leads.brief_answers`), not in `client_briefs`
+  with a nullable `lead_id`: that table's primary key is the client, and it holds the only real
+  data in the database. Converting copies the answers to `client_briefs` (source `sitio`).
+- **No `commissions` ledger.** As in the prototype, the commission is worked out from the
+  amount recorded on the won prospect. A ledger per invoice needs the answers listed under
+  "Puntos por definir" on the Comisiones screen (how long a monthly commission runs, when it is
+  paid, what happens on cancellation); those are business decisions, not built on guesses.
+- **Appointments open in Google Calendar by link**, as the prototype does, instead of a Make
+  scenario creating the event: no such scenario exists. Booking saves the appointment and
+  shows the link; it does not open a new tab on its own (browsers block that after a request).
+- **Conversion is Dirección's**, not sales': it creates a portal account and sends an invite.
+  The new client starts with what was sold as its contracted services (`clientes.contratado`),
+  so its document list (PR 5) is already the right one.
+- **Dirección's "ver brief" opens under the board**: it has no Client briefs section. In the
+  prototype that button sends Dirección back to its desk.
+- **A card can change what the prospect is interested in**: prospects from the site arrive with
+  nothing chosen, and the prototype only asks at creation.
+- **Tarifas has no "Documentos comerciales" list**: those are the templates PR 5 has not ported.
+- **No demo rows in the seed**: the board is one for the whole team and has no preview mode, so
+  example prospects would sit among real ones.
+
+To know before it goes live:
+
+- `POST /api/brief/lead` takes anonymous writes. It only stores the brief's own questions, with
+  length caps; the same contact sending again within a day updates its prospect instead of
+  adding one; and it stops creating prospects after 40 in an hour (site-wide). There is no
+  CAPTCHA.
+- A prospect is not told apart by seller: every seller sees the whole board (`owner_id` is
+  recorded for later).
+
 ### PR 7 — Contenido y Producción workspace
 
 - **Schema**: `campaigns` (cliente, nombre, canal, estado, inicio, resultado), `content_pieces` (cliente, formato, canal, etapa Idea→Publicado, fecha), `scripts` (cliente, título, estado Borrador→Grabado, body), `shoots` (cliente, tipo, inicio, duración, calendar event id).
