@@ -102,6 +102,7 @@ type Section =
   | 'modulos'
   | 'aprobaciones'
   | 'invitar'
+  | 'documentos'
   | 'cobranza'
 const activeSection = ref<Section>('espacio')
 
@@ -637,6 +638,17 @@ async function createCliente() {
     >
       <PageHeader :title="t('workspace.admin.aprobaciones.title') as string" />
       <TeamApprovals />
+    </section>
+
+    <section
+      v-else-if="activeSection === 'documentos'"
+      class="panel panel--ancho"
+    >
+      <PageHeader
+        :title="t('workspace.admin.documentos.title') as string"
+        :description="t('workspace.admin.documentos.description') as string"
+      />
+      <DocumentLibrary :team-role="teamRole" />
     </section>
 
     <section

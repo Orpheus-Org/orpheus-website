@@ -107,9 +107,26 @@ export function clientNav(modulos: readonly string[] = []): WorkspaceNav {
 /** Team sections that exist today, per role, in the prototype's order. Sales and
  * production get their own workspaces later (blocks 6 and 7). */
 const TEAM_SECTIONS: Record<TeamRole, string[]> = {
-  direccion: ['espacio', 'tablero', 'clientes', 'modulos', 'aprobaciones', 'invitar', 'cobranza'],
-  desarrollo: ['espacio', 'tablero', 'clientes', 'modulos', 'aprobaciones', 'invitar'],
-  produccion: ['espacio', 'tablero', 'aprobaciones'],
+  direccion: [
+    'espacio',
+    'tablero',
+    'clientes',
+    'modulos',
+    'aprobaciones',
+    'invitar',
+    'documentos',
+    'cobranza',
+  ],
+  desarrollo: [
+    'espacio',
+    'tablero',
+    'clientes',
+    'modulos',
+    'aprobaciones',
+    'invitar',
+    'documentos',
+  ],
+  produccion: ['espacio', 'tablero', 'aprobaciones', 'documentos'],
   ventas: ['espacio'],
 }
 
@@ -126,6 +143,10 @@ export const TASK_BOARD_ROLES: readonly TeamRole[] = ['direccion', 'desarrollo',
 /** Roles that keep a client's results up to date (indicators, weekly chart,
  * recommendations) and answer it in Soporte. */
 export const CLIENT_RESULTS_ROLES: readonly TeamRole[] = ['direccion', 'desarrollo', 'produccion']
+/** Roles that work the document library: who has each client's documents and
+ * where each one stands. Which documents a role may change is narrower
+ * (`canWriteDoc` in docCatalog.ts). */
+export const DOC_LIBRARY_ROLES: readonly TeamRole[] = ['direccion', 'desarrollo', 'produccion']
 /** Roles that run collections and service closure (notices, cancellations,
  * offboarding, reactivating access). */
 export const BILLING_ROLES: readonly TeamRole[] = ['direccion']

@@ -233,6 +233,49 @@ Mostly UI over tables that already exist.
 - **Schema**: `client_doc_forms` (cliente or lead, kind, estado `pendiente|borrador|revision|listo`, answers jsonb, assignedTo). Replaces the templates' empty `API_URL` + browser-only save.
 - **UI**: team **Documentos** panel (library by group, per-client status); client sees `externo` docs marked `listo` inside Entregables.
 
+**Status: the tracking half is built on branch `portal-pr5-doc-library` (stacked on PR 3). The
+templates are not ported, and how to bring them in is an open decision (below).**
+
+What shipped (PR 5a):
+
+- **Config** `app/config/docCatalog.ts`: the 40 document kinds in 6 groups (the prototype's
+  `DOCCAT` has 40, not ~28), each with its owner role and `externo|interno`; the matrix of 13
+  contract codes; commercial base and its secondary option; cross-project and results lists.
+  Owners are roles, not people (`ana` → Dirección, `socio` → Desarrollo, `prod` → Producción).
+- **Schema** (migration `20261227190142_doc_library`, additive): `client_doc_forms` as planned
+  (plus `version`, `author_id`, `state_at`; unique per client and kind), and two columns on
+  `clientes`: `contratado` (what the client contracted) and `docs_extra` (documents added by
+  hand). A document nobody has touched has no row: the list a client's project calls for is
+  computed from those two columns, so changing the contract never needs a sync.
+- **API** `/api/doc-forms` (one client's documents), `/api/doc-forms/summary` (library front
+  page and "Mis documentos"), `PATCH /api/doc-forms/[clienteId]/[kind]` (assign, change state),
+  `PUT …/contract`, `POST …/extra`. Team only. A role may change a document only if it can be
+  given that document: Ventas on the commercial ones, Producción on the rest, Dirección and
+  Desarrollo on all. Only the roles that manage projects edit the contract.
+- **UI**: section **Documentos** for Dirección, Desarrollo and Producción: the library (clients
+  with their ready count, the matrix, cross-project and results lists) and, per client, the
+  prototype's layout (contract card, commercial documents with the brief's status, one section
+  per contracted service, optional documents to include, additions, "agregar otro documento").
+- Two small additions to the prototype's card: "ya lo empecé" (marks a draft, since templates do
+  not save into the portal yet) and "reabrir" on a ready document.
+
+Not built, and why:
+
+- **The 16 templates.** They are not forms sharing one shell: each file is its own application
+  (1.48 MB in total) with an editor, a slide-deck view for the client, a PDF export, version
+  numbers, and data inherited from other documents (the SOW reads the diagnosis and the
+  proposal). Porting them as planned is roughly one block of work per template. Options:
+  1. Port them to Vue one by one, as this plan says, commercial chain first.
+  2. Serve the prototype's files unchanged behind the team login and point their storage hook
+     (`API_URL`, which they already support) at `client_doc_forms`. Days instead of weeks, and
+     `orpheus-mocks` stays the one place the templates are edited; but it is prototype code with
+     its own styles, and the plan ruled out serving raw HTML.
+  3. Option 2 now for the team, and port only the client-facing views.
+- **The client's side.** A document marked `listo` is not shown to the client yet: there is
+  nothing to open until its template exists in the portal. Until then the team exports the PDF
+  from the template and uploads it to the client's Entregables, as today.
+- "abrir plantilla" on the cards, and the per-document delivery date, wait for the same thing.
+
 ### PR 6 — Ventas workspace
 
 - **Schema**: `leads` (empresa, contacto, origen, interes `caliente|tibio|frio`, etapa — the 7 `ETAPAS_V`, items `text[]` of SRV/MEM codes, next action + date, notas, owner), `appointments` (lead or cliente, tipo, inicio/fin, calendar event id), `commission_scheme` (mensual %, anual %), `commissions` (lead/cliente, invoice, pct, amount). `client_briefs` gains nullable `lead_id` so a prospect's brief exists before they're a client.

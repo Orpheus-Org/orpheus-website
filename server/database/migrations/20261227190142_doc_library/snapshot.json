@@ -1,0 +1,475 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "6988fb9d-bbcb-411f-86a5-6f9f08e8d06a",
+  "prevIds": [
+    "8066aaaa-d18a-4ae7-9149-12c83c4e8ab6"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "doc_form_status"
+      ],
+      "writes": [
+        "s|enum|public.doc_form_status",
+        "n|enum|public.doc_form_status",
+        "e|enum|public.doc_form_status",
+        "n|type|public.doc_form_status"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "client_doc_forms"
+      ],
+      "writes": [
+        "s|tbl|public.client_doc_forms",
+        "n|tbl|public.client_doc_forms",
+        "e|tbl|public.client_doc_forms",
+        "n|rel|public.client_doc_forms",
+        "n|type|public.client_doc_forms",
+        "n|rel|public.client_doc_forms_pkey",
+        "n|rel|public.client_doc_forms_cliente_kind"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.doc_form_status"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "clientes",
+        "contratado"
+      ],
+      "writes": [
+        "s|col|public.clientes.contratado",
+        "n|col|public.clientes.contratado",
+        "e|col|public.clientes.contratado"
+      ],
+      "reads": [
+        "n|tbl|public.clientes",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "clientes",
+        "docs_extra"
+      ],
+      "writes": [
+        "s|col|public.clientes.docs_extra",
+        "n|col|public.clientes.docs_extra",
+        "e|col|public.clientes.docs_extra"
+      ],
+      "reads": [
+        "n|tbl|public.clientes",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "client_doc_forms"
+      ],
+      "writes": [
+        "s|fk|public.client_doc_forms.client_doc_forms_cliente_id_clientes_id_fkey",
+        "n|fk|public.client_doc_forms.client_doc_forms_cliente_id_clientes_id_fkey",
+        "e|fk|public.client_doc_forms.client_doc_forms_cliente_id_clientes_id_fkey",
+        "n|con|public.client_doc_forms.client_doc_forms_cliente_id_clientes_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.client_doc_forms",
+        "n|sch|public",
+        "n|tbl|public.clientes",
+        "n|sch|public",
+        "n|col|public.client_doc_forms.cliente_id",
+        "n|col|public.clientes.id",
+        "e|uniqueness|public.clientes.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "client_doc_forms"
+      ],
+      "writes": [
+        "s|fk|public.client_doc_forms.client_doc_forms_assigned_to_profiles_id_fkey",
+        "n|fk|public.client_doc_forms.client_doc_forms_assigned_to_profiles_id_fkey",
+        "e|fk|public.client_doc_forms.client_doc_forms_assigned_to_profiles_id_fkey",
+        "n|con|public.client_doc_forms.client_doc_forms_assigned_to_profiles_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.client_doc_forms",
+        "n|sch|public",
+        "n|tbl|public.profiles",
+        "n|sch|public",
+        "n|col|public.client_doc_forms.assigned_to",
+        "n|col|public.profiles.id",
+        "e|uniqueness|public.profiles.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "client_doc_forms"
+      ],
+      "writes": [
+        "s|fk|public.client_doc_forms.client_doc_forms_author_id_profiles_id_fkey",
+        "n|fk|public.client_doc_forms.client_doc_forms_author_id_profiles_id_fkey",
+        "e|fk|public.client_doc_forms.client_doc_forms_author_id_profiles_id_fkey",
+        "n|con|public.client_doc_forms.client_doc_forms_author_id_profiles_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.client_doc_forms",
+        "n|sch|public",
+        "n|tbl|public.profiles",
+        "n|sch|public",
+        "n|col|public.client_doc_forms.author_id",
+        "n|col|public.profiles.id",
+        "e|uniqueness|public.profiles.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "client_doc_forms",
+        "isRlsEnabled": true,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "doc_form_status",
+        "values": [
+          "pendiente",
+          "borrador",
+          "revision",
+          "listo"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "client_doc_forms",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "client_doc_forms",
+        "name": "cliente_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "client_doc_forms",
+        "name": "kind",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "client_doc_forms",
+        "name": "estado",
+        "type": "doc_form_status",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'pendiente'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "client_doc_forms",
+        "name": "answers",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "client_doc_forms",
+        "name": "version",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "1",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "client_doc_forms",
+        "name": "assigned_to",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "client_doc_forms",
+        "name": "author_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "client_doc_forms",
+        "name": "state_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "client_doc_forms",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "client_doc_forms",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clientes",
+        "name": "contratado",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clientes",
+        "name": "docs_extra",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "client_doc_forms",
+        "name": "client_doc_forms_cliente_id_clientes_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "cliente_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "clientes",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "client_doc_forms",
+        "name": "client_doc_forms_assigned_to_profiles_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "assigned_to"
+        ],
+        "schemaTo": "public",
+        "tableTo": "profiles",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "client_doc_forms",
+        "name": "client_doc_forms_author_id_profiles_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "author_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "profiles",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "client_doc_forms",
+        "name": "client_doc_forms_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "client_doc_forms",
+        "name": "client_doc_forms_cliente_kind",
+        "nameExplicit": true,
+        "columns": [
+          "cliente_id",
+          "kind"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    }
+  ]
+}
