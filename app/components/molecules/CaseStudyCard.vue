@@ -1,4 +1,7 @@
-<script setup lang="ts">
+<script
+  setup
+  lang="ts"
+>
 /**
  * CaseStudyCard - one full `.caso` article (#casos cat-estrategia): a media cover +
  * client/tags/lead + Reto/Solución/Resultado.
@@ -279,7 +282,9 @@ onBeforeUnmount(() => io?.disconnect())
             :href="item.src"
             target="_blank"
             rel="noopener"
-            >{{ media.ampliar }}</a
+            >{{
+              media.ampliar
+            }}</a
           >
           <figcaption class="slide-label">{{ item.label }}</figcaption>
         </figure>

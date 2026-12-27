@@ -1,0 +1,251 @@
+// Formatter, linter and import sorter for the whole repo (`yarn lint`, `yarn lint:fix`,
+// `yarn format`, `yarn check`). Replaces ESLint and Prettier; the options and rules below
+// were ported from their configs with `biome migrate`.
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.12/schema.json",
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
+  "files": {
+    "ignoreUnknown": true,
+    "includes": ["**", "!**/*.lock", "!.yarn"]
+  },
+  "formatter": {
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 100,
+    "lineEnding": "lf"
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "single",
+      "semicolons": "asNeeded",
+      "trailingCommas": "es5",
+      "arrowParentheses": "always"
+    }
+  },
+  // Templates and styles of `.vue` files, not only their scripts. Biome marks this as
+  // experimental and off by default; without it the Vue rules that read the template
+  // report nothing. `multiline` is Prettier's `singleAttributePerLine`.
+  "html": {
+    "experimentalFullSupportEnabled": true,
+    "formatter": {
+      "enabled": true,
+      "attributePosition": "multiline",
+      "selfCloseVoidElements": "always"
+    }
+  },
+  // Tailwind 4 directives (`@theme`, `@apply`, ...) in app/assets/css/main.css.
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
+    },
+    "formatter": {
+      "quoteStyle": "single"
+    }
+  },
+  "yaml": {
+    "formatter": {
+      "quoteStyle": "single"
+    }
+  },
+  // Import order: Node built-ins, packages, aliases (`~/`, `#imports`), relative paths.
+  "assist": {
+    "actions": {
+      "source": {
+        "organizeImports": {
+          "level": "on",
+          "options": {
+            "groups": [
+              ":NODE:",
+              ":BLANK_LINE:",
+              ":PACKAGE:",
+              ":BLANK_LINE:",
+              ":ALIAS:",
+              ":BLANK_LINE:",
+              ":PATH:"
+            ]
+          }
+        }
+      }
+    }
+  },
+  // The rules ESLint enforced (typescript-eslint, eslint-plugin-vue and @nuxt/eslint's
+  // recommended sets), by their Biome names, and nothing more: `preset: none` keeps
+  // Biome's own recommended set out. Many Vue rules are still in `nursery`, so they are
+  // listed one by one. Config files were not linted before and are not now.
+  "linter": {
+    "includes": ["**", "!*.config.js", "!*.config.ts", "!*.config.mjs"],
+    "rules": {
+      "preset": "none",
+      "complexity": {
+        "noArguments": "error",
+        "noBannedTypes": "error",
+        "noUselessThisAlias": "error",
+        "noUselessTypeConstraint": "error"
+      },
+      "correctness": {
+        "noDuplicateAttributes": "error",
+        "noUnusedImports": "warn",
+        "noUnusedVariables": {
+          "level": "warn",
+          "options": {
+            "ignoreRestSiblings": false
+          }
+        },
+        "noVueDataObjectDeclaration": "error",
+        "noVueDuplicateKeys": "error",
+        "noVueRefAsOperand": "error",
+        "noVueReservedKeys": "error",
+        "noVueReservedProps": "error",
+        "noVueVIfWithVFor": "error",
+        "noVueVOnNumberValues": "error",
+        "useVueValidTemplateRoot": "error",
+        "useVueValidVBind": "error",
+        "useVueValidVCloak": "error",
+        "useVueValidVElse": "error",
+        "useVueValidVElseIf": "error",
+        "useVueValidVFor": "error",
+        "useVueValidVHtml": "error",
+        "useVueValidVIf": "error",
+        "useVueValidVOn": "error",
+        "useVueValidVOnce": "error",
+        "useVueValidVPre": "error",
+        "useVueValidVText": "error",
+        "useVueVForKey": "error"
+      },
+      "nursery": {
+        // Stands in for prettier-plugin-tailwindcss. Its fix is not applied by
+        // `yarn lint:fix`; run `yarn biome check --write --unsafe` to sort.
+        "useTailwindSortedClasses": "warn",
+        "noTripleSlashReference": "error",
+        "noVueAsyncComputed": "error",
+        "noVueChildContent": "error",
+        "noVueComputedPropertiesInData": "error",
+        "noVueComputedPropertyCall": "error",
+        "noVueDeprecatedConfigKeyCodes": "error",
+        "noVueDeprecatedDeleteSet": "error",
+        "noVueDeprecatedDestroyedLifecycle": "error",
+        "noVueDeprecatedEventsApi": "error",
+        "noVueDeprecatedFilter": "error",
+        "noVueDeprecatedFunctionalTemplate": "error",
+        "noVueDeprecatedHtmlElementIs": "error",
+        "noVueDeprecatedInlineTemplate": "error",
+        "noVueDeprecatedListeners": "error",
+        "noVueDeprecatedModelDefinition": "error",
+        "noVueDeprecatedPropsDefaultThis": "error",
+        "noVueDeprecatedRouterLinkTagProp": "error",
+        "noVueDeprecatedScopeAttribute": "error",
+        "noVueDeprecatedScopedSlots": "error",
+        "noVueDeprecatedSlotAttribute": "error",
+        "noVueDeprecatedSlotScope": "error",
+        "noVueDeprecatedVBindSync": "error",
+        "noVueDeprecatedVIs": "error",
+        "noVueDeprecatedVOnNativeModifier": "error",
+        "noVueDuplicateVElseIf": "error",
+        "noVueExportInScriptSetup": "error",
+        "noVueExposeAfterAwait": "error",
+        "noVueLifecycleAfterAwait": "error",
+        "noVueLoneTemplate": "warn",
+        "noVueMultipleSlotArgs": "warn",
+        "noVueMutatingProps": "error",
+        "noVueRequiredPropWithDefault": "warn",
+        "noVueSideEffectsInComputed": "error",
+        "noVueTemplateKey": "error",
+        "noVueTemplateShadow": "warn",
+        "noVueTextareaMustache": "error",
+        "noVueThisInTemplate": "warn",
+        "noVueUndeclaredEmits": "warn",
+        "noVueUselessTemplateAttributes": "error",
+        "noVueVForTemplateKeyOnChild": "error",
+        "noVueVHtml": "warn",
+        "noVueVTextVHtmlOnComponent": "error",
+        "noVueWatchAfterAwait": "error",
+        "useConsistentBlockLang": {
+          "level": "error",
+          "options": {
+            "blocks": {
+              "script": {
+                "lang": ["ts"]
+              }
+            }
+          }
+        },
+        "useVueBaseImport": "error",
+        "useVueBlockOrder": "warn",
+        "useVueComponentIs": "error",
+        "useVueComputedPropertyReturn": "error",
+        "useVueConsistentEventHyphenation": "warn",
+        "useVueConsistentPropNameCasing": "warn",
+        "useVueConsistentVSlotStyle": "warn",
+        "useVueDefaultProp": "warn",
+        "useVueEmitsValidatorReturn": "error",
+        "useVueOneComponentPerFile": "warn",
+        "useVuePropTypeConstructor": "error",
+        "useVueRenderReturn": "error",
+        "useVueSlotsAsFunctions": "error",
+        "useVueToggleInsideTransition": "error",
+        "useVueTypedProps": "warn",
+        "useVueValidAttributeName": "error",
+        "useVueValidDefaultProp": "error",
+        "useVueValidDefineEmits": "error",
+        "useVueValidDefineOptions": "error",
+        "useVueValidDefineProps": "error",
+        "useVueValidNextTick": "error",
+        "useVueValidVIs": "error",
+        "useVueValidVMemo": "error",
+        "useVueValidVModel": "error",
+        "useVueValidVShow": "error",
+        "useVueValidVSlot": "error",
+        "useVueVOnExact": "error"
+      },
+      "style": {
+        "noCommonJs": "error",
+        "noNamespace": "error",
+        "noVueOptionsApi": "warn",
+        "useArrayLiterals": "error",
+        "useAsConstAssertion": "error",
+        "useConst": "error",
+        "useSpreadOverApply": "error",
+        "useVueConsistentVBindStyle": "warn",
+        "useVueConsistentVOnStyle": "warn",
+        "useVueHyphenatedAttributes": "warn",
+        "useVueMultiWordComponentNames": "error"
+      },
+      "suspicious": {
+        "noDuplicateEnumValues": "error",
+        "noExplicitAny": "error",
+        "noExtraNonNullAssertion": "error",
+        "noMisleadingInstantiator": "error",
+        "noNonNullAssertedOptionalChain": "error",
+        "noTsIgnore": "error",
+        "noUnsafeDeclarationMerging": "error",
+        "noVar": "error",
+        "noVueArrowFuncInWatch": "error",
+        "useNamespaceKeyword": "error"
+      }
+    }
+  },
+  "overrides": [
+    // Nuxt names pages, layouts and components in folders after their path, so a
+    // single-word file name is fine there.
+    {
+      "includes": [
+        "app/app.vue",
+        "app/error.vue",
+        "app/components/*/**",
+        "app/layouts/**",
+        "app/pages/**"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "useVueMultiWordComponentNames": "off"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -163,9 +163,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 /** Only the contact step has real validation in the mock — every other field is
  * optional/free-form. Returns the Spanish error sentence, or null if valid. */
 export type BriefContactValidation =
-  | { kind: 'missing'; fieldLabels: string[] }
-  | { kind: 'email' }
-  | null
+  { kind: 'missing'; fieldLabels: string[] } | { kind: 'email' } | null
 
 /** Returns which locale-translated field labels are missing / whether the email
  * looks malformed — formatting the actual Spanish sentence (`brief.requiredError`

@@ -1,4 +1,7 @@
-<script setup lang="ts">
+<script
+  setup
+  lang="ts"
+>
 /**
  * DisciplinaList - the mock's `.disc` numbered list (cat-marketing's 9
  * disciplines). Hover-highlight via CSS only, no JS.

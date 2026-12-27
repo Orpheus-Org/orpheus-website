@@ -1,4 +1,7 @@
-<script setup lang="ts">
+<script
+  setup
+  lang="ts"
+>
 /**
  * AccesoArte - the login/activation screen's left panel (mock's `.acceso-arte`):
  * fixed decorative line-map SVG + headline + tagline. Purely presentational, same

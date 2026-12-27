@@ -1,4 +1,7 @@
-<script setup lang="ts">
+<script
+  setup
+  lang="ts"
+>
 // The marketing landing page follows orpheus-mocks' fixed papel/tinta rhythm per
 // section — not the app-wide light/dark toggle — so it skips the default layout
 // (AppHeader/AppFooter + theme-reactive background) and composes its own chrome.

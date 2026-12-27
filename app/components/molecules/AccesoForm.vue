@@ -1,4 +1,7 @@
-<script setup lang="ts">
+<script
+  setup
+  lang="ts"
+>
 /**
  * AccesoForm - the mock's `.acceso-form` right panel (renderAcceso), one
  * component for both screens via `mode`, mirroring the mock's own single

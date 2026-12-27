@@ -1,4 +1,7 @@
-<script setup lang="ts">
+<script
+  setup
+  lang="ts"
+>
 /**
  * PlanesSection - `#planes` on the landing, between Servicios and the final CTA:
  * the three monthly memberships side by side (comparison table, the middle one
@@ -9,7 +12,7 @@
  * a mid gray (tinta mixed into papel) with papel tables, per the approved artifact.
  */
 import { brandConfig, serviceLines } from '~/config/brand'
-import { TARIFAS, mxn, type Servicio } from '~/config/tarifas'
+import { mxn, type Servicio, TARIFAS } from '~/config/tarifas'
 
 const lima = serviceLines.ia
 
@@ -157,7 +160,9 @@ const DEST = 1
                     :class="i === DEST ? 'pill--cta' : 'pill--solid'"
                     :to="`/planes#${m.cod}`"
                     :aria-label="`${t('planes.contratar')} ${m.nombre}`"
-                    >{{ t('planes.contratar') }}</NuxtLink
+                    >{{
+                      t('planes.contratar')
+                    }}</NuxtLink
                   >
                 </td>
               </tr>
@@ -216,7 +221,9 @@ const DEST = 1
                   class="pill pill--solid"
                   :to="`/planes#${s.cod}`"
                   :aria-label="`${t('planes.contratar')} ${s.nombre}`"
-                  >{{ t('planes.contratar') }}</NuxtLink
+                  >{{
+                    t('planes.contratar')
+                  }}</NuxtLink
                 >
               </td>
             </tr>
@@ -230,12 +237,16 @@ const DEST = 1
         <NuxtLink
           class="pill pill--solid"
           to="/planes"
-          >{{ t('planes.verCompletos') }}</NuxtLink
+          >{{
+            t('planes.verCompletos')
+          }}</NuxtLink
         >
         <NuxtLink
           class="pn-link"
           to="/planes#terminos"
-          >{{ t('planes.terminos') }}</NuxtLink
+          >{{
+            t('planes.terminos')
+          }}</NuxtLink
         >
       </div>
     </div>

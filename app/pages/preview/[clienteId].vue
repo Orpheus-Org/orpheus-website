@@ -1,4 +1,7 @@
-<script setup lang="ts">
+<script
+  setup
+  lang="ts"
+>
 /**
  * Admin preview of a client's own workspace — "Vista previa del portal de X.
  * Así lo ve Y", mirroring the mock's own preview banner. Equipo-only: reuses

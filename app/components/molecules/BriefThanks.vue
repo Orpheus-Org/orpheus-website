@@ -1,4 +1,7 @@
-<script setup lang="ts">
+<script
+  setup
+  lang="ts"
+>
 import { fmtLargo } from '~/utils/clientBrief'
 
 const { t } = useLocale()
@@ -26,9 +29,7 @@ function onClose() {
 <template>
   <div>
     <p class="label b-suave">{{ t('brief.thanks.eyebrow') }}</p>
-    <h1 class="b-h1 b-h1-sm">
-      Gracias,<span class="l2">{{ firstName }}</span>
-    </h1>
+    <h1 class="b-h1 b-h1-sm">Gracias,<span class="l2">{{ firstName }}</span></h1>
     <p class="b-intro">{{ t('brief.thanks.body', { dateClause }) }}</p>
     <div class="b-acciones">
       <a

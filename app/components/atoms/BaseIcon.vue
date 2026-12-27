@@ -1,4 +1,7 @@
-<script setup lang="ts">
+<script
+  setup
+  lang="ts"
+>
 /**
  * Stroke icon set ported from the portal mock's `IC`/`ic()` helper
  * (orpheus-mocks-pr2 portal.html) — one shared 24x24 stroke shell, inner

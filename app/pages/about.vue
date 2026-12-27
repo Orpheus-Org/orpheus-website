@@ -1,4 +1,7 @@
-<script setup lang="ts">
+<script
+  setup
+  lang="ts"
+>
 definePageMeta({
   title: 'About',
 })
@@ -29,8 +32,7 @@ useHead({
         <li><strong>Tailwind CSS v4</strong> - Modern utility-first CSS framework</li>
         <li><strong>Drizzle ORM</strong> - Type-safe PostgreSQL database integration</li>
         <li><strong>Zod</strong> - Runtime validation for API and forms</li>
-        <li><strong>ESLint</strong> - With auto-sort imports and unused detection</li>
-        <li><strong>Prettier</strong> - Code formatting with Tailwind plugin</li>
+        <li><strong>Biome</strong> - Linting, formatting and import sorting</li>
         <li><strong>Prose Styles</strong> - Brand-aware markdown rendering</li>
       </ul>
 

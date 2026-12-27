@@ -1,4 +1,7 @@
-<script setup lang="ts">
+<script
+  setup
+  lang="ts"
+>
 /**
  * TerminosTexto - the TyC clauses (app/config/terminos.ts) as headings, paragraphs
  * and lists. Used on /planes (#terminos) and inside its checkout, where the client

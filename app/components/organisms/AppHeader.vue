@@ -1,4 +1,7 @@
-<script setup lang="ts">
+<script
+  setup
+  lang="ts"
+>
 import logoUrl from '~/assets/images/orpheus-logo.png'
 import { brandConfig } from '~/config/brand'
 
@@ -120,7 +123,7 @@ const navLinks = computed(() =>
   gap: 6px;
 }
 .nav a {
-  font: 500 15px/1 var(--font-primary);
+  font: 500 15px / 1 var(--font-primary);
   text-decoration: none;
   padding: 9px 14px;
   border-radius: 999px;
@@ -141,7 +144,7 @@ const navLinks = computed(() =>
   gap: 6px;
 }
 .acceso-link {
-  font: 500 15px/1 var(--font-primary);
+  font: 500 15px / 1 var(--font-primary);
   text-decoration: none;
   padding: 9px 14px;
   border-radius: 999px;
@@ -162,7 +165,7 @@ const navLinks = computed(() =>
   align-items: center;
   border-radius: 999px;
   padding: 10px 18px;
-  font: 500 15px/1 var(--font-primary);
+  font: 500 15px / 1 var(--font-primary);
   text-decoration: none;
   white-space: nowrap;
   will-change: transform;

@@ -1,4 +1,7 @@
-<script setup lang="ts">
+<script
+  setup
+  lang="ts"
+>
 import { BRIEF_STEP_FIELDS, BRIEF_STEP_ORDER } from '~/config/briefFields'
 import type { BriefStepId } from '~/types/brief'
 import { briefNextPath, briefPrevPath } from '~/utils/briefRoute'

@@ -1,4 +1,7 @@
-<script setup lang="ts">
+<script
+  setup
+  lang="ts"
+>
 /**
  * ProjectCard - the mock's `.proy` card (cat-ia / cat-desarrollo project grids):
  * a screenshot window (`sc-win`) over name, kind pill, lead and a definition list.

@@ -1,4 +1,7 @@
-<script setup lang="ts">
+<script
+  setup
+  lang="ts"
+>
 /**
  * The admin side of the workspace (`/portal` as `equipo`) — three sections
  * (Mi espacio / Clientes y proyectos / Invitar cliente), restyled against
@@ -634,7 +637,7 @@ async function createCliente() {
   font-size: 12.5px;
 }
 h2 {
-  font: 700 17px/1.2 var(--font-primary);
+  font: 700 17px / 1.2 var(--font-primary);
   letter-spacing: -0.02em;
   margin: 0;
 }

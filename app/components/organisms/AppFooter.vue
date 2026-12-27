@@ -1,4 +1,7 @@
-<script setup lang="ts">
+<script
+  setup
+  lang="ts"
+>
 /**
  * AppFooter - the mock's `.pie` closing footer: contact details (correo, WhatsApp,
  * base), the two brand taglines, copyright + planes/portal links, "volver arriba".
@@ -56,7 +59,9 @@ const datos = computed<DatoRow[]>(() => {
             :href="row.href"
             :target="row.href.startsWith('http') ? '_blank' : undefined"
             :rel="row.href.startsWith('http') ? 'noopener' : undefined"
-            >{{ row.value }}</a
+            >{{
+              row.value
+            }}</a
           >
           <template v-else>{{ row.value }}</template>
         </dd>

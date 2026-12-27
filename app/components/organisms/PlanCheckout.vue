@@ -1,4 +1,7 @@
-<script setup lang="ts">
+<script
+  setup
+  lang="ts"
+>
 /**
  * PlanCheckout - the /planes "contratar" dialog, ported from the approved artifact:
  * 1 · Tus datos → 2 · Ventanilla de cobro → 3 · Invitación.
@@ -12,7 +15,7 @@
  *   final screen says the team will get in touch.
  */
 import { brandConfig, serviceLines } from '~/config/brand'
-import { TARIFAS, mxn } from '~/config/tarifas'
+import { mxn, TARIFAS } from '~/config/tarifas'
 import { TERMINOS_VERSION } from '~/config/terminos'
 
 const blanco = brandConfig.light.neutral
@@ -319,48 +322,48 @@ async function cobrar() {
         <p class="caption">{{ t('planes.checkout.datosNota') }}</p>
         <div class="pl-form">
           <label class="campo"
-            ><span>{{ t('planes.checkout.empresa') }}</span
-            ><input
+            ><span>{{ t('planes.checkout.empresa') }}</span><input
               v-model="datos.empresa"
               autocomplete="organization"
               required
-          /></label>
+            /></label
+          >
           <label class="campo"
-            ><span>{{ t('planes.checkout.contacto') }}</span
-            ><input
+            ><span>{{ t('planes.checkout.contacto') }}</span><input
               v-model="datos.contacto"
               autocomplete="name"
               required
-          /></label>
+            /></label
+          >
           <label class="campo"
-            ><span>{{ t('planes.checkout.correo') }}</span
-            ><input
+            ><span>{{ t('planes.checkout.correo') }}</span><input
               v-model="datos.correo"
               type="email"
               autocomplete="email"
               required
-          /></label>
+            /></label
+          >
           <label class="campo"
-            ><span>WhatsApp</span
-            ><input
+            ><span>WhatsApp</span><input
               v-model="datos.whatsapp"
               type="tel"
               autocomplete="tel"
               inputmode="tel"
               :placeholder="t('planes.checkout.diezDigitos') as string"
-          /></label>
+            /></label
+          >
           <label class="campo"
-            ><span>{{ t('planes.checkout.giro') }}</span
-            ><input
+            ><span>{{ t('planes.checkout.giro') }}</span><input
               v-model="datos.giro"
               :placeholder="t('planes.checkout.giroEj') as string"
-          /></label>
+            /></label
+          >
           <label class="campo"
-            ><span>{{ t('planes.checkout.ciudad') }}</span
-            ><input
+            ><span>{{ t('planes.checkout.ciudad') }}</span><input
               v-model="datos.ciudad"
               autocomplete="address-level2"
-          /></label>
+            /></label
+          >
           <label class="campo ancho"
             ><span
               >{{ t('planes.checkout.objetivo') }}
@@ -382,23 +385,22 @@ async function cobrar() {
             class="ancho pl-fiscal"
           >
             <label class="campo"
-              ><span>{{ t('planes.checkout.razon') }}</span
-              ><input v-model="datos.razon"
-            /></label>
+              ><span>{{ t('planes.checkout.razon') }}</span><input v-model="datos.razon" /></label
+            >
             <label class="campo"
-              ><span>RFC</span
-              ><input
+              ><span>RFC</span><input
                 v-model="datos.rfc"
                 autocapitalize="characters"
                 maxlength="13"
-            /></label>
+              /></label
+            >
             <label class="campo"
-              ><span>{{ t('planes.checkout.cp') }}</span
-              ><input
+              ><span>{{ t('planes.checkout.cp') }}</span><input
                 v-model="datos.cp"
                 inputmode="numeric"
                 maxlength="5"
-            /></label>
+              /></label
+            >
             <label class="campo"
               ><span>{{ t('planes.checkout.uso') }}</span
               ><select v-model="datos.uso">
@@ -415,7 +417,8 @@ async function cobrar() {
             ><input
               v-model="datos.vendedor"
               :placeholder="t('planes.checkout.vendedorEj') as string"
-          /></label>
+            /></label
+          >
           <label class="ancho pl-check"
             ><input
               v-model="datos.acepto"
@@ -565,8 +568,7 @@ async function cobrar() {
               type="checkbox"
             />
             {{ t('planes.checkout.aceptoTyc', { version: TERMINOS_VERSION }) }}
-            <b>{{ datos.correo }}</b
-            >.</label
+            <b>{{ datos.correo }}</b>.</label
           >
         </div>
         <p
@@ -618,8 +620,7 @@ async function cobrar() {
               ? t('planes.checkout.listoEnviado', { correo: datos.correo })
               : t('planes.checkout.listoSinEnvio', { correo: datos.correo })
           }}
-          {{ t('planes.checkout.referencia') }}: <span class="dato">{{ referencia }}</span
-          >.
+          {{ t('planes.checkout.referencia') }}: <span class="dato">{{ referencia }}</span>.
         </p>
         <p
           v-if="error"
@@ -637,7 +638,9 @@ async function cobrar() {
           <NuxtLink
             class="pill pill--solid"
             to="/"
-            >{{ t('planes.checkout.volver') }}</NuxtLink
+            >{{
+              t('planes.checkout.volver')
+            }}</NuxtLink
           >
         </div>
       </div>

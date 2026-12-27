@@ -1,4 +1,7 @@
-<script setup lang="ts">
+<script
+  setup
+  lang="ts"
+>
 /**
  * Quote - the mock's `.cita` pull-quote: large italic serif, closing clause in the
  * IA line color. Only ever used on a dark/tinta section so far (Enfoque) — colors

@@ -1,4 +1,7 @@
-<script setup lang="ts">
+<script
+  setup
+  lang="ts"
+>
 import { brandConfig } from '~/config/brand'
 import type { ActivationCredentials } from '~/types/auth'
 

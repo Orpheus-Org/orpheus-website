@@ -1,4 +1,7 @@
-<script setup lang="ts">
+<script
+  setup
+  lang="ts"
+>
 /**
  * LineTag - the mock's `.tag[data-n]` chip: a service-line number badge + label,
  * reused on team member cards and case-study cards alike. Border/text color is
@@ -12,7 +15,9 @@ defineProps<{ n: number; label: string; color: string; textColor: string }>()
     <span
       class="tag-n"
       :style="{ background: color, color: textColor }"
-      >{{ n }}</span
+      >{{
+        n
+      }}</span
     >
     {{ label }}
   </li>

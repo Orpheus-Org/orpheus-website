@@ -9,9 +9,9 @@ import type { ApiPaginatedResponse, ApiPaginationInfo, ApiResponse } from '~/typ
 // Re-export types for convenience
 export type {
   ApiErrorInfo,
+  ApiPaginatedResponse,
   ApiPaginationInfo,
   ApiResponse,
-  ApiPaginatedResponse,
 } from '~/types/api'
 export { isApiError, isApiSuccess, isPaginatedSuccess } from '~/types/api'
 

@@ -1,4 +1,7 @@
-<script setup lang="ts">
+<script
+  setup
+  lang="ts"
+>
 /**
  * BriefProgress - the Client Brief wizard's dot/segment stepper (`ruta()` in the
  * mock). `position` 0..titles.length-1 is a form step, `titles.length` is the

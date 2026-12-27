@@ -1,4 +1,7 @@
-<script setup lang="ts">
+<script
+  setup
+  lang="ts"
+>
 /**
  * TbdChip - the mock's `.pd` "POR DEFINIR: …" placeholder chip, centralized.
  *

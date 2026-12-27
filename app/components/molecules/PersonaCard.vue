@@ -1,4 +1,7 @@
-<script setup lang="ts">
+<script
+  setup
+  lang="ts"
+>
 /**
  * PersonaCard - one team-member card from the `#equipo` `.personas` grid.
  * Two poster headline treatments (`variant`): `meet` ("Conoce a / la X" headline —
@@ -91,7 +94,9 @@ withDefaults(
       <span
         class="poster-sticker"
         :style="{ background: stickerColor, top: stickerTop, right: stickerRight }"
-        >{{ sticker }}</span
+        >{{
+          sticker
+        }}</span
       >
 
       <p

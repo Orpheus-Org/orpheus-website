@@ -1,4 +1,7 @@
-<script setup lang="ts">
+<script
+  setup
+  lang="ts"
+>
 /**
  * SignalPill - the mock's `.senal` pill: the recurring "paper tab" chip used for
  * section-header labels, category nav-links (with a colored `bala` number), and the

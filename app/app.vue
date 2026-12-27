@@ -1,4 +1,7 @@
-<script setup lang="ts">
+<script
+  setup
+  lang="ts"
+>
 // Initialize brand system - injects CSS variables into :root
 // This must be called at app root to ensure all components have access
 const { brand } = useBrand()

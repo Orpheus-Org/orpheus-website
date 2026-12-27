@@ -1,4 +1,7 @@
-<script setup lang="ts">
+<script
+  setup
+  lang="ts"
+>
 /**
  * BriefShell - the Client Brief's page chrome: the full-bleed "tinta" (dark)
  * surface, the sticky top bar (brand name, section label, draft controls, exit)
@@ -128,7 +131,7 @@ function descartar() {
   border: none;
   cursor: pointer;
   color: color-mix(in srgb, var(--brief-fg) 65%, transparent);
-  font: 500 13px/1 var(--font-primary);
+  font: 500 13px / 1 var(--font-primary);
   text-decoration: underline;
   text-underline-offset: 3px;
   padding: 6px 4px;

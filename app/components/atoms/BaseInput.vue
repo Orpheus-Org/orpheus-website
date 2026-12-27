@@ -1,4 +1,7 @@
-<script setup lang="ts">
+<script
+  setup
+  lang="ts"
+>
 /**
  * BaseInput - the Client Brief wizard's text-field style (`.b-campo` + `.brief input`):
  * uppercase label, underline-only border, papel text on the brief's dark/tinta
