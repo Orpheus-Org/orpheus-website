@@ -512,6 +512,20 @@ export async function probe(
   control: ControlInfo,
   { settleMs = 450, mask = [] as string[], ignore = [] as string[] } = {}
 ): Promise<ProbeResult> {
+  // Getting to the control is not the control doing something: the page scrolls to bring
+  // it into view and may react to the pointer arriving. Both happen first, and only then
+  // is the "before" picture taken.
+  const target = page.locator(control.path)
+  let error: string | undefined
+  let position: { x: number; y: number } | undefined
+  try {
+    await target.scrollIntoViewIfNeeded({ timeout: 4000 })
+    position = await clickPoint(target)
+    await target.hover({ timeout: 4000, position })
+    await page.waitForTimeout(120)
+  } catch (e) {
+    error = e instanceof Error ? whyNotClicked(e.message) : String(e)
+  }
   const before = await fingerprint(page, mask)
 
   const events = new Set<string>()
@@ -551,13 +565,12 @@ export async function probe(
   page.on('framenavigated', onNavigated)
   page.on('pageerror', onPageError)
 
-  let error: string | undefined
   try {
-    const target = page.locator(control.path)
-    await target.scrollIntoViewIfNeeded({ timeout: 4000 })
-    await target.click({ timeout: 4000, position: await clickPoint(target) })
-    await page.waitForTimeout(settleMs)
-    await page.waitForLoadState('domcontentloaded').catch(() => {})
+    if (!error) {
+      await target.click({ timeout: 4000, position })
+      await page.waitForTimeout(settleMs)
+      await page.waitForLoadState('domcontentloaded').catch(() => {})
+    }
   } catch (e) {
     error = e instanceof Error ? whyNotClicked(e.message) : String(e)
   } finally {

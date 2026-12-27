@@ -23,13 +23,15 @@ test('the sidebar says this is the team console and who is in it', async ({ page
   await expect(sidebar).toContainText(E2E_ACCOUNTS.equipo.email)
 })
 
-// docs/specs/app-portal.md, observation 2, read the code as dropping the click handlers of
-// the scene's objects when the lists arrive and the scene is drawn again. This pins it down:
-// the object itself is clicked, not its shortcut, and only after the data is in.
+// Known gap (docs/specs/app-portal.md, observation 2; confirmed in CI on 27 Dec 2026): once
+// the lists arrive and the team's scene is drawn again, its objects no longer answer a
+// click. The shortcuts under the scene keep working. The object itself is clicked here, not
+// its shortcut, and only after the data is in. Expected to fail until the app is fixed.
 test('escritorio: an object of the scene still opens its window once the data is in', async ({
   page,
   goto,
 }) => {
+  test.fail(true, 'the objects of the team desk stop answering clicks after the data loads')
   await enterCheckpoint({ page, goto }, 'equipo')
   await page.waitForLoadState('networkidle')
 

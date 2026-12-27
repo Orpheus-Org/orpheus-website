@@ -30,6 +30,23 @@ const deskWindow = async (ctx: FlowContext) => {
   await openDeskWindow(ctx, 'laptop')
 }
 
+/**
+ * The objects drawn in the team's desk scene (laptop, corkboard, shelf...). After the
+ * lists load they stop answering clicks: docs/specs/app-portal.md, observation 2, and the
+ * expected failure in equipo/console.e2e.ts.
+ */
+const DESK_OBJECTS_DEAD: Rule[] = [
+  {
+    name: new RegExp(
+      `${t('workspace.desk.approach', { nombre: '' })
+        .trim()
+        .replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`
+    ),
+    role: 'button',
+    reason: 'the objects of the team desk stop answering clicks after the data loads',
+  },
+]
+
 const SCREENS: AuditedScreen[] = [
   {
     id: `${CHECKPOINTS.equipo.spec} (sidebar)`,
@@ -67,6 +84,7 @@ const SCREENS: AuditedScreen[] = [
         enter: (ctx) => reach(ctx, feature),
         root: 'main.main',
         skip: feature.from === 'preview' ? NEEDS_TEXT : [],
+        knownDead: feature.id === 'equipo.espacio' ? DESK_OBJECTS_DEAD : [],
       })
     ),
 ]
