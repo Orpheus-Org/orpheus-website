@@ -89,7 +89,7 @@ export function defineAuditTests(screens: AuditedScreen[]): void {
           .toEqual([])
         expect
           .soft(
-            report.revived.map((r) => describeControl(r.control)),
+            report.revived.map((r) => `${describeControl(r.control)}: ${r.evidence.join(', ')}`),
             'listed in knownDead but they work now: remove the entry'
           )
           .toEqual([])

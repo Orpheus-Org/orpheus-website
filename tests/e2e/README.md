@@ -149,6 +149,18 @@ a click that changed something the screen is entered again, with `localStorage` 
 audit runs, every request that would write (anything but GET) is answered with a 503 by the suite,
 so "aprobar" or "invitar cliente" can be clicked without changing data or sending e-mail.
 
+Three things would make a dead control pass, so each is kept out of the comparison:
+
+- **The screen still loading.** A list that arrives during the click changes the page by itself,
+  and some screens behave differently before and after (the team desk does). The audit waits until
+  no `fetch` or XHR is unanswered and the content has stopped changing, on entry and on every
+  re-entry.
+- **Scrolling.** The control is scrolled into view before the "before" picture is taken.
+- **The pointer arriving.** The pointer is put on the control first as well, so a tooltip or a
+  highlight is not taken for the click. The one exception is a control that the pointer alone turns
+  into the chosen one and that says so (`aria-selected`, `aria-pressed`, `aria-current` or
+  `aria-expanded` changes), like the service tabs on the landing: that counts as working.
+
 Only what is on screen in that state is judged: a control that is transparent, cut off by its
 container or not taking pointer events is left out. What appears after an interaction (a dialog, a
 desk window and its dock) is audited as a screen of its own, with an `enter` that opens it.

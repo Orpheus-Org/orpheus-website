@@ -9,6 +9,10 @@ import type { Dialog, Download, Frame, Locator, Page, Request, Route } from '@pl
  *   click must change something a user could notice (the page, the URL, scroll, focus,
  *   stored state) or cause a request, popup, download, file chooser or browser dialog.
  *
+ * Three things would make a dead control look alive, and each is kept out of the
+ * comparison: the screen still loading its data, the page scrolling to bring the control
+ * into view, and the pointer arriving on it.
+ *
  * While a screen is audited every non-GET request is answered here instead of reaching
  * a server, so clicking "aprobar", "pagar" or "cerrar sesión" proves the button is
  * wired without approving, paying or ending the shared session.
@@ -351,16 +355,51 @@ function changedKeys(a: Fingerprint, b: Fingerprint): (keyof Fingerprint)[] {
   return FINGERPRINT_KEYS.filter((key) => a[key] !== b[key])
 }
 
+/** The data requests (fetch and XHR) a page is still waiting for. */
+export interface RequestWatch {
+  inFlight: () => number
+  stop: () => void
+}
+
+/**
+ * Keeps count of the page's data requests that have not been answered yet. A screen that
+ * fetches its lists after it is shown is not the screen a user works on until they are in.
+ * Install it before the page loads.
+ */
+export function watchRequests(page: Page): RequestWatch {
+  const open = new Set<Request>()
+  const onRequest = (request: Request) => {
+    if (['fetch', 'xhr'].includes(request.resourceType())) open.add(request)
+  }
+  const onAnswered = (request: Request) => {
+    open.delete(request)
+  }
+  page.on('request', onRequest)
+  page.on('requestfinished', onAnswered)
+  page.on('requestfailed', onAnswered)
+  return {
+    inFlight: () => open.size,
+    stop: () => {
+      page.off('request', onRequest)
+      page.off('requestfinished', onAnswered)
+      page.off('requestfailed', onAnswered)
+    },
+  }
+}
+
 /**
  * Waits until the page content has stopped changing by itself (data arriving, an opening
- * animation, a loading bar) and returns what still changes with nobody touching it, which
- * is then not accepted as evidence of a click. `null` when the content never holds still.
+ * animation, a loading bar) and, when `requests` is given, until no data request is left
+ * unanswered. Returns what still changes with nobody touching it, which is then not
+ * accepted as evidence of a click. `null` when the content never holds still. A request
+ * that is never answered (a long poll) does not block past the timeout.
  */
 async function holdStill(
   page: Page,
   mask: string[],
   quietMs: number,
-  timeoutMs: number
+  timeoutMs: number,
+  requests?: RequestWatch
 ): Promise<(keyof Fingerprint)[] | null> {
   const deadline = Date.now() + timeoutMs
   let previous = await fingerprint(page, mask)
@@ -368,10 +407,24 @@ async function holdStill(
     await page.waitForTimeout(quietMs)
     const next = await fingerprint(page, mask)
     const changed = changedKeys(previous, next)
-    if (!changed.includes('dom')) return changed
-    if (Date.now() > deadline) return null
+    const quiet = !changed.includes('dom')
+    if (quiet && !requests?.inFlight()) return changed
+    if (Date.now() > deadline) return quiet ? changed : null
     previous = next
   }
+}
+
+/**
+ * Resolves once the page has all its data and has finished drawing it: no data request
+ * unanswered, and the content unchanged for `quietMs`. For tests that have to act on the
+ * loaded screen and not on the one the server rendered.
+ */
+export async function settle(
+  page: Page,
+  requests: RequestWatch,
+  { quietMs = 300, timeoutMs = 10_000 } = {}
+): Promise<void> {
+  await holdStill(page, [], quietMs, timeoutMs, requests)
 }
 
 /* ------------------------------------------------------------- remembered state */
@@ -461,7 +514,6 @@ export async function blockMutations(page: Page): Promise<BlockedRequest[]> {
 
 /* ------------------------------------------------------------------ click probe */
 
-/** Clicks `control` and reports whether anything observable happened. */
 /** Playwright's first line says only "timeout"; the reason is further down its call log. */
 function whyNotClicked(message: string): string {
   const lines = message.split('\n').map((line) => line.replace(/^\s*-\s*/, '').trim())
@@ -507,22 +559,38 @@ async function clickPoint(target: Locator): Promise<{ x: number; y: number } | u
   return point ?? undefined
 }
 
+/** The attributes by which a control says it is the chosen or the open one. */
+async function chosenState(target: Locator): Promise<string> {
+  return target.evaluate(
+    (el) =>
+      ['aria-selected', 'aria-pressed', 'aria-current', 'aria-expanded']
+        .map((attr) => el.getAttribute(attr) ?? '')
+        .join('|'),
+    undefined,
+    { timeout: 4000 }
+  )
+}
+
+/** Clicks `control` and reports whether anything observable happened. */
 export async function probe(
   page: Page,
   control: ControlInfo,
   { settleMs = 450, mask = [] as string[], ignore = [] as string[] } = {}
 ): Promise<ProbeResult> {
   // Getting to the control is not the control doing something: the page scrolls to bring
-  // it into view and may react to the pointer arriving. Both happen first, and only then
-  // is the "before" picture taken.
+  // it into view and may react to the pointer arriving (a tooltip, a highlight). Both
+  // happen first, and only then is the "before" picture taken.
   const target = page.locator(control.path)
   let error: string | undefined
   let position: { x: number; y: number } | undefined
+  let chosenByPointer = false
   try {
     await target.scrollIntoViewIfNeeded({ timeout: 4000 })
+    const stateBefore = await chosenState(target)
     position = await clickPoint(target)
     await target.hover({ timeout: 4000, position })
     await page.waitForTimeout(120)
+    chosenByPointer = (await chosenState(target)) !== stateBefore
   } catch (e) {
     error = e instanceof Error ? whyNotClicked(e.message) : String(e)
   }
@@ -600,6 +668,9 @@ export async function probe(
   }
 
   const evidence = [...changed, ...events]
+  // The one reaction to the pointer that does count: a tab that opens as soon as the
+  // pointer is on it says so itself (aria-selected), and has nothing left to do on click.
+  if (!evidence.length && !error && chosenByPointer) evidence.push('chosen by the pointer')
   return { control, alive: evidence.length > 0, evidence, exceptions, error }
 }
 
@@ -648,13 +719,15 @@ export async function auditControls(page: Page, options: AuditOptions): Promise<
 
   await installEffectRecorder(page)
   const blocked = await blockMutations(page)
+  const requests = watchRequests(page)
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await enter()
 
   // A screen that keeps changing with nobody touching it would make every click look
-  // alive. The audit waits for it to hold still; whatever still moves then is not
-  // accepted as evidence, and if the content itself never stops, nothing can be judged.
-  const ignore = await holdStill(page, mask, quietMs, 10_000)
+  // alive. The audit waits until its data is in and it holds still; whatever still moves
+  // then is not accepted as evidence, and if the content itself never stops, nothing can
+  // be judged.
+  const ignore = await holdStill(page, mask, quietMs, 10_000, requests)
   if (!ignore) {
     throw new Error(
       `This screen keeps changing on its own (no ${quietMs} ms without a change in 10 s, with ` +
@@ -674,8 +747,9 @@ export async function auditControls(page: Page, options: AuditOptions): Promise<
       await writeStored(page, stored)
       await enter()
     }
-    // Same reason as above: the click must be compared with a screen that has settled.
-    await holdStill(page, mask, 300, 6000)
+    // Same reason as above: the click must be compared with a screen that has settled,
+    // and made on the screen a user gets once its lists have loaded.
+    await holdStill(page, mask, 300, 10_000, requests)
   }
 
   const controls = await listControls(page, root)
@@ -719,6 +793,7 @@ export async function auditControls(page: Page, options: AuditOptions): Promise<
     else if (!result.alive && !expectedDead) report.dead.push(result)
     else if (result.alive && expectedDead) report.revived.push(result)
   }
+  requests.stop()
   return report
 }
 

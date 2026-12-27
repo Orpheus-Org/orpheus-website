@@ -31,9 +31,10 @@ const deskWindow = async (ctx: FlowContext) => {
 }
 
 /**
- * The objects drawn in the team's desk scene (laptop, corkboard, shelf...). After the
- * lists load they stop answering clicks: docs/specs/app-portal.md, observation 2, and the
- * expected failure in equipo/console.e2e.ts.
+ * The objects drawn in the team's desk scene (laptop, corkboard, shelf...). Once the lists
+ * have loaded they no longer open their windows: docs/specs/app-portal.md, observation 2,
+ * and the pair of tests in equipo/console.e2e.ts. The audit clicks them on the loaded
+ * screen, so it must find them dead.
  */
 const DESK_OBJECTS_DEAD: Rule[] = [
   {
@@ -43,7 +44,7 @@ const DESK_OBJECTS_DEAD: Rule[] = [
         .replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`
     ),
     role: 'button',
-    reason: 'the objects of the team desk stop answering clicks after the data loads',
+    reason: 'the objects of the team desk stop opening their windows once its lists load',
   },
 ]
 

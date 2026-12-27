@@ -1,10 +1,11 @@
 import { DEMO_CLIENTE_ID } from '../../../app/config/demoClient'
 import { FEATURES, TEAM_DESK } from '../site-map'
+import { settle, watchRequests } from '../support/audit'
 import { e2eEnv, STACK_HINT } from '../support/env'
 import { E2E_ACCOUNTS, E2E_CLIENTE, E2E_CONTENT } from '../support/fixtures'
 import { enterCheckpoint, reach } from '../support/flow'
 import { t } from '../support/i18n'
-import { expect, test } from '../support/test'
+import { expect, type Page, test } from '../support/test'
 
 /**
  * What the team does in its console and inside a client's preview, against the rows of
@@ -23,23 +24,51 @@ test('the sidebar says this is the team console and who is in it', async ({ page
   await expect(sidebar).toContainText(E2E_ACCOUNTS.equipo.email)
 })
 
-// Known gap (docs/specs/app-portal.md, observation 2; confirmed in CI on 27 Dec 2026): once
-// the lists arrive and the team's scene is drawn again, its objects no longer answer a
-// click. The shortcuts under the scene keep working. The object itself is clicked here, not
-// its shortcut, and only after the data is in. Expected to fail until the app is fixed.
-test('escritorio: an object of the scene still opens its window once the data is in', async ({
-  page,
-  goto,
-}) => {
-  test.fail(true, 'the objects of the team desk stop answering clicks after the data loads')
-  await enterCheckpoint({ page, goto }, 'equipo')
-  await page.waitForLoadState('networkidle')
-
+// Known gap (docs/specs/app-portal.md, observation 2): the team's scene is drawn again
+// each time one of its three lists arrives, and the click handlers of its objects are
+// bound once, to the first drawing. The two tests below are the two halves of that: the
+// object itself is clicked, not its shortcut (the shortcuts keep working), first while the
+// lists are held back and then once they are in. The client's desk is not affected: it is
+// only put on screen after its data has loaded.
+test.describe('escritorio: an object drawn in the scene', () => {
+  const TEAM_LISTS = ['/api/clientes', '/api/tasks/mine', '/api/activity']
   const laptop = TEAM_DESK.find((d) => d.object === 'laptop')!
-  await page.locator('.obj[data-o="laptop"]').click()
-  const deskWindow = page.locator('.desk-pantalla')
-  await expect(deskWindow).toBeVisible()
-  await expect(deskWindow.locator('[data-desk-ir]')).toContainText(laptop.action!)
+  /** The button inside the laptop's window: on screen only when that window has opened. */
+  const action = (page: Page) =>
+    page.locator('.desk-pantalla').getByRole('button', { name: laptop.action! })
+
+  test('opens its window while the lists are still loading', async ({ page, goto }) => {
+    const requests = watchRequests(page)
+    let release = () => {}
+    const held = new Promise<void>((resolve) => {
+      release = resolve
+    })
+    await page.route(
+      (url) => TEAM_LISTS.includes(url.pathname),
+      async (route) => {
+        await held
+        await route.fallback().catch(() => {})
+      }
+    )
+
+    await enterCheckpoint({ page, goto }, 'equipo')
+    await page.locator(`.obj[data-o="${laptop.object}"]`).click()
+    await expect(action(page)).toBeVisible()
+
+    // Let the lists through and wait for them, so the test does not end on aborted requests.
+    release()
+    await settle(page, requests)
+  })
+
+  test('still opens it once the lists are in', async ({ page, goto }) => {
+    test.fail(true, 'the objects of the team desk stop opening their windows once its lists load')
+    const requests = watchRequests(page)
+    await enterCheckpoint({ page, goto }, 'equipo')
+    await settle(page, requests)
+
+    await page.locator(`.obj[data-o="${laptop.object}"]`).click()
+    await expect(action(page)).toBeVisible({ timeout: 3000 })
+  })
 })
 
 test('clientes: every client has a row with a way into its portal', async ({ page, goto }) => {
