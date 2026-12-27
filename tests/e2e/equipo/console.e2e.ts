@@ -1,5 +1,5 @@
 import { DEMO_CLIENTE_ID } from '../../../app/config/demoClient'
-import { FEATURES } from '../site-map'
+import { FEATURES, TEAM_DESK } from '../site-map'
 import { e2eEnv, STACK_HINT } from '../support/env'
 import { E2E_ACCOUNTS, E2E_CLIENTE, E2E_CONTENT } from '../support/fixtures'
 import { enterCheckpoint, reach } from '../support/flow'
@@ -21,6 +21,23 @@ test('the sidebar says this is the team console and who is in it', async ({ page
   await expect(sidebar).toContainText(t('workspace.shell.agencyAdmin'))
   await expect(sidebar).toContainText(E2E_ACCOUNTS.equipo.team!.rol)
   await expect(sidebar).toContainText(E2E_ACCOUNTS.equipo.email)
+})
+
+// docs/specs/app-portal.md, observation 2, read the code as dropping the click handlers of
+// the scene's objects when the lists arrive and the scene is drawn again. This pins it down:
+// the object itself is clicked, not its shortcut, and only after the data is in.
+test('escritorio: an object of the scene still opens its window once the data is in', async ({
+  page,
+  goto,
+}) => {
+  await enterCheckpoint({ page, goto }, 'equipo')
+  await page.waitForLoadState('networkidle')
+
+  const laptop = TEAM_DESK.find((d) => d.object === 'laptop')!
+  await page.locator('.obj[data-o="laptop"]').click()
+  const deskWindow = page.locator('.desk-pantalla')
+  await expect(deskWindow).toBeVisible()
+  await expect(deskWindow.locator('[data-desk-ir]')).toContainText(laptop.action!)
 })
 
 test('clientes: every client has a row with a way into its portal', async ({ page, goto }) => {

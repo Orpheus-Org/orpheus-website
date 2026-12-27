@@ -44,7 +44,20 @@ const SCREENS: AuditedScreen[] = [
   },
   // The resting desk shows neither of these two: they exist once a window is open.
   { id: 'equipo.espacio (desk window)', enter: deskWindow, root: '.desk-pantalla' },
-  { id: 'equipo.espacio (desk dock)', enter: deskWindow, root: '.dk-dock' },
+  {
+    id: 'equipo.espacio (desk dock)',
+    enter: deskWindow,
+    root: '.dk-dock',
+    skip: [
+      {
+        name: t('workspace.admin.deskObjects.laptop.nombre'),
+        role: 'button',
+        reason:
+          'the window that is already open: nothing to do. The dock marks it with a class ' +
+          'only; with aria-current the audit would see it is the selected one by itself',
+      },
+    ],
+  },
   ...featuresFor('equipo')
     .filter((feature) => feature.navId || feature.from === 'preview')
     .filter((feature) => feature.id !== 'preview.volver')
