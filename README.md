@@ -124,18 +124,34 @@ yarn test
 yarn test --watch
 ```
 
+Browser tests of the user flows (Playwright) come in two halves:
+
+```bash
+# tests/e2e: what CI runs. The site map against the code, and the public site in a browser
+yarn test:e2e
+
+# tests/e2e-live: the client portal and the team console, signed in against a real
+# Supabase stack that the command starts for itself (needs Docker and the Supabase CLI)
+yarn test:e2e:live
+```
+
+See `tests/e2e/README.md` for the layout, the environment variables and how to add a flow.
+
 ## Scripts
 
-| Command           | Description          |
-| ----------------- | -------------------- |
-| `yarn dev`        | Start dev server     |
-| `yarn build`      | Build for production |
-| `yarn test`       | Run tests            |
-| `yarn lint`       | Run ESLint           |
-| `yarn format`     | Format with Prettier |
-| `yarn type-check` | TypeScript check     |
-| `yarn db:studio`  | Open Drizzle Studio  |
+| Command              | Description                     |
+| -------------------- | ------------------------------- |
+| `yarn dev`           | Start dev server                |
+| `yarn build`         | Build for production            |
+| `yarn test`          | Run tests                       |
+| `yarn test:e2e`      | Run browser tests               |
+| `yarn test:e2e:live` | Run the signed-in browser tests |
+| `yarn lint`          | Run ESLint                      |
+| `yarn format`        | Format with Prettier            |
+| `yarn type-check`    | TypeScript check                |
+| `yarn db:studio`     | Open Drizzle Studio             |
 
 ## Documentation
 
-See `CLAUDE.md` for detailed development guidelines.
+See `CLAUDE.md` for detailed development guidelines, `docs/specs/` for the specs of every screen
+and the user flows, and `docs/portal-master-plan.md` for the portal build plan.
