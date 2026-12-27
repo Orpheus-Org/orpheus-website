@@ -34,13 +34,14 @@ test.describe('landing', () => {
   // section links are hidden and nothing replaces them; the mock has a menu overlay.
   // Marked as an expected failure so the day a menu ships this turns red and the marker goes.
   test('at phone width the header still offers a way to the sections', async ({ page, goto }) => {
-    test.fail(true, 'no mobile menu yet: the section links disappear under 860px')
     await page.setViewportSize({ width: 390, height: 844 })
     await goto('/')
+    await expect(page.getByRole('banner')).toBeVisible()
     const sectionLink = page
       .getByRole('banner')
       .getByRole('link', { name: HEADER_SECTIONS[0].label, exact: true })
     const menuButton = page.getByRole('banner').getByRole('button', { name: /men[uú]/i })
+    test.fail(true, 'no mobile menu yet: the section links disappear under 860px')
     await expect(sectionLink.or(menuButton).first()).toBeVisible({ timeout: 3000 })
   })
 })

@@ -202,9 +202,9 @@ test('the last step cannot be sent by someone who skipped the contact step', asy
   page,
   goto,
 }) => {
-  test.fail(true, 'no guard yet: /brief/inversion submits an empty brief and moves on')
   await goto('/brief/inversion')
   await page.getByRole('button', { name: t('brief.submit') }).click()
   await page.waitForTimeout(1500)
+  test.fail(true, 'no guard yet: /brief/inversion submits an empty brief and moves on')
   expect(relativeUrl(page), 'an empty brief must not reach the agenda').not.toBe('/brief/agenda')
 })
