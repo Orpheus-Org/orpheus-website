@@ -111,7 +111,8 @@ differs from the bullets below:
 **Status: built on branch `portal-pr2-route` (stacked on PR 1).** What shipped, and where it
 departs from the list below:
 
-- Schema as listed (migration `20261227172318_project_route`). `approvals.document_id` is used
+- Schema as listed (migration `20261227172318_project_route`, additive, already applied to the
+  hosted project on 2026-12-27). `approvals.document_id` is used
   when present; approvals created before it existed still match their file by title.
 - API: `GET /api/phases?clienteId=`, `POST /api/phases` (one or several phases, so adopting the
   suggested route is one request), `PATCH`/`DELETE /api/phases/[id]`,
