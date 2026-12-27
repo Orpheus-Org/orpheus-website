@@ -44,22 +44,25 @@ task completion, approval, upload, opening a deliverable through a signed URL), 
 and `/preview/[id]` with each team control. No team-only string reached the client's DOM or any
 `/api` response. Branch `portal-impl` is stacked on it.
 
-**Database exposure found and fixed on `portal-impl` (not yet applied to the hosted project).**
-Every `public` table had row-level security off with full grants to `anon`/`authenticated`, so the
-publishable key alone could read and write all of them through PostgREST. The hosted project is in
-the same state, and it has no `client-files` bucket or storage policies at all
-(`storage-setup.sql` was never applied there). The branch enables RLS on all tables (migration
-`20261227072207_enable_rls`), rewrites the bucket policies (this is the storage-policy fix #1
-flagged, plus upload/replace/delete rules) and tightens `POST /api/documents`. To roll out: apply
-the migration, then run `server/database/storage-setup.sql` in the Supabase SQL editor.
+**Database access closed on `portal-impl` and on the hosted project (2026-12-27).** The `public`
+tables had row-level security off, so PostgREST served them to the browser roles; the hosted
+project also had no `client-files` bucket or storage policies. The branch enables RLS on all tables
+(migration `20261227072207_enable_rls`), rewrites the bucket policies (this is the storage-policy
+fix #1 flagged, plus upload/replace/delete rules) and tightens `POST /api/documents`. On the hosted
+project the migration is applied and recorded and `server/database/storage-setup.sql` has been run;
+both were checked from outside with the publishable key. The non-empty tables were first copied to
+the schema `backup_20261227` in the same database (not API-exposed; drop it once nobody needs it).
+Re-run `storage-setup.sql` on the hosted project whenever that file changes:
+`tests/data-access.test.ts` only checks the local stack.
 
 **Local setup that makes the gate runnable:** a worktree-local `.env` pointing at the local stack
 (`supabase status` gives `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_KEY`, `SUPABASE_SECRET_KEY`).
 `yarn test:run` loads it by itself now. Don't run the tests while `yarn dev` is up in the same
 checkout: they rebuild `.nuxt` and the dev server starts returning 500s.
 
-Still to do in this block: merge #1, roll the database fix out, the vault catalog mirror (the vault
-still marks every price `POR DEFINIR`, so this is all published prices, not only the new ones).
+Still to do in this block: get `portal-impl` (which carries #1) into main, the vault catalog
+mirror (the vault still marks every price `POR DEFINIR`, so this is all published prices, not only
+the new ones), and turning on leaked-password protection in the hosted project's Auth settings.
 
 **Design reference:** `orpheus-mocks`, branch `mocks/catalogo-srv-07-08-09` (its PR #3, still
 open), folder `mocks/pagina-web-actualizada-3` (23 Dec 2026). It supersedes the 21 Dec prototype
