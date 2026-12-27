@@ -3,42 +3,71 @@
   "version": "10",
   "dialect": "postgres",
   "id": "a190671d-889a-40ce-96c8-6a689f81a9b6",
-  "prevIds": ["49d254b4-889f-46a6-8989-7d720b5fb11a"],
+  "prevIds": [
+    "49d254b4-889f-46a6-8989-7d720b5fb11a"
+  ],
   "footprints": [
     {
       "statementType": "create_enum",
-      "statementTarget": ["enum", "public", "team_role"],
+      "statementTarget": [
+        "enum",
+        "public",
+        "team_role"
+      ],
       "writes": [
         "s|enum|public.team_role",
         "n|enum|public.team_role",
         "e|enum|public.team_role",
         "n|type|public.team_role"
       ],
-      "reads": ["n|sch|public"]
+      "reads": [
+        "n|sch|public"
+      ]
     },
     {
       "statementType": "add_column",
-      "statementTarget": ["column", "public", "clientes", "modulos"],
+      "statementTarget": [
+        "column",
+        "public",
+        "clientes",
+        "modulos"
+      ],
       "writes": [
         "s|col|public.clientes.modulos",
         "n|col|public.clientes.modulos",
         "e|col|public.clientes.modulos"
       ],
-      "reads": ["n|tbl|public.clientes", "n|sch|public"]
+      "reads": [
+        "n|tbl|public.clientes",
+        "n|sch|public"
+      ]
     },
     {
       "statementType": "add_column",
-      "statementTarget": ["column", "public", "profiles", "team_role"],
+      "statementTarget": [
+        "column",
+        "public",
+        "profiles",
+        "team_role"
+      ],
       "writes": [
         "s|col|public.profiles.team_role",
         "n|col|public.profiles.team_role",
         "e|col|public.profiles.team_role"
       ],
-      "reads": ["n|tbl|public.profiles", "n|sch|public", "n|enum|public.team_role"]
+      "reads": [
+        "n|tbl|public.profiles",
+        "n|sch|public",
+        "n|enum|public.team_role"
+      ]
     },
     {
       "statementType": "add_check",
-      "statementTarget": ["table", "public", "profiles"],
+      "statementTarget": [
+        "table",
+        "public",
+        "profiles"
+      ],
       "writes": [
         "s|ck|public.profiles.profiles_team_role_matches_role",
         "n|ck|public.profiles.profiles_team_role_matches_role",
@@ -59,7 +88,12 @@
       "row": {
         "schema": "public",
         "name": "team_role",
-        "values": ["direccion", "desarrollo", "produccion", "ventas"],
+        "values": [
+          "direccion",
+          "desarrollo",
+          "produccion",
+          "ventas"
+        ],
         "entityType": "enums"
       }
     },
