@@ -29,6 +29,12 @@ export type ActivityEvent =
   | { eventType: 'service.reactivated'; payload: Record<string, never> }
   | { eventType: 'offboarding.delivered'; payload: Record<string, never> }
   | { eventType: 'change.requested'; payload: { title: string } }
+  /** A message in the client's Soporte thread. The client sees the team's
+   * replies in its feed, not an echo of its own messages. */
+  | {
+      eventType: 'support.message'
+      payload: { from: 'cliente' | 'equipo'; visibleToClient: boolean }
+    }
   /** A notice sent to the client's contract email — the team's record of it
    * ("Comunicaciones enviadas"); never shown in the client's feed. */
   | {

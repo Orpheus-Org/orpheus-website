@@ -39,6 +39,25 @@ async function postToMake(body: Record<string, unknown>): Promise<boolean> {
   }
 }
 
+/**
+ * Tells the team something happened in a client's portal (a support message,
+ * for example). Not a notice to the client, so nothing is recorded under
+ * "Comunicaciones enviadas". Only who and what kind: the text itself stays in
+ * the portal.
+ */
+export function notifyTeam(
+  evento: string,
+  cliente: Pick<NoticeRecipient, 'id' | 'empresa'>,
+  extra?: Record<string, unknown>
+): Promise<boolean> {
+  return postToMake({
+    evento,
+    fecha: new Date().toISOString().slice(0, 10),
+    cliente,
+    ...extra,
+  })
+}
+
 export async function sendNotice(
   db: Pick<ReturnType<typeof useDatabase>, 'insert'>,
   params: {

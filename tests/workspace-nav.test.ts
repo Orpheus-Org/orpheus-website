@@ -13,7 +13,12 @@ describe('clientNav', () => {
   it('gives every client the base sections, with the account ones grouped', () => {
     const nav = clientNav()
     expect(nav.items.map((i) => i.id)).toEqual(['inicio', 'progreso', 'entregables', 'solicitudes'])
-    expect(nav.groups).toEqual([{ id: 'cuenta', items: [{ id: 'brief' }, { id: 'facturacion' }] }])
+    expect(nav.groups).toEqual([
+      {
+        id: 'cuenta',
+        items: [{ id: 'reportes' }, { id: 'soporte' }, { id: 'brief' }, { id: 'facturacion' }],
+      },
+    ])
   })
 
   it('shows an optional module only when it is on for the client and its view exists', () => {

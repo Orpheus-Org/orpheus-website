@@ -1478,6 +1478,8 @@
       "clientes": "Clientes y proyectos",
       "invitar": "Invitar",
       "modulos": "Módulos por proyecto",
+      "reportes": "Reportes",
+      "soporte": "Soporte",
       "campanas": "Campañas",
       "flujos": "Flujos",
       "pruebas": "Pruebas",
@@ -1543,7 +1545,7 @@
       "cuadernoLabel": "PENDIENTES",
       "carpetaLabel": "DOCUMENTOS",
       "tazaLabel": "PLAN",
-      "camara": "DOCS",
+      "camara": "KPIS",
       "inicio": {
         "kpiTareasPendientes": "Tareas pendientes",
         "kpiAprobaciones": "Aprobaciones",
@@ -1605,19 +1607,18 @@
           "action": "ver membresía y facturas"
         },
         "telefono": {
-          "nombre": "Facturación",
-          "labelPending": "Pago pendiente",
-          "labelDefault": "Facturación",
-          "noPending": "Sin pendientes",
-          "action": "ver facturación"
+          "nombre": "Soporte",
+          "label": "Mensajes",
+          "title": "Habla con el equipo",
+          "none": "Todavía no hay mensajes.",
+          "action": "escribir al equipo"
         },
         "camara": {
-          "nombre": "Documentos recientes",
-          "label": "Lo último",
-          "labelDefault": "Documentos",
-          "count": "{n} documentos",
-          "none": "Nada todavía",
-          "action": "ir a documentos"
+          "nombre": "Reportes",
+          "label": "Resultados",
+          "title": "Cómo vamos",
+          "none": "Los indicadores aparecen al arrancar.",
+          "action": "ver reportes"
         }
       },
       "solicitudes": {
@@ -1708,7 +1709,8 @@
         "serviceCanceled": "Se canceló el servicio ({motivo}). Tu acceso sigue activo hasta el {fecha}.",
         "serviceReactivated": "Se reactivó tu servicio",
         "offboardingDelivered": "Te entregamos tu información de cierre (Client Offboarding)",
-        "changeRequested": "Enviaste una solicitud de cambio: <b>{title}</b>"
+        "changeRequested": "Enviaste una solicitud de cambio: <b>{title}</b>",
+        "supportMessage": "El equipo te respondió en Soporte"
       },
       "ruta": {
         "title": "Progreso del proyecto",
@@ -1844,6 +1846,113 @@
         "sent": "Solicitud enviada. Te respondemos por correo.",
         "sendFailed": "No se pudo enviar la solicitud. Inténtalo de nuevo."
       },
+      "reportes": {
+        "title": "Reportes",
+        "description": "Indicadores, resultados y recomendaciones de tu proyecto.",
+        "loadFailed": "No se pudieron cargar tus reportes. Recarga la página.",
+        "saveFailed": "No se pudo guardar. Revisa los datos e inténtalo de nuevo.",
+        "emptyTitle": "Tus indicadores aparecen aquí",
+        "emptyBody": "Después del diagnóstico definimos qué medir y cada semana verás cómo va.",
+        "inWeeks": "en {n} semanas",
+        "trendOf": "Tendencia de {nombre} en {n} semanas",
+        "recommendations": "Recomendaciones",
+        "edit": "editar",
+        "remove": "quitar",
+        "cancel": "cancelar",
+        "editTitle": "Actualizar los reportes",
+        "editIntro": "Solo el equipo ve esta tarjeta. Lo que guardes aquí es lo que el cliente ve arriba.",
+        "needNameValue": "Escribe el nombre del indicador y su valor.",
+        "needSeries": "Escribe la tendencia como números separados por comas, al menos dos. Ejemplo: 9, 10, 12.5",
+        "needWeek": "Escribe el título de la gráfica y sus valores como números separados por comas, sin negativos.",
+        "kpiNew": "Indicador nuevo",
+        "kpiEditing": "Editar indicador",
+        "kpiName": "Indicador",
+        "kpiNamePlaceholder": "Alcance mensual",
+        "kpiValue": "Valor de hoy",
+        "kpiDelta": "Cambio",
+        "kpiSeries": "Tendencia, de la semana más antigua a la más reciente",
+        "kpiAdd": "agregar indicador",
+        "kpiSave": "guardar indicador",
+        "weekTitle": "Gráfica por semana",
+        "weekName": "Título",
+        "weekNamePlaceholder": "Mensajes recibidos por semana",
+        "weekUnit": "Qué cuenta cada barra",
+        "weekUnitPlaceholder": "mensajes",
+        "weekValues": "Un valor por semana, de la más antigua a la más reciente",
+        "weekSave": "guardar gráfica",
+        "weekRemove": "quitar gráfica",
+        "recoTitle": "Recomendación nueva",
+        "recoLabel": "Recomendación",
+        "recoAdd": "agregar recomendación"
+      },
+      "soporte": {
+        "title": "Soporte",
+        "description": "Dudas, solicitudes y acuerdos con el equipo.",
+        "loadFailed": "No se pudieron cargar los mensajes. Recarga la página.",
+        "sendFailed": "No se pudo enviar el mensaje. Inténtalo de nuevo.",
+        "threadLabel": "Mensajes",
+        "empty": "Todavía no hay mensajes.",
+        "kindLabel": "Tipo de mensaje",
+        "kind": {
+          "duda": "duda",
+          "cambio": "solicitud de cambio",
+          "acuerdo": "acuerdo"
+        },
+        "messageLabel": "Mensaje",
+        "placeholder": "Escribe tu mensaje",
+        "replyPlaceholder": "Escribe la respuesta del equipo",
+        "send": "enviar",
+        "hours": "Respondemos en horario laboral.",
+        "teamNote": "El cliente recibe un aviso cuando el equipo responde."
+      },
+      "modulos": {
+        "loadFailed": "No se pudo cargar esta sección. Recarga la página.",
+        "saveFailed": "No se pudo guardar. Revisa los datos e inténtalo de nuevo.",
+        "needTitle": "Escribe el nombre.",
+        "remove": "quitar",
+        "add": "agregar",
+        "flujos": {
+          "description": "Tus automatizaciones, paso por paso.",
+          "empty": "Sin flujos todavía.",
+          "state": {
+            "activo": "Activo",
+            "prueba": "En prueba",
+            "borrador": "Borrador"
+          },
+          "stateOf": "Estado de {title}",
+          "addTitle": "Flujo nuevo",
+          "titleLabel": "Nombre del flujo",
+          "stateLabel": "Estado",
+          "runsLabel": "Ejecuciones",
+          "runsPlaceholder": "318 esta semana",
+          "stepsLabel": "Pasos, uno por renglón",
+          "stepsPlaceholder": "Mensaje entrante\nBusca cliente en ERP\nPasa a ventas",
+          "needSteps": "Escribe al menos un paso, uno por renglón."
+        },
+        "pruebas": {
+          "description": "Casos de prueba y sus resultados.",
+          "summary": "{ok} de {n} casos aprobados.",
+          "empty": "Sin casos de prueba todavía.",
+          "colCase": "Caso de prueba",
+          "colFlow": "Flujo",
+          "colResult": "Resultado",
+          "result": {
+            "pasa": "pasa",
+            "falla": "falla",
+            "pendiente": "pendiente"
+          },
+          "resultOf": "Resultado de {title}",
+          "addTitle": "Caso de prueba nuevo",
+          "titleLabel": "Caso de prueba"
+        },
+        "documentacion": {
+          "description": "Todo lo necesario para operar y dar mantenimiento.",
+          "empty": "Sin documentación todavía.",
+          "addTitle": "Nota técnica nueva",
+          "titleLabel": "Título",
+          "descLabel": "Descripción"
+        }
+      },
       "facturacion": {
         "title": "Membresía y facturación",
         "description": "Tu plan con Orpheus Studio, lo que incluye, tus pagos y tus facturas.",
@@ -1969,7 +2078,8 @@
           "serviceCanceled": "Se canceló el servicio de <b>{empresa}</b> ({motivo})",
           "serviceReactivated": "Se reactivó el servicio de <b>{empresa}</b>",
           "offboardingDelivered": "Se entregó el Client Offboarding a <b>{empresa}</b>",
-          "changeRequested": "<b>{empresa}</b> envió una solicitud de cambio: <b>{title}</b>"
+          "changeRequested": "<b>{empresa}</b> envió una solicitud de cambio: <b>{title}</b>",
+          "supportMessage": "Mensaje nuevo en Soporte de <b>{empresa}</b>"
         }
       },
       "tablero": {
@@ -2127,6 +2237,8 @@
           "progreso": "Etapas, hitos y avances",
           "entregables": "Documentos, reportes, propuestas y entregas",
           "solicitudes": "Lo que necesitamos del cliente: información, archivos y aprobaciones",
+          "reportes": "Indicadores y recomendaciones",
+          "soporte": "Dudas, solicitudes y acuerdos",
           "brief": "El Client Brief de la empresa",
           "facturacion": "Su plan, pagos y facturas",
           "campanas": "Campañas activas por canal",
