@@ -6,6 +6,7 @@ import { useDatabase } from '../../database'
 import { approvals, clientes, tasks } from '../../database/schema'
 import { defineApiHandler } from '../../lib'
 import { requireEquipo, requireProfile } from '../../utils/auth'
+import { loadAccountStates } from '../../utils/collections'
 import { loadRoutes } from '../../utils/phases'
 
 /**
@@ -16,7 +17,8 @@ import { loadRoutes } from '../../utils/phases'
  * need a separate aggregate endpoint. `progreso` is the project route's
  * milestones done; a client whose route has no milestones yet falls back to
  * tasks done, the measure used before routes existed. `nivel` is the client's
- * level, from the points of the tasks it has completed.
+ * level, from the points of the tasks it has completed. `cuenta` says whether
+ * the account is working, suspended for an unpaid invoice, or canceled.
  */
 export default defineApiHandler(async (event) => {
   const profile = await requireProfile(event)
@@ -36,10 +38,11 @@ export default defineApiHandler(async (event) => {
     db.select({ clienteId: approvals.clienteId, status: approvals.status }).from(approvals),
   ])
 
-  const routes = await loadRoutes(
-    db,
-    clienteRows.map((c) => c.id)
-  )
+  const clienteIds = clienteRows.map((c) => c.id)
+  const [routes, accounts] = await Promise.all([
+    loadRoutes(db, clienteIds),
+    loadAccountStates(db, clienteIds),
+  ])
 
   return clienteRows.map((cliente) => {
     const clienteTasks = taskRows.filter((t) => t.clienteId === cliente.id)
@@ -60,6 +63,7 @@ export default defineApiHandler(async (event) => {
       pendientes: openTasks + pendingApprovals,
       puntos,
       nivel: levelFor(puntos),
+      cuenta: accounts.get(cliente.id) ?? 'activa',
     }
   })
 })

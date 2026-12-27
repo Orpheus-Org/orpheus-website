@@ -1466,6 +1466,7 @@
       "inicio": "Inicio",
       "progreso": "Progreso del proyecto",
       "tablero": "Tablero de tareas",
+      "cobranza": "Cobranza y cierres",
       "tareas": "Mis tareas",
       "documentos": "Documentos",
       "aprobaciones": "Aprobaciones",
@@ -1481,6 +1482,33 @@
       "flujos": "Flujos",
       "pruebas": "Pruebas",
       "documentacion": "Documentación técnica"
+    },
+    "cuenta": {
+      "canceledTitle": "Tu servicio terminó el {fecha}",
+      "accessUntil": "Tu acceso al portal sigue activo hasta el",
+      "offboardingDelivered": "Ya te entregamos tu información de cierre (Client Offboarding).",
+      "offboardingPending": "Estamos preparando tu entrega de cierre (Client Offboarding) con lo necesario para continuar por tu cuenta.",
+      "resume": "Para retomar el servicio, escribe a tu ejecutivo de ventas.",
+      "suspendedTitle": "Actividades suspendidas desde el {fecha} por pago vencido",
+      "overdueSince": "vencido desde el {fecha}",
+      "suspendedBody": "Pausamos trabajos, desarrollos y entregas hasta que se regularice el pago.",
+      "cancelOn": "Si sigue pendiente, el {fecha} se cancela el servicio por falta de pago.",
+      "balanceStays": "La suspensión no elimina el saldo pendiente.",
+      "overdueTitle": "Tienes un pago vencido:",
+      "dueOn": "venció el {fecha}",
+      "seePayments": "ver pagos",
+      "state": {
+        "suspendido": "suspendido",
+        "cancelado": "cancelado"
+      },
+      "suspendedHint": "Actividades suspendidas por pago vencido",
+      "expired": {
+        "title": "Tu acceso al portal está deshabilitado",
+        "body": "Tu acceso se deshabilitó el {fecha}, un mes después de la cancelación del servicio.",
+        "resume": "Para retomarlo, escribe a tu ejecutivo de ventas ({correo}) o empieza de nuevo en",
+        "plans": "planes",
+        "logout": "cerrar sesión"
+      }
     },
     "shell": {
       "openMenu": "Abrir menú",
@@ -1673,7 +1701,14 @@
         "approvalApproved": "Aprobaste <b>{title}</b>",
         "approvalChanges": "Pediste cambios en <b>{title}</b>",
         "phaseReached": "Tu proyecto llegó a la estación <b>{nombre}</b>",
-        "milestoneCompleted": "Se completó <b>{nombre}</b>"
+        "milestoneCompleted": "Se completó <b>{nombre}</b>",
+        "billingSuspended": "Se suspendieron las actividades de tu cuenta por pago vencido",
+        "billingResumed": "Se reanudaron las actividades de tu cuenta",
+        "paymentRegistered": "Registramos tu pago de <b>{concept}</b>",
+        "serviceCanceled": "Se canceló el servicio ({motivo}). Tu acceso sigue activo hasta el {fecha}.",
+        "serviceReactivated": "Se reactivó tu servicio",
+        "offboardingDelivered": "Te entregamos tu información de cierre (Client Offboarding)",
+        "changeRequested": "Enviaste una solicitud de cambio: <b>{title}</b>"
       },
       "ruta": {
         "title": "Progreso del proyecto",
@@ -1782,6 +1817,33 @@
         "decisions": "Decisiones tomadas",
         "changesRequested": "cambios pedidos"
       },
+      "cambios": {
+        "title": "Solicitudes de cambio",
+        "intro": "Cambios fuera del alcance o después de aprobar un entregable se documentan aquí antes de ejecutarse y pueden tener costo adicional.",
+        "introMembership": " Para terminar tu membresía también se pide por aquí, con el motivo.",
+        "loadFailed": "No se pudieron cargar tus solicitudes. Recarga la página.",
+        "type": {
+          "change": "Cambio de alcance",
+          "cancellation": "Cancelación de membresía"
+        },
+        "status": {
+          "submitted": "pendiente",
+          "approved": "aprobado",
+          "rejected": "cambios"
+        },
+        "typeLabel": "Tipo",
+        "cancelOption": "Cancelar membresía",
+        "titleLabel": "Qué necesitas",
+        "titlePlaceholder": "Ej. sumar 2 piezas este mes",
+        "detailLabel": "Detalle",
+        "reasonLabel": "Motivo de la cancelación (obligatorio)",
+        "cancelTitleDefault": "Terminar la membresía",
+        "needTitle": "Escribe qué necesitas.",
+        "needReason": "Para cancelar necesitamos el motivo.",
+        "send": "enviar solicitud",
+        "sent": "Solicitud enviada. Te respondemos por correo.",
+        "sendFailed": "No se pudo enviar la solicitud. Inténtalo de nuevo."
+      },
       "facturacion": {
         "title": "Membresía y facturación",
         "description": "Tu plan con Orpheus Studio, lo que incluye, tus pagos y tus facturas.",
@@ -1796,7 +1858,17 @@
         "colTotal": "Total",
         "colStatus": "Estado",
         "fiscalTitle": "Datos de facturación",
-        "fiscalNone": "Aún no se han registrado tus datos fiscales."
+        "fiscalNone": "Aún no se han registrado tus datos fiscales.",
+        "termsTitle": "Términos y condiciones",
+        "termsBody": "Aplican los Términos y condiciones vigentes de Orpheus Studio ({version}). Los avisos sobre tu cuenta se envían a tu correo de contratación.",
+        "termsLink": "leer términos",
+        "status": {
+          "draft": "borrador",
+          "open": "por pagar",
+          "paid": "pagada",
+          "void": "anulada",
+          "uncollectible": "incobrable"
+        }
       }
     },
     "admin": {
@@ -1890,7 +1962,14 @@
           "approvalChanges": "<b>{empresa}</b> pidió cambios en <b>{title}</b>",
           "documentUploaded": "<b>{empresa}</b> subió <b>{fileName}</b>",
           "phaseReached": "<b>{empresa}</b> llegó a la etapa <b>{nombre}</b>",
-          "milestoneCompleted": "<b>{empresa}</b> completó el hito <b>{nombre}</b>"
+          "milestoneCompleted": "<b>{empresa}</b> completó el hito <b>{nombre}</b>",
+          "billingSuspended": "Se suspendieron las actividades de <b>{empresa}</b> por pago vencido",
+          "billingResumed": "Se reanudaron las actividades de <b>{empresa}</b>",
+          "paymentRegistered": "Se registró el pago de <b>{concept}</b> de <b>{empresa}</b>",
+          "serviceCanceled": "Se canceló el servicio de <b>{empresa}</b> ({motivo})",
+          "serviceReactivated": "Se reactivó el servicio de <b>{empresa}</b>",
+          "offboardingDelivered": "Se entregó el Client Offboarding a <b>{empresa}</b>",
+          "changeRequested": "<b>{empresa}</b> envió una solicitud de cambio: <b>{title}</b>"
         }
       },
       "tablero": {
@@ -1943,6 +2022,80 @@
           "late": "{n} atrasadas",
           "lateOne": "1 atrasada"
         }
+      },
+      "cobranza": {
+        "title": "Cobranza y cierres",
+        "intro": "Procesos de los Términos y condiciones ({version}).",
+        "introMake": " Los avisos salen al correo de contratación por Make.",
+        "introNoMake": " Los avisos quedan registrados aquí, pero todavía no salen por correo: falta conectar el webhook de Make.",
+        "loadFailed": "No se pudo cargar la cobranza. Recarga la página.",
+        "actionFailed": "No se pudo completar. {reason}",
+        "notEmailed": "El aviso quedó registrado, pero no salió por correo.",
+        "overdueTitle": "Pagos vencidos",
+        "overdueRule": "1 mes de atraso → primer aviso y suspensión · 3 semanas después → cancelación",
+        "overdueNone": "Todos los clientes están al corriente.",
+        "colCliente": "Cliente",
+        "colFactura": "Factura",
+        "colVencio": "Venció",
+        "colDias": "Días",
+        "colEtapa": "Etapa",
+        "colAccion": "Acción",
+        "stage": {
+          "vencida": "Vencida · {n} días",
+          "aviso1": "Toca primer aviso",
+          "espera": "Suspendido · cancelación en {n} días",
+          "aviso2": "Suspendido · toca aviso de cancelación"
+        },
+        "sendFirst": "enviar primer aviso",
+        "confirmFirst": "confirmar: avisar y suspender actividades",
+        "sendSecond": "enviar aviso de cancelación",
+        "confirmSecond": "confirmar: cancelar el servicio",
+        "registerPayment": "registrar pago",
+        "confirmPayment": "confirmar: el pago ya se recibió",
+        "doneFirst": "Primer aviso enviado a {empresa} y actividades suspendidas.",
+        "doneSecond": "Servicio de {empresa} cancelado. Empieza el Client Offboarding.",
+        "donePaid": "Pago de {empresa} registrado.",
+        "doneAnswered": "Respuesta enviada a {empresa}.",
+        "doneDelivered": "Offboarding entregado a {empresa}.",
+        "doneReactivated": "Acceso de {empresa} reactivado.",
+        "changesTitle": "Solicitudes de cambio",
+        "changesPending": "{n} por responder",
+        "changesNone": "No hay solicitudes pendientes.",
+        "changesNote": "Al aprobar un cambio de alcance, documenta el costo en la plantilla de Change Request (Gestión) antes de ejecutarlo.",
+        "changeType": {
+          "change": "Cambio de alcance",
+          "cancellation": "Cancelación de membresía"
+        },
+        "approve": "aprobar",
+        "approveArmed": "confirmar: aprobar el cambio",
+        "reject": "rechazar",
+        "rejectArmed": "confirmar: rechazar y enviar cotización",
+        "confirmCancellation": "confirmar cancelación",
+        "confirmCancellationArmed": "confirmar: termina el servicio",
+        "contactFirst": "contactar antes",
+        "contactFirstArmed": "confirmar: avisar que lo contactamos",
+        "closuresTitle": "Cierres y Client Offboarding",
+        "closuresNone": "No hay servicios cancelados.",
+        "closuresNote": "Las contraseñas nunca se escriben en el portal: se entregan con la bóveda cifrada de la plantilla de Offboarding y la clave va por otro canal.",
+        "canceledOn": "Cancelado el {fecha}",
+        "accessUntil": "acceso hasta el {fecha}",
+        "accessClosedSince": "acceso deshabilitado desde el {fecha}",
+        "delivered": "entregado {fecha}",
+        "offboarding": {
+          "resumen": "Resumen de avances y trabajos realizados",
+          "estado": "Estado de proyectos, procesos y entregables",
+          "accesos": "Contraseñas y accesos del cliente, por mecanismo seguro",
+          "documentacion": "Documentación técnica y operativa",
+          "otra": "Otra información para dar continuidad"
+        },
+        "deliver": "entregar al cliente",
+        "deliverArmed": "confirmar: avisar al cliente de su entrega",
+        "reactivate": "reactivar acceso",
+        "reactivateArmed": "confirmar: ya se acordaron las condiciones",
+        "noticesTitle": "Comunicaciones enviadas",
+        "noticesNone": "Todavía no se envían avisos.",
+        "noticeTo": "para {correo}",
+        "noticeNotEmailed": "sin enviar por correo"
       },
       "aprobaciones": {
         "title": "Aprobaciones",

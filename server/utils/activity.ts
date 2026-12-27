@@ -21,13 +21,38 @@ export type ActivityEvent =
   /** The project reached a station of its route — always for the client to see. */
   | { eventType: 'phase.reached'; payload: { nombre: string } }
   | { eventType: 'milestone.completed'; payload: { nombre: string } }
+  /** Collections and closure (server/utils/collections.ts) — for the client to see. */
+  | { eventType: 'billing.suspended'; payload: Record<string, never> }
+  | { eventType: 'billing.resumed'; payload: Record<string, never> }
+  | { eventType: 'payment.registered'; payload: { concept: string } }
+  | { eventType: 'service.canceled'; payload: { motivo: string; accesoHasta: string } }
+  | { eventType: 'service.reactivated'; payload: Record<string, never> }
+  | { eventType: 'offboarding.delivered'; payload: Record<string, never> }
+  | { eventType: 'change.requested'; payload: { title: string } }
+  /** A notice sent to the client's contract email — the team's record of it
+   * ("Comunicaciones enviadas"); never shown in the client's feed. */
+  | {
+      eventType: 'notice.sent'
+      payload: { tipo: string; asunto: string; para: string; entregado: boolean }
+    }
 
 export async function logActivity(
-  db: ReturnType<typeof useDatabase>,
+  db: Pick<ReturnType<typeof useDatabase>, 'insert'>,
   params: { clienteId: string; actorId: string | null } & ActivityEvent
 ) {
   await db.insert(activityLog).values(params)
 }
+
+/** What happens to the client's own account is for the client to see. */
+const CLIENT_VISIBLE_EVENTS = new Set([
+  'billing.suspended',
+  'billing.resumed',
+  'payment.registered',
+  'service.canceled',
+  'service.reactivated',
+  'offboarding.delivered',
+  'change.requested',
+])
 
 /** Whether an `activityLog` row may appear in the client's own portal feed. Approvals are
  * always the client's own decision; task/document events need `visibleToClient === true`
@@ -36,6 +61,7 @@ export function isClientVisibleEvent(row: { eventType: string; payload: unknown 
   if (row.eventType === 'approval.resolved') return true
   // The route is the client's own project map; its events are for the client.
   if (row.eventType === 'phase.reached' || row.eventType === 'milestone.completed') return true
+  if (CLIENT_VISIBLE_EVENTS.has(row.eventType)) return true
   const payload = row.payload as { visibleToClient?: unknown } | null
   return payload?.visibleToClient === true
 }

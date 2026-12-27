@@ -53,6 +53,10 @@ export const Errors = {
   badRequest: (message: string) => new AppError({ status: 400, code: 'BAD_REQUEST', message }),
   unauthorized: (message: string) => new AppError({ status: 401, code: 'UNAUTHORIZED', message }),
   forbidden: (message: string) => new AppError({ status: 403, code: 'FORBIDDEN', message }),
+  /** A client whose month of access after a cancellation has run out. Its own
+   * code, so the portal can explain it instead of showing a generic refusal. */
+  accessExpired: (message: string) =>
+    new AppError({ status: 403, code: 'ACCESS_EXPIRED', message }),
   notFound: (message: string) => new AppError({ status: 404, code: 'NOT_FOUND', message }),
   conflict: (message: string) => new AppError({ status: 409, code: 'CONFLICT', message }),
   validation: (message: string) => new AppError({ status: 422, code: 'VALIDATION_ERROR', message }),

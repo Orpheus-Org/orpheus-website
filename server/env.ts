@@ -45,6 +45,11 @@ const envSchema = z.object({
   // run end-to-end without real credentials until these are configured.
   STRIPE_SECRET_KEY: z.string().optional(),
   STRIPE_WEBHOOK_SECRET: z.string().optional(),
+
+  // Make — the central scenario that emails clients the notices of the Terms and
+  // Conditions (see server/lib/make.ts). Unset: notices are still recorded in
+  // the portal, and marked as not delivered.
+  MAKE_WEBHOOK_URL: z.string().url().optional(),
 })
 
 // =============================================================================

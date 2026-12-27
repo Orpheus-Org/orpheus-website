@@ -42,6 +42,7 @@ interface BoardCliente {
   tipo: string
   linea: number
   fase: string | null
+  cuenta: 'activa' | 'suspendido' | 'cancelado'
   tasks: BoardTask[]
 }
 interface Board {
@@ -438,6 +439,16 @@ const boardVars = {
             </NuxtLink>
           </div>
           <div class="fl-der">
+            <StatusChip
+              v-if="cliente.cuenta !== 'activa'"
+              :variant="cliente.cuenta === 'suspendido' ? 'pend' : 'prox'"
+              :title="
+                cliente.cuenta === 'suspendido'
+                  ? (t('workspace.cuenta.suspendedHint') as string)
+                  : undefined
+              "
+              >{{ t(`workspace.cuenta.state.${cliente.cuenta}`) }}</StatusChip
+            >
             <span class="tb-cuenta">{{
               t('workspace.admin.tablero.openCount', { n: openCount(cliente) })
             }}</span>

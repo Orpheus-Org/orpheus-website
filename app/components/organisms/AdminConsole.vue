@@ -28,6 +28,13 @@ import {
 } from '~/config/workspaceNav'
 import { createEmptyBriefState } from '~/types/brief'
 import type { ClientLevelId } from '~/utils/clientLevel'
+import {
+  ACCOUNT_EVENTS,
+  accountEventParams,
+  type AccountEventRow,
+  type AccountState,
+  isAccountEvent,
+} from '~/utils/collections'
 
 const { t } = useLocale()
 
@@ -47,6 +54,7 @@ interface Cliente {
   progreso: number
   pendientes: number
   nivel: ClientLevelId
+  cuenta: AccountState
 }
 interface MyTask {
   id: string
@@ -87,7 +95,14 @@ type ActivityRow =
       payload: { nombre: string }
     }
 
-type Section = 'espacio' | 'tablero' | 'clientes' | 'modulos' | 'aprobaciones' | 'invitar'
+type Section =
+  | 'espacio'
+  | 'tablero'
+  | 'clientes'
+  | 'modulos'
+  | 'aprobaciones'
+  | 'invitar'
+  | 'cobranza'
 const activeSection = ref<Section>('espacio')
 
 // Navigation lives in `WorkspaceShell`'s sidebar — `activeSection` is exposed so the
@@ -100,7 +115,9 @@ defineExpose({ activeSection })
 const clientes = ref<Cliente[]>([])
 const loadingClientes = ref(false)
 const misTareas = ref<MyTask[]>([])
-const activity = ref<ActivityRow[]>([])
+/** Rows this screen has a text for, plus what happens to a client's account. */
+type FeedRow = ActivityRow | (AccountEventRow & { id: string; empresa: string; createdAt: string })
+const activity = ref<FeedRow[]>([])
 
 async function loadClientes() {
   loadingClientes.value = true
@@ -114,7 +131,7 @@ async function loadMisTareas() {
   misTareas.value = (await $fetch<{ data: MyTask[] }>('/api/tasks/mine')).data
 }
 async function loadActivity() {
-  activity.value = (await $fetch<{ data: ActivityRow[] }>('/api/activity')).data
+  activity.value = (await $fetch<{ data: FeedRow[] }>('/api/activity')).data
 }
 
 onMounted(() => {
@@ -122,6 +139,16 @@ onMounted(() => {
   loadMisTareas()
   loadActivity()
   inviteDraft.restore()
+})
+
+// The board and the collections panel change what these two sections show (a
+// task done, a client suspended), so coming back to them reads the lists again
+// instead of showing what was true when the console opened.
+watch(activeSection, (section) => {
+  if (section !== 'espacio' && section !== 'clientes') return
+  loadClientes()
+  loadMisTareas()
+  loadActivity()
 })
 
 // --- Clientes y proyectos: cross-client activity feed, rendered from the
@@ -182,13 +209,29 @@ function timeAgo(iso: string): string {
 // An event type this screen does not know yet (one a newer endpoint writes) is
 // left out of the feed, not allowed to break it.
 const activityItems = computed(() =>
-  activity.value
-    .filter((row) => row.eventType in activityColor)
-    .map((row) => ({
-      color: activityColor[row.eventType](row),
-      text: activityText(row),
-      time: timeAgo(row.createdAt),
-    }))
+  activity.value.flatMap((row) => {
+    if (isAccountEvent(row)) {
+      const def = ACCOUNT_EVENTS[row.eventType]
+      return [
+        {
+          color: serviceLines[def.line],
+          text: t(`workspace.admin.clientes.activity.${def.key}`, {
+            empresa: escDesk(row.empresa),
+            ...accountEventParams(row, escDesk),
+          }) as string,
+          time: timeAgo(row.createdAt),
+        },
+      ]
+    }
+    if (!(row.eventType in activityColor)) return []
+    return [
+      {
+        color: activityColor[row.eventType](row),
+        text: activityText(row),
+        time: timeAgo(row.createdAt),
+      },
+    ]
+  })
 )
 
 const misTareasAbiertas = computed(() => misTareas.value.length)
@@ -529,6 +572,16 @@ async function createCliente() {
                     variant="lima"
                     >{{ t('workspace.admin.clientes.demoBadge') }}
                   </StatusChip>
+                  <StatusChip
+                    v-if="c.cuenta !== 'activa'"
+                    :variant="c.cuenta === 'suspendido' ? 'pend' : 'prox'"
+                    :title="
+                      c.cuenta === 'suspendido'
+                        ? (t('workspace.cuenta.suspendedHint') as string)
+                        : undefined
+                    "
+                    >{{ t(`workspace.cuenta.state.${c.cuenta}`) }}
+                  </StatusChip>
                   <br />
                   <span class="suave">{{ c.contacto }}</span>
                 </td>
@@ -584,6 +637,14 @@ async function createCliente() {
     >
       <PageHeader :title="t('workspace.admin.aprobaciones.title') as string" />
       <TeamApprovals />
+    </section>
+
+    <section
+      v-else-if="activeSection === 'cobranza'"
+      class="panel panel--ancho"
+    >
+      <PageHeader :title="t('workspace.admin.cobranza.title') as string" />
+      <CollectionsPanel />
     </section>
 
     <section

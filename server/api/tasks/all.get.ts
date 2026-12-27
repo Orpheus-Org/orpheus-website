@@ -6,6 +6,7 @@ import { useDatabase } from '../../database'
 import { clientes, profiles, tasks, teamMembers } from '../../database/schema'
 import { defineApiHandler } from '../../lib'
 import { requireProfile, requireTeamRole } from '../../utils/auth'
+import { loadAccountStates } from '../../utils/collections'
 import { loadRoutes } from '../../utils/phases'
 
 /**
@@ -40,10 +41,11 @@ export default defineApiHandler(async (event) => {
       .where(eq(profiles.role, 'equipo'))
       .orderBy(asc(teamMembers.createdAt)),
   ])
-  const routes = await loadRoutes(
-    db,
-    clienteRows.map((c) => c.id)
-  )
+  const clienteIds = clienteRows.map((c) => c.id)
+  const [routes, accounts] = await Promise.all([
+    loadRoutes(db, clienteIds),
+    loadAccountStates(db, clienteIds),
+  ])
 
   return {
     me: profile.userId,
@@ -51,6 +53,7 @@ export default defineApiHandler(async (event) => {
     clientes: clienteRows.map((cliente) => ({
       ...cliente,
       fase: currentPhase(routes.get(cliente.id) ?? [])?.nombre ?? null,
+      cuenta: accounts.get(cliente.id) ?? 'activa',
       tasks: taskRows.filter((task) => task.clienteId === cliente.id),
     })),
   }

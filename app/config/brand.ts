@@ -184,6 +184,16 @@ export const taskStatusLight = {
 
 /** A task state as a segment of a client's status bar (mock `ESTADOS`): the
  * service-line colors, so the bar reads like the rest of the workspace. */
+/**
+ * The notice at the top of a client's portal about its account (portal mock,
+ * `.aviso-tyc`): amber for an overdue payment; the suspended and canceled
+ * notices use Rojo señal.
+ */
+export const accountNotice = {
+  warnSurface: '#FFF6D6',
+  warnBorder: '#E9C46A',
+} as const
+
 export const taskStatusFill = {
   todo: '#E6E6E6',
   in_progress: serviceLines.contenido,
