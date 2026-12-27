@@ -151,6 +151,45 @@ departs from the list below:
 
 ### PR 4 — Team operations: Tablero, Aprobaciones, Cobranza y cierres
 
+**Status: built on branch `portal-pr4-team-ops` (stacked on PR 2). No schema change.** What
+shipped, and where it departs from the list below:
+
+- **Tablero de tareas** and **Aprobaciones** for `direccion`, `desarrollo` and `produccion`
+  (`TASK_BOARD_ROLES`): `GET /api/tasks/all`, `GET /api/approvals/all`. `PATCH /api/tasks/[id]`
+  takes the board's fields (owner, state, due day, priority, client visibility). A client can
+  only mark its own tasks done or not done; before, it could change a team task's state.
+- **Cobranza y cierres** for `direccion` (`BILLING_ROLES`). The rules are pure functions in
+  `app/utils/collections.ts`; the state changes are in `server/utils/collections.ts`.
+  - `GET /api/billing/status`: the whole panel (overdue invoices with each client's step,
+    requests to answer, closures, last notices).
+  - `POST /api/billing/status/[clienteId]/notice` `{kind: first|second}`. A notice is accepted
+    only at its own step (more than 30 days overdue; 21 days after the first notice), so it
+    cannot go out early or twice. The second one cancels the service.
+  - `POST /api/billing/invoices/[id]/paid`: a payment received outside Stripe. When it clears a
+    suspended client's last overdue invoice, the work resumes. `invoices` mirrors Stripe, so the
+    payment must also be recorded there, or the next Stripe event reopens the invoice.
+  - `PATCH /api/billing/status/[clienteId]`: the closing checklist, delivering it, and
+    reactivating an account whose access has closed.
+  - `GET /api/billing/standing`: one client's standing, for the notice at the top of its portal.
+  - `GET`/`POST /api/change-requests` (a client reads and sends its own; a cancellation needs an
+    active membership and its reason), `PATCH /api/change-requests/[id]` (`direccion` answers
+    once; approving a cancellation ends the service).
+- **Client side**: the notice above every section (overdue, suspended, ended), "Solicitudes de
+  cambio" and "Términos y condiciones" in Membresía y facturación, and the account events in
+  the activity feed. The team's client list and task board mark a suspended or canceled client.
+- **Access lifecycle**: `requireProfile` answers 403 `ACCESS_EXPIRED` to a client once the month
+  after a cancellation is over, on every endpoint; `/portal` then shows the expired-access
+  screen. Only `direccion` reopens the account.
+- **Make**: `server/lib/make.ts`, env `MAKE_WEBHOOK_URL` (server only). Every notice is written
+  to the activity log as `notice.sent` with whether Make accepted it; that log is
+  "Comunicaciones enviadas". **Until `MAKE_WEBHOOK_URL` is set in the deployment, notices are
+  recorded but not emailed**, and the panel says so.
+- Departures from the prototype: every button that emails a client or ends something asks for
+  a second click (the prototype does that only for reactivating); the closure has no "abrir
+  plantilla" link and the client's notice has no link to the Offboarding document, because the
+  document library is PR 5; a suspension shows a notice and a chip but blocks nothing, as in
+  the prototype.
+
 Mostly UI over tables that already exist.
 
 - **Tablero de tareas**: cross-client board; filters persona/estado/atrasadas/buscar (prototype `tablero(cs)` ~line 3545). New `GET /api/tasks/all` (equipo), reuses `tasks/[id].patch`.
@@ -191,6 +230,10 @@ Suggested: 0, 1, 2, 4, 3, 5, 6, 7 — client-visible value first, then team ops.
 - Commission rules: 5 unanswered questions in `ESQUEMA_COM.pendientes` (duration, base, annual-cancel clawback, payout date, founder self-close).
 - Renzu Media's calendar email (`PROD_CAL.RENZU_CORREO`).
 - Gmail connection in Make for client notices; CLABE and payment gateway for `/planes`.
+- Whether a suspension should lock anything in the client's portal (uploads, requests). The
+  prototype only shows the notice.
+- Who a client writes to once its access has closed: the prototype names a sales address that
+  is not on the site; the expired-access screen uses the site's contact address.
 
 ## Per-PR gate
 
