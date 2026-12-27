@@ -567,6 +567,7 @@ export const localeSchema = z.object({
     noIncluye: z.string(),
     alMes: z.string(),
     hasta: z.string(),
+    estimado: z.string(),
     masYNo: z.string(),
     contratar: z.string(),
     verCompletos: z.string(),
