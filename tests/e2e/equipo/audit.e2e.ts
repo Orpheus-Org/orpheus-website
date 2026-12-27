@@ -31,10 +31,11 @@ const deskWindow = async (ctx: FlowContext) => {
 }
 
 /**
- * The objects drawn in the team's desk scene (laptop, corkboard, shelf...). Once the lists
- * have loaded they no longer open their windows: docs/specs/app-portal.md, observation 2,
- * and the pair of tests in equipo/console.e2e.ts. The audit clicks them on the loaded
- * screen, so it must find them dead.
+ * The objects drawn in the team's desk scene (laptop, corkboard, shelf...). On arrival they
+ * no longer open their windows once the lists have loaded: docs/specs/app-portal.md,
+ * observation 2, and the tests in equipo/console.e2e.ts. They work again after the section
+ * is left and opened again, which is why "Mi espacio" is audited as it is on arrival and
+ * not through its flow (that one goes to another section and back).
  */
 const DESK_OBJECTS_DEAD: Rule[] = [
   {
@@ -44,7 +45,7 @@ const DESK_OBJECTS_DEAD: Rule[] = [
         .replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`
     ),
     role: 'button',
-    reason: 'the objects of the team desk stop opening their windows once its lists load',
+    reason: 'on arrival, the objects of the team desk go dead once its lists load',
   },
 ]
 
@@ -80,13 +81,20 @@ const SCREENS: AuditedScreen[] = [
     .filter((feature) => feature.navId || feature.from === 'preview')
     .filter((feature) => feature.id !== 'preview.volver')
     .map(
-      (feature): AuditedScreen => ({
-        id: feature.spec,
-        enter: (ctx) => reach(ctx, feature),
-        root: 'main.main',
-        skip: feature.from === 'preview' ? NEEDS_TEXT : [],
-        knownDead: feature.id === 'equipo.espacio' ? DESK_OBJECTS_DEAD : [],
-      })
+      (feature): AuditedScreen =>
+        feature.id === 'equipo.espacio'
+          ? {
+              id: feature.spec,
+              enter: (ctx) => enterCheckpoint(ctx, 'equipo'),
+              root: 'main.main',
+              knownDead: DESK_OBJECTS_DEAD,
+            }
+          : {
+              id: feature.spec,
+              enter: (ctx) => reach(ctx, feature),
+              root: 'main.main',
+              skip: feature.from === 'preview' ? NEEDS_TEXT : [],
+            }
     ),
 ]
 

@@ -147,10 +147,13 @@ export function defineFeatureTests(features: Feature[]): void {
       title,
       { annotation: { type: 'spec', description: feature.spec } },
       async ({ page, goto }) => {
+        await enterCheckpoint({ page, goto }, feature.from)
+        await runSteps(page, feature.steps)
         // A known gap is expected to fail, so that fixing the app shows up as a failure
-        // that asks for the marker to be removed from the site map.
+        // that asks for the marker to be removed from the site map. Only the arrival is
+        // covered: a step that cannot be taken (the link is gone) is a new failure.
         test.fail(Boolean(feature.knownGap), feature.knownGap)
-        await reach({ page, goto }, feature)
+        await expectArrival(page, feature.arrival, feature.id)
       }
     )
   }

@@ -3,7 +3,7 @@ import { FEATURES, TEAM_DESK } from '../site-map'
 import { settle, watchRequests } from '../support/audit'
 import { e2eEnv, STACK_HINT } from '../support/env'
 import { E2E_ACCOUNTS, E2E_CLIENTE, E2E_CONTENT } from '../support/fixtures'
-import { enterCheckpoint, reach } from '../support/flow'
+import { enterCheckpoint, expectArrival, reach, runSteps } from '../support/flow'
 import { t } from '../support/i18n'
 import { expect, type Page, test } from '../support/test'
 
@@ -24,15 +24,19 @@ test('the sidebar says this is the team console and who is in it', async ({ page
   await expect(sidebar).toContainText(E2E_ACCOUNTS.equipo.email)
 })
 
-// Known gap (docs/specs/app-portal.md, observation 2): the team's scene is drawn again
-// each time one of its three lists arrives, and the click handlers of its objects are
-// bound once, to the first drawing. The two tests below are the two halves of that: the
-// object itself is clicked, not its shortcut (the shortcuts keep working), first while the
-// lists are held back and then once they are in. The client's desk is not affected: it is
-// only put on screen after its data has loaded.
+// Known gap (docs/specs/app-portal.md, observation 2). The team lands on "Mi espacio" with
+// the desk already on screen. The scene is drawn again each time one of its three lists
+// arrives, while the click handlers of its objects, and the contents of their windows, are
+// set once per mount. So on arrival the objects go dead and the windows keep the figures of
+// an empty console, until the section is left and opened again. The shortcuts under the
+// scene keep working. The client's desk is not affected: it is mounted after its data.
+//
+// The object itself is clicked here, not its shortcut. In the two expected failures only
+// the last assertion is expected to fail; anything that breaks earlier is a new failure.
 test.describe('escritorio: an object drawn in the scene', () => {
   const TEAM_LISTS = ['/api/clientes', '/api/tasks/mine', '/api/activity']
   const laptop = TEAM_DESK.find((d) => d.object === 'laptop')!
+  const object = (page: Page) => page.locator(`.obj[data-o="${laptop.object}"]`)
   /** The button inside the laptop's window: on screen only when that window has opened. */
   const action = (page: Page) =>
     page.locator('.desk-pantalla').getByRole('button', { name: laptop.action! })
@@ -52,7 +56,7 @@ test.describe('escritorio: an object drawn in the scene', () => {
     )
 
     await enterCheckpoint({ page, goto }, 'equipo')
-    await page.locator(`.obj[data-o="${laptop.object}"]`).click()
+    await object(page).click()
     await expect(action(page)).toBeVisible()
 
     // Let the lists through and wait for them, so the test does not end on aborted requests.
@@ -61,13 +65,42 @@ test.describe('escritorio: an object drawn in the scene', () => {
   })
 
   test('still opens it once the lists are in', async ({ page, goto }) => {
-    test.fail(true, 'the objects of the team desk stop opening their windows once its lists load')
     const requests = watchRequests(page)
     await enterCheckpoint({ page, goto }, 'equipo')
     await settle(page, requests)
 
-    await page.locator(`.obj[data-o="${laptop.object}"]`).click()
+    await object(page).click()
+    test.fail(true, 'on arrival, the objects of the team desk go dead once its lists load')
     await expect(action(page)).toBeVisible({ timeout: 3000 })
+  })
+
+  test('opens it again after the section was left and opened again', async ({ page, goto }) => {
+    const requests = watchRequests(page)
+    await enterCheckpoint({ page, goto }, 'equipo')
+    await settle(page, requests)
+
+    // With the lists in, go to "Clientes y proyectos" and back: the desk is mounted anew.
+    const back = feature('equipo.espacio')
+    await runSteps(page, back.steps)
+    await expectArrival(page, back.arrival, back.id)
+
+    await object(page).click()
+    await expect(action(page)).toBeVisible()
+  })
+
+  test('shows the loaded figures in its window', async ({ page, goto }) => {
+    const requests = watchRequests(page)
+    await enterCheckpoint({ page, goto }, 'equipo')
+    await settle(page, requests)
+
+    // Through the shortcut, which does open the window on arrival.
+    await page.locator(`[data-atajo="${laptop.object}"]`).click()
+    await expect(action(page)).toBeVisible()
+    test.fail(true, 'on arrival, the desk windows keep the figures of an empty console')
+    await expect(page.locator('.desk-pantalla')).not.toContainText(
+      t('workspace.admin.deskObjects.laptop.stats', { n: 0 }),
+      { timeout: 3000 }
+    )
   })
 })
 

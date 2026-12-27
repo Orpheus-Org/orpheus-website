@@ -186,6 +186,11 @@ A defect the specs found and nobody has fixed yet is written as a test that is e
 the gap stays visible in the report, and fixing the app turns the entry into a failure that asks to
 be deleted. The current list is section 8 of `docs/specs/user-flows.md`.
 
+`test.fail()` covers whatever fails after it is called, so call it right before the one assertion
+that is known to fail, not at the top of the test. Everything before it then still has to work, and
+a test cannot "fail as expected" for a different reason. For a feature with `knownGap` in the site
+map this is done for you: the steps must succeed and only the arrival is expected to fail.
+
 ## What the tests may touch
 
 - **The network.** Every request to another origin is answered by the suite (`support/test.ts`),
