@@ -10,6 +10,9 @@ concurrency:
   group: e2e-${{ github.ref }}
   cancel-in-progress: true
 
+# Node 22, not the 20 that ci.yaml builds with: the server-rendered app needs a global
+# WebSocket (the Supabase client refuses to start without one), which Node has from 22 on.
+# On Node 20 every route answers 500.
 jobs:
   contract:
     name: Site map contract
@@ -25,7 +28,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: 'yarn'
 
       - name: Install dependencies
@@ -53,7 +56,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: 'yarn'
 
       - name: Install dependencies
@@ -96,7 +99,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: 'yarn'
 
       - name: Install dependencies

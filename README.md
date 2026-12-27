@@ -124,6 +124,18 @@ yarn test
 yarn test --watch
 ```
 
+Browser tests of the user flows (Playwright) live in `tests/e2e/`:
+
+```bash
+# The site map against the code: no browser, no server
+yarn test:e2e:contract
+
+# Everything (builds the app; the portal projects need the Supabase test stack)
+yarn test:e2e
+```
+
+See `tests/e2e/README.md` for the layout, the environment variables and how to add a flow.
+
 ## Scripts
 
 | Command           | Description          |
@@ -131,6 +143,7 @@ yarn test --watch
 | `yarn dev`        | Start dev server     |
 | `yarn build`      | Build for production |
 | `yarn test`       | Run tests            |
+| `yarn test:e2e`   | Run browser tests    |
 | `yarn lint`       | Run ESLint           |
 | `yarn format`     | Format with Prettier |
 | `yarn type-check` | TypeScript check     |
@@ -138,4 +151,5 @@ yarn test --watch
 
 ## Documentation
 
-See `CLAUDE.md` for detailed development guidelines.
+See `CLAUDE.md` for detailed development guidelines, `docs/specs/` for the specs of every screen
+and the user flows, and `docs/portal-master-plan.md` for the portal build plan.

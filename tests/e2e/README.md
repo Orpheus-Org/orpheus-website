@@ -27,6 +27,9 @@ Useful flags, all standard Playwright: `--grep @audit` (only the dead-control an
 `-g "<part of a test title>"`. After a failed run, `yarn playwright show-report tests/e2e/.report`
 opens the report with traces and screenshots.
 
+Use Node 22 or newer: on Node 20 the built server answers 500 on every route, because the Supabase
+client needs a global `WebSocket`.
+
 By default Playwright builds the app (`yarn build`) and starts the production server on port 3100.
 Environment variables change that:
 
