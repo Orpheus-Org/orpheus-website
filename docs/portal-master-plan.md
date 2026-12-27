@@ -108,6 +108,35 @@ differs from the bullets below:
 
 ### PR 2 — Client project route: phases, milestones, levels
 
+**Status: built on branch `portal-pr2-route` (stacked on PR 1).** What shipped, and where it
+departs from the list below:
+
+- Schema as listed (migration `20261227172318_project_route`). `approvals.document_id` is used
+  when present; approvals created before it existed still match their file by title.
+- API: `GET /api/phases?clienteId=`, `POST /api/phases` (one or several phases, so adopting the
+  suggested route is one request), `PATCH`/`DELETE /api/phases/[id]`,
+  `POST /api/phases/[id]/milestones`, `PATCH`/`DELETE /api/milestones/[id]`. Every change answers
+  with the whole route. Reading needs access to the client; changing needs
+  `direccion`/`desarrollo`. The server keeps the route consistent (finished phases, then at most
+  one current, then the ones ahead) whatever is edited: `server/utils/phases.ts`.
+- One definition of progress, `app/utils/projectRoute.ts`, used by the client pages and by
+  `GET /api/clientes`: milestones done over milestones in total, where a finished phase counts
+  all of its milestones. A client whose route has no milestones yet keeps the old measure
+  (tasks done), so no existing client drops to 0%.
+- A phase becoming current and a milestone being ticked are written to the activity log and
+  shown to the client ("Tu proyecto llegó a la estación …").
+- UI: client section **Progreso del proyecto** (second in the rail, as in the prototype); Inicio
+  shows "Etapa actual / Siguiente hito" and the stations strip once a route exists. Team members
+  who manage projects edit the route in `/preview/[id]` → Progreso; a new client starts with no
+  route and the team can adopt the prototype's default phases with one button.
+- `tasks.reason` is the prototype's "Para qué" line under a request.
+- Levels, as far as the 23 Dec prototype still shows them: the **Nivel** column of the team's
+  client table. `app/utils/clientLevel.ts` holds the thresholds; a client's points are those of
+  its own completed tasks (`tasks.points`), computed in `GET /api/clientes`, nothing stored.
+- **Not built: the client's level card and badges.** The prototype still defines `INSIGNIAS` and
+  `tarjetaJuego()`, but no screen calls it any more, so there is nothing to mirror. To confirm
+  with Sofía before building it (see open items).
+
 - **Schema**: `project_phases` (cliente, nombre, orden, estado) + `project_milestones` (phase, nombre, done, fecha); `tasks.reason`; `approvals.document_id` (replaces #1's match-by-filename).
 - **API**: `GET/POST/PATCH /api/phases`, milestones nested.
 - **UI**: new client tab **Progreso del proyecto** (metro-line route of phases/stations); Inicio card gets real "Etapa actual / Siguiente hito"; progress % switches from tasks-done to milestones-done. Team edits phases from `/preview/[id]`.
@@ -155,6 +184,9 @@ Suggested: 0, 1, 2, 4, 3, 5, 6, 7 — client-visible value first, then team ops.
 
 ## Open items the prototype itself leaves undefined (need Sofía, don't block PR 0–4)
 
+- Whether clients should see their level and badges: the prototype has the code
+  (`tarjetaJuego`) but stopped showing it, and its points also count messages and a per-client
+  starting balance that have no equivalent yet.
 - Commission rules: 5 unanswered questions in `ESQUEMA_COM.pendientes` (duration, base, annual-cancel clawback, payout date, founder self-close).
 - Renzu Media's calendar email (`PROD_CAL.RENZU_CORREO`).
 - Gmail connection in Make for client notices; CLABE and payment gateway for `/planes`.

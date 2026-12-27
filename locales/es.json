@@ -1442,8 +1442,16 @@
       "produccion": "Por ahora solo ve su espacio y las tareas a su nombre. Su estudio de producción llega después.",
       "ventas": "Por ahora solo ve su espacio y las tareas a su nombre. Su espacio de ventas llega después."
     },
+    "levels": {
+      "anden": "Andén",
+      "primeraEstacion": "Primera estación",
+      "enRuta": "En ruta",
+      "expres": "Exprés",
+      "lineaCompleta": "Línea completa"
+    },
     "nav": {
       "inicio": "Inicio",
+      "progreso": "Progreso del proyecto",
       "tareas": "Mis tareas",
       "documentos": "Documentos",
       "aprobaciones": "Aprobaciones",
@@ -1581,6 +1589,7 @@
         "doneCount": "{n} completadas",
         "seeAll": "ver todas las solicitudes",
         "whatLabel": "Qué necesitamos",
+        "whyLabel": "Para qué",
         "dueBy": "antes del {date}",
         "dueOverdue": "venció el {date}",
         "markDone": "marcar como hecho",
@@ -1648,7 +1657,55 @@
         "taskCompleted": "Completaste <b>{title}</b>",
         "documentUploaded": "Se compartió <b>{fileName}</b>",
         "approvalApproved": "Aprobaste <b>{title}</b>",
-        "approvalChanges": "Pediste cambios en <b>{title}</b>"
+        "approvalChanges": "Pediste cambios en <b>{title}</b>",
+        "phaseReached": "Tu proyecto llegó a la estación <b>{nombre}</b>",
+        "milestoneCompleted": "Se completó <b>{nombre}</b>"
+      },
+      "ruta": {
+        "title": "Progreso del proyecto",
+        "percentDone": "{pct}% del proyecto completado.",
+        "emptyDescription": "Aquí verás las etapas de tu proyecto y en cuál vamos.",
+        "emptyBody": "Estamos armando la ruta de tu proyecto. En cuanto esté lista, aquí verás cada etapa, sus hitos y en cuál vamos.",
+        "currentLabel": "Etapa actual",
+        "nextLabel": "Siguiente hito",
+        "nextNone": "Sin hitos pendientes",
+        "finished": "Proyecto completado",
+        "lineLabel": "Avance del proyecto: {pct}%. Etapa actual: {fase}.",
+        "stationsLabel": "Etapas del proyecto",
+        "stationsTitle": "Etapas del proyecto",
+        "stationsCount": "Etapas del proyecto · {n}",
+        "seeDetail": "ver el detalle",
+        "milestoneCount": "{done} de {total} hitos",
+        "milestoneCountOne": "{done} de 1 hito",
+        "historyTitle": "Historial",
+        "state": {
+          "hecha": "completada",
+          "actual": "en curso",
+          "prox": "próxima"
+        },
+        "chip": {
+          "hecha": "Completada",
+          "actual": "En curso",
+          "prox": "Próxima"
+        },
+        "edit": {
+          "emptyTeam": "Este proyecto todavía no tiene ruta. Empieza con la ruta sugerida y ajústala, o agrega tus propias etapas abajo.",
+          "useSuggested": "usar la ruta sugerida",
+          "phaseName": "Nombre de la etapa",
+          "newPhase": "Nueva etapa",
+          "addPhase": "+ etapa",
+          "newMilestone": "Nuevo hito",
+          "newMilestoneFor": "Nuevo hito de {nombre}",
+          "newMilestoneDate": "Fecha del nuevo hito",
+          "addMilestone": "+ hito",
+          "milestoneDate": "Fecha de {nombre}",
+          "removeMilestone": "Quitar el hito {nombre}",
+          "setCurrent": "el proyecto va aquí",
+          "complete": "completar etapa",
+          "removePhase": "quitar etapa",
+          "confirmRemovePhase": "¿Quitar la etapa {nombre} y sus hitos?",
+          "failed": "No se guardó el cambio. {reason}"
+        }
       },
       "tareas": {
         "title": "Mis tareas",
@@ -1661,6 +1718,7 @@
         "done": "hecho",
         "delivered": "entregado",
         "newTaskPlaceholder": "Nueva tarea",
+        "newReasonPlaceholder": "Para qué (opcional)",
         "optionCliente": "cliente",
         "optionEquipo": "equipo",
         "addTask": "+ tarea",
@@ -1699,6 +1757,8 @@
         "commentLabel": "Comentario:",
         "newTitlePlaceholder": "Nueva aprobación",
         "newDetailPlaceholder": "Detalle (opcional)",
+        "aboutFile": "Entregable que se aprueba",
+        "aboutNoFile": "Sin entregable ligado",
         "addButton": "+ aprobación",
         "statusApproved": "aprobado",
         "statusChanges": "cambios",
@@ -1805,6 +1865,7 @@
         "colProyecto": "Proyecto",
         "colAvance": "Avance",
         "colPendientes": "Pendientes",
+        "colNivel": "Nivel",
         "demoBadge": "Demo",
         "viewPortal": "ver portal",
         "activityTitle": "Actividad de clientes",
@@ -1813,7 +1874,9 @@
           "taskCompleted": "<b>{empresa}</b> completó la tarea <b>{title}</b>",
           "approvalApproved": "<b>{empresa}</b> aprobó <b>{title}</b>",
           "approvalChanges": "<b>{empresa}</b> pidió cambios en <b>{title}</b>",
-          "documentUploaded": "<b>{empresa}</b> subió <b>{fileName}</b>"
+          "documentUploaded": "<b>{empresa}</b> subió <b>{fileName}</b>",
+          "phaseReached": "<b>{empresa}</b> llegó a la etapa <b>{nombre}</b>",
+          "milestoneCompleted": "<b>{empresa}</b> completó el hito <b>{nombre}</b>"
         }
       },
       "modulos": {

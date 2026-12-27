@@ -481,6 +481,10 @@ const wsVars = computed(() => ({
   .menu-movil {
     display: flex;
   }
+  /* Room for the fixed menu button, so it never sits on a page's title. */
+  .main {
+    padding-top: 64px;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .riel,

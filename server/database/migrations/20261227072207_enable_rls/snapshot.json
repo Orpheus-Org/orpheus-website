@@ -3,232 +3,104 @@
   "version": "10",
   "dialect": "postgres",
   "id": "49d254b4-889f-46a6-8989-7d720b5fb11a",
-  "prevIds": [
-    "41ec61c6-454b-4fbf-a4f0-92611052d3b1"
-  ],
+  "prevIds": ["41ec61c6-454b-4fbf-a4f0-92611052d3b1"],
   "footprints": [
     {
       "statementType": "alter_rls",
-      "statementTarget": [
-        "table",
-        "public",
-        "clientes"
-      ],
-      "writes": [
-        "s|rls|public.clientes"
-      ],
-      "reads": [
-        "n|tbl|public.clientes",
-        "n|sch|public"
-      ],
+      "statementTarget": ["table", "public", "clientes"],
+      "writes": ["s|rls|public.clientes"],
+      "reads": ["n|tbl|public.clientes", "n|sch|public"],
       "sqlHash": "5599ce8c3b930047"
     },
     {
       "statementType": "alter_rls",
-      "statementTarget": [
-        "table",
-        "public",
-        "profiles"
-      ],
-      "writes": [
-        "s|rls|public.profiles"
-      ],
-      "reads": [
-        "n|tbl|public.profiles",
-        "n|sch|public"
-      ],
+      "statementTarget": ["table", "public", "profiles"],
+      "writes": ["s|rls|public.profiles"],
+      "reads": ["n|tbl|public.profiles", "n|sch|public"],
       "sqlHash": "4c7ebaf79ca45e43"
     },
     {
       "statementType": "alter_rls",
-      "statementTarget": [
-        "table",
-        "public",
-        "team_members"
-      ],
-      "writes": [
-        "s|rls|public.team_members"
-      ],
-      "reads": [
-        "n|tbl|public.team_members",
-        "n|sch|public"
-      ],
+      "statementTarget": ["table", "public", "team_members"],
+      "writes": ["s|rls|public.team_members"],
+      "reads": ["n|tbl|public.team_members", "n|sch|public"],
       "sqlHash": "f7580b7cb5095545"
     },
     {
       "statementType": "alter_rls",
-      "statementTarget": [
-        "table",
-        "public",
-        "activity_log"
-      ],
-      "writes": [
-        "s|rls|public.activity_log"
-      ],
-      "reads": [
-        "n|tbl|public.activity_log",
-        "n|sch|public"
-      ],
+      "statementTarget": ["table", "public", "activity_log"],
+      "writes": ["s|rls|public.activity_log"],
+      "reads": ["n|tbl|public.activity_log", "n|sch|public"],
       "sqlHash": "bdbada6969e89603"
     },
     {
       "statementType": "alter_rls",
-      "statementTarget": [
-        "table",
-        "public",
-        "approvals"
-      ],
-      "writes": [
-        "s|rls|public.approvals"
-      ],
-      "reads": [
-        "n|tbl|public.approvals",
-        "n|sch|public"
-      ],
+      "statementTarget": ["table", "public", "approvals"],
+      "writes": ["s|rls|public.approvals"],
+      "reads": ["n|tbl|public.approvals", "n|sch|public"],
       "sqlHash": "aef59ccf500ca1ac"
     },
     {
       "statementType": "alter_rls",
-      "statementTarget": [
-        "table",
-        "public",
-        "change_requests"
-      ],
-      "writes": [
-        "s|rls|public.change_requests"
-      ],
-      "reads": [
-        "n|tbl|public.change_requests",
-        "n|sch|public"
-      ],
+      "statementTarget": ["table", "public", "change_requests"],
+      "writes": ["s|rls|public.change_requests"],
+      "reads": ["n|tbl|public.change_requests", "n|sch|public"],
       "sqlHash": "c177c18a7fcb2d54"
     },
     {
       "statementType": "alter_rls",
-      "statementTarget": [
-        "table",
-        "public",
-        "client_billing_status"
-      ],
-      "writes": [
-        "s|rls|public.client_billing_status"
-      ],
-      "reads": [
-        "n|tbl|public.client_billing_status",
-        "n|sch|public"
-      ],
+      "statementTarget": ["table", "public", "client_billing_status"],
+      "writes": ["s|rls|public.client_billing_status"],
+      "reads": ["n|tbl|public.client_billing_status", "n|sch|public"],
       "sqlHash": "0856d6e1733c06f5"
     },
     {
       "statementType": "alter_rls",
-      "statementTarget": [
-        "table",
-        "public",
-        "client_briefs"
-      ],
-      "writes": [
-        "s|rls|public.client_briefs"
-      ],
-      "reads": [
-        "n|tbl|public.client_briefs",
-        "n|sch|public"
-      ],
+      "statementTarget": ["table", "public", "client_briefs"],
+      "writes": ["s|rls|public.client_briefs"],
+      "reads": ["n|tbl|public.client_briefs", "n|sch|public"],
       "sqlHash": "b7b35394591458f6"
     },
     {
       "statementType": "alter_rls",
-      "statementTarget": [
-        "table",
-        "public",
-        "client_fiscal_profiles"
-      ],
-      "writes": [
-        "s|rls|public.client_fiscal_profiles"
-      ],
-      "reads": [
-        "n|tbl|public.client_fiscal_profiles",
-        "n|sch|public"
-      ],
+      "statementTarget": ["table", "public", "client_fiscal_profiles"],
+      "writes": ["s|rls|public.client_fiscal_profiles"],
+      "reads": ["n|tbl|public.client_fiscal_profiles", "n|sch|public"],
       "sqlHash": "23e5bc05afdbfd1f"
     },
     {
       "statementType": "alter_rls",
-      "statementTarget": [
-        "table",
-        "public",
-        "client_plans"
-      ],
-      "writes": [
-        "s|rls|public.client_plans"
-      ],
-      "reads": [
-        "n|tbl|public.client_plans",
-        "n|sch|public"
-      ],
+      "statementTarget": ["table", "public", "client_plans"],
+      "writes": ["s|rls|public.client_plans"],
+      "reads": ["n|tbl|public.client_plans", "n|sch|public"],
       "sqlHash": "fc4e2d099ff9b415"
     },
     {
       "statementType": "alter_rls",
-      "statementTarget": [
-        "table",
-        "public",
-        "documents"
-      ],
-      "writes": [
-        "s|rls|public.documents"
-      ],
-      "reads": [
-        "n|tbl|public.documents",
-        "n|sch|public"
-      ],
+      "statementTarget": ["table", "public", "documents"],
+      "writes": ["s|rls|public.documents"],
+      "reads": ["n|tbl|public.documents", "n|sch|public"],
       "sqlHash": "7ab05c937d9d33fb"
     },
     {
       "statementType": "alter_rls",
-      "statementTarget": [
-        "table",
-        "public",
-        "invoices"
-      ],
-      "writes": [
-        "s|rls|public.invoices"
-      ],
-      "reads": [
-        "n|tbl|public.invoices",
-        "n|sch|public"
-      ],
+      "statementTarget": ["table", "public", "invoices"],
+      "writes": ["s|rls|public.invoices"],
+      "reads": ["n|tbl|public.invoices", "n|sch|public"],
       "sqlHash": "7af837961400f879"
     },
     {
       "statementType": "alter_rls",
-      "statementTarget": [
-        "table",
-        "public",
-        "stripe_events"
-      ],
-      "writes": [
-        "s|rls|public.stripe_events"
-      ],
-      "reads": [
-        "n|tbl|public.stripe_events",
-        "n|sch|public"
-      ],
+      "statementTarget": ["table", "public", "stripe_events"],
+      "writes": ["s|rls|public.stripe_events"],
+      "reads": ["n|tbl|public.stripe_events", "n|sch|public"],
       "sqlHash": "83940911300b8a76"
     },
     {
       "statementType": "alter_rls",
-      "statementTarget": [
-        "table",
-        "public",
-        "tasks"
-      ],
-      "writes": [
-        "s|rls|public.tasks"
-      ],
-      "reads": [
-        "n|tbl|public.tasks",
-        "n|sch|public"
-      ],
+      "statementTarget": ["table", "public", "tasks"],
+      "writes": ["s|rls|public.tasks"],
+      "reads": ["n|tbl|public.tasks", "n|sch|public"],
       "sqlHash": "fccaeb43c93fa9fe"
     }
   ],

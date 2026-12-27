@@ -32,6 +32,7 @@ interface Cliente {
   contacto: string
   iniciales: string
   tipo: string
+  linea: number
   modulos: string[]
 }
 interface ClientWorkspaceExposed {
@@ -155,6 +156,7 @@ async function onLogout() {
       v-if="me.role === 'cliente' && me.clienteId"
       ref="clientWorkspaceRef"
       :cliente-id="me.clienteId"
+      :linea="cliente?.linea"
     />
     <AdminConsole
       v-else-if="me.role === 'equipo'"

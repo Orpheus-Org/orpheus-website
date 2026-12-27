@@ -27,6 +27,7 @@ import {
   type TeamRole,
 } from '~/config/workspaceNav'
 import { createEmptyBriefState } from '~/types/brief'
+import type { ClientLevelId } from '~/utils/clientLevel'
 
 const { t } = useLocale()
 
@@ -45,6 +46,7 @@ interface Cliente {
   modulos: string[]
   progreso: number
   pendientes: number
+  nivel: ClientLevelId
 }
 interface MyTask {
   id: string
@@ -76,6 +78,13 @@ type ActivityRow =
       createdAt: string
       eventType: 'approval.resolved'
       payload: { title: string; status: 'approved' | 'changes_requested' }
+    }
+  | {
+      id: string
+      empresa: string
+      createdAt: string
+      eventType: 'phase.reached' | 'milestone.completed'
+      payload: { nombre: string }
     }
 
 type Section = 'espacio' | 'clientes' | 'modulos' | 'invitar'
@@ -125,6 +134,8 @@ const activityColor: Record<ActivityRow['eventType'], (row: ActivityRow) => stri
     row.eventType === 'approval.resolved' && row.payload.status === 'approved'
       ? serviceLines.automatizacion
       : serviceLines.estrategia,
+  'phase.reached': () => serviceLines.contenido,
+  'milestone.completed': () => serviceLines.contenido,
 }
 
 function activityText(row: ActivityRow): string {
@@ -146,6 +157,16 @@ function activityText(row: ActivityRow): string {
           : 'workspace.admin.clientes.activity.approvalChanges',
         { empresa: escDesk(row.empresa), title: escDesk(row.payload.title) }
       ) as string
+    case 'phase.reached':
+      return t('workspace.admin.clientes.activity.phaseReached', {
+        empresa: escDesk(row.empresa),
+        nombre: escDesk(row.payload.nombre),
+      }) as string
+    case 'milestone.completed':
+      return t('workspace.admin.clientes.activity.milestoneCompleted', {
+        empresa: escDesk(row.empresa),
+        nombre: escDesk(row.payload.nombre),
+      }) as string
   }
 }
 
@@ -158,12 +179,16 @@ function timeAgo(iso: string): string {
   return timeAgoFormat.format(-Math.round(diffHr / 24), 'day')
 }
 
+// An event type this screen does not know yet (one a newer endpoint writes) is
+// left out of the feed, not allowed to break it.
 const activityItems = computed(() =>
-  activity.value.map((row) => ({
-    color: activityColor[row.eventType](row),
-    text: activityText(row),
-    time: timeAgo(row.createdAt),
-  }))
+  activity.value
+    .filter((row) => row.eventType in activityColor)
+    .map((row) => ({
+      color: activityColor[row.eventType](row),
+      text: activityText(row),
+      time: timeAgo(row.createdAt),
+    }))
 )
 
 const misTareasAbiertas = computed(() => misTareas.value.length)
@@ -488,6 +513,7 @@ async function createCliente() {
                 <th>{{ t('workspace.admin.clientes.colProyecto') }}</th>
                 <th>{{ t('workspace.admin.clientes.colAvance') }}</th>
                 <th class="num">{{ t('workspace.admin.clientes.colPendientes') }}</th>
+                <th>{{ t('workspace.admin.clientes.colNivel') }}</th>
                 <th />
               </tr>
             </thead>
@@ -514,6 +540,7 @@ async function createCliente() {
                   </div>
                 </td>
                 <td class="num">{{ c.pendientes }}</td>
+                <td>{{ t(`workspace.levels.${c.nivel}`) }}</td>
                 <td>
                   <NuxtLink
                     :to="`/preview/${c.id}`"

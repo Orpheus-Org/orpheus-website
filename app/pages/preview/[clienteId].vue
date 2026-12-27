@@ -17,6 +17,7 @@ interface Cliente {
   id: string
   empresa: string
   contacto: string
+  linea: number
   modulos: string[]
 }
 interface ClientWorkspaceExposed {
@@ -77,6 +78,7 @@ async function onLogout() {
     <ClientWorkspace
       ref="clientWorkspaceRef"
       :cliente-id="clienteId"
+      :linea="cliente.linea"
     />
   </WorkspaceShell>
   <div

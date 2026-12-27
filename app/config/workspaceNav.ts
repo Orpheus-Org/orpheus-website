@@ -86,6 +86,7 @@ export function clientNav(modulos: readonly string[] = []): WorkspaceNav {
   return {
     items: [
       { id: 'inicio', icon: 'ojo' },
+      { id: 'progreso', icon: 'ruta' },
       { id: 'entregables', icon: 'doc' },
       { id: 'solicitudes', icon: 'sello' },
     ],

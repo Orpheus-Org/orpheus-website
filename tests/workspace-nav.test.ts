@@ -12,7 +12,7 @@ import {
 describe('clientNav', () => {
   it('gives every client the base sections, with the account ones grouped', () => {
     const nav = clientNav()
-    expect(nav.items.map((i) => i.id)).toEqual(['inicio', 'entregables', 'solicitudes'])
+    expect(nav.items.map((i) => i.id)).toEqual(['inicio', 'progreso', 'entregables', 'solicitudes'])
     expect(nav.groups).toEqual([{ id: 'cuenta', items: [{ id: 'brief' }, { id: 'facturacion' }] }])
   })
 
