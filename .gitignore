@@ -50,3 +50,8 @@ locales/pages/
 
 # Claude Code local settings
 .claude/
+
+# Playwright (yarn test:e2e): saved sessions, traces and the HTML report
+tests/e2e/.auth/
+tests/e2e/.results/
+tests/e2e/.report/
