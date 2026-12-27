@@ -1,4 +1,4 @@
-import type { Dialog, Download, Frame, Page, Request, Route } from '@playwright/test'
+import type { Dialog, Download, Frame, Locator, Page, Request, Route } from '@playwright/test'
 
 /**
  * Finds controls that do nothing and links that lead nowhere.
@@ -351,6 +351,29 @@ function changedKeys(a: Fingerprint, b: Fingerprint): (keyof Fingerprint)[] {
   return FINGERPRINT_KEYS.filter((key) => a[key] !== b[key])
 }
 
+/**
+ * Waits until the page content has stopped changing by itself (data arriving, an opening
+ * animation, a loading bar) and returns what still changes with nobody touching it, which
+ * is then not accepted as evidence of a click. `null` when the content never holds still.
+ */
+async function holdStill(
+  page: Page,
+  mask: string[],
+  quietMs: number,
+  timeoutMs: number
+): Promise<(keyof Fingerprint)[] | null> {
+  const deadline = Date.now() + timeoutMs
+  let previous = await fingerprint(page, mask)
+  for (;;) {
+    await page.waitForTimeout(quietMs)
+    const next = await fingerprint(page, mask)
+    const changed = changedKeys(previous, next)
+    if (!changed.includes('dom')) return changed
+    if (Date.now() > deadline) return null
+    previous = next
+  }
+}
+
 /* ------------------------------------------------------------- remembered state */
 
 /** What the page keeps in the browser between visits. */
@@ -443,12 +466,45 @@ export async function blockMutations(page: Page): Promise<BlockedRequest[]> {
 function whyNotClicked(message: string): string {
   const lines = message.split('\n').map((line) => line.replace(/^\s*-\s*/, '').trim())
   const reasons = lines.filter((line) =>
-    /intercepts pointer events|not visible|not stable|not enabled|outside of the viewport|waiting for locator/.test(
+    /intercepts pointer events|not visible|not stable|not enabled|outside of the viewport/.test(
       line
     )
   )
-  const why = [...new Set(reasons)].slice(-2).join('; ')
+  const why =
+    [...new Set(reasons)].slice(-2).join('; ') ||
+    (lines.some((line) => /resolved to/.test(line)) ? '' : 'it is no longer in the page')
   return `${lines[0] ?? message}${why ? ` (${why})` : ''}`.slice(0, 300)
+}
+
+/**
+ * Where to click. The centre of the box is right for a button, but an irregular shape (an
+ * object drawn in an SVG scene) can have something else painted over its centre while most
+ * of it is in plain view. Returns a point of the control that is really on top, relative
+ * to its box, or `undefined` to let Playwright use the centre.
+ */
+async function clickPoint(target: Locator): Promise<{ x: number; y: number } | undefined> {
+  const point = await target.evaluate(
+    (el) => {
+      const rect = el.getBoundingClientRect()
+      const onTop = (x: number, y: number) => {
+        const top = document.elementFromPoint(x, y)
+        return Boolean(top) && (top === el || el.contains(top))
+      }
+      if (onTop(rect.left + rect.width / 2, rect.top + rect.height / 2)) return null
+      const steps = [0.5, 0.3, 0.7, 0.15, 0.85]
+      for (const fy of steps) {
+        for (const fx of steps) {
+          if (onTop(rect.left + rect.width * fx, rect.top + rect.height * fy)) {
+            return { x: rect.width * fx, y: rect.height * fy }
+          }
+        }
+      }
+      return null
+    },
+    undefined,
+    { timeout: 4000 }
+  )
+  return point ?? undefined
 }
 
 export async function probe(
@@ -497,7 +553,9 @@ export async function probe(
 
   let error: string | undefined
   try {
-    await page.locator(control.path).click({ timeout: 4000 })
+    const target = page.locator(control.path)
+    await target.scrollIntoViewIfNeeded({ timeout: 4000 })
+    await target.click({ timeout: 4000, position: await clickPoint(target) })
     await page.waitForTimeout(settleMs)
     await page.waitForLoadState('domcontentloaded').catch(() => {})
   } catch (e) {
@@ -581,16 +639,14 @@ export async function auditControls(page: Page, options: AuditOptions): Promise<
   await enter()
 
   // A screen that keeps changing with nobody touching it would make every click look
-  // alive. Whatever moves on its own is not accepted as evidence; if the page content
-  // itself moves, the audit cannot judge anything and says so.
-  const first = await fingerprint(page, mask)
-  await page.waitForTimeout(quietMs)
-  const ignore = changedKeys(first, await fingerprint(page, mask))
-  if (ignore.includes('dom')) {
+  // alive. The audit waits for it to hold still; whatever still moves then is not
+  // accepted as evidence, and if the content itself never stops, nothing can be judged.
+  const ignore = await holdStill(page, mask, quietMs, 10_000)
+  if (!ignore) {
     throw new Error(
-      `This screen changes on its own (within ${quietMs} ms, with reduced motion on), so a ` +
-        'click cannot be told apart from the background. Pass `mask` with the selector of the ' +
-        'region that animates, or narrow `root`.'
+      `This screen keeps changing on its own (no ${quietMs} ms without a change in 10 s, with ` +
+        'reduced motion on), so a click cannot be told apart from the background. Pass `mask` ' +
+        'with the selector of the region that animates, or narrow `root`.'
     )
   }
 
@@ -605,6 +661,8 @@ export async function auditControls(page: Page, options: AuditOptions): Promise<
       await writeStored(page, stored)
       await enter()
     }
+    // Same reason as above: the click must be compared with a screen that has settled.
+    await holdStill(page, mask, 300, 6000)
   }
 
   const controls = await listControls(page, root)
