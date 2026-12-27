@@ -1,0 +1,161 @@
+name: E2E
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  contract:
+    name: Site map contract
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Enable Corepack
+        run: corepack enable
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'yarn'
+
+      - name: Install dependencies
+        run: yarn install --immutable
+
+      - name: Type-check the suite
+        run: yarn test:e2e:types
+
+      - name: Site map against pages, nav and docs
+        run: yarn test:e2e:contract
+
+  public:
+    name: Public site (browser)
+    runs-on: ubuntu-latest
+    needs: contract
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Enable Corepack
+        run: corepack enable
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'yarn'
+
+      - name: Install dependencies
+        run: yarn install --immutable
+
+      - name: Install Chromium
+        run: yarn test:e2e:install
+
+      # No secrets and no database on purpose: the public pages need neither, and the
+      # suite answers every request that would leave the runner.
+      - name: Build the app
+        run: yarn build
+
+      - name: Run the public project
+        run: yarn test:e2e:public
+        env:
+          E2E_SKIP_BUILD: '1'
+
+      - name: Upload the report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-report-public
+          path: tests/e2e/.report
+          retention-days: 7
+
+  portal:
+    name: Portal (browser, Supabase stack)
+    runs-on: ubuntu-latest
+    needs: contract
+    timeout-minutes: 40
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Enable Corepack
+        run: corepack enable
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'yarn'
+
+      - name: Install dependencies
+        run: yarn install --immutable
+
+      - name: Install Chromium
+        run: yarn test:e2e:install
+
+      - name: Install the Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      # A throwaway stack that lives and dies with this job. Its keys are the ones the
+      # CLI generates for local development; they are masked so they stay out of the log.
+      - name: Start a throwaway Supabase stack
+        run: |
+          supabase init
+          supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,postgres-meta,realtime
+          supabase status -o env > "$RUNNER_TEMP/supabase.env"
+          set -a
+          . "$RUNNER_TEMP/supabase.env"
+          set +a
+          rm "$RUNNER_TEMP/supabase.env"
+          key="${ANON_KEY:-$PUBLISHABLE_KEY}"
+          secret="${SERVICE_ROLE_KEY:-$SECRET_KEY}"
+          echo "::add-mask::$key"
+          echo "::add-mask::$secret"
+          {
+            echo "SUPABASE_URL=$API_URL"
+            echo "SUPABASE_KEY=$key"
+            echo "SUPABASE_SECRET_KEY=$secret"
+            echo "DATABASE_URL=$DB_URL"
+          } >> "$GITHUB_ENV"
+
+      - name: Create the schema
+        run: |
+          yarn db:migrate
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f server/database/storage-setup.sql
+
+      - name: Build the app
+        run: yarn build
+
+      - name: Run the portal projects
+        run: yarn test:e2e:portal
+        env:
+          E2E_SKIP_BUILD: '1'
+
+      # The one public test that needs an auth server to answer.
+      - name: Run the login test that needs the stack
+        if: ${{ !cancelled() }}
+        run: yarn test:e2e:public -g "wrong credentials" --reporter=list
+        env:
+          E2E_SKIP_BUILD: '1'
+
+      - name: Upload the report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-report-portal
+          path: tests/e2e/.report
+          retention-days: 7
