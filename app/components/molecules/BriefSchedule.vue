@@ -1,8 +1,16 @@
-<script setup lang="ts">
+<script
+  setup
+  lang="ts"
+>
 import { BRIEF_STEP_ORDER } from '~/config/briefFields'
 import { briefStepPath } from '~/utils/briefRoute'
-import { BRIEF_HORARIOS, diasHabiles, fmtCorto, fmtLargo } from '~/utils/clientBrief'
-import { BRIEF_DURACION_MIN } from '~/utils/clientBrief'
+import {
+  BRIEF_DURACION_MIN,
+  BRIEF_HORARIOS,
+  diasHabiles,
+  fmtCorto,
+  fmtLargo,
+} from '~/utils/clientBrief'
 
 const { t } = useLocale()
 const store = useBriefStore()
@@ -105,7 +113,9 @@ function onGcalClick(e: MouseEvent) {
         :href="store.agendaUrl"
         target="_blank"
         rel="noopener"
-        >{{ t('brief.schedule.agendaLinkText') }}</a
+        >{{
+          t('brief.schedule.agendaLinkText')
+        }}</a
       >
     </p>
   </div>

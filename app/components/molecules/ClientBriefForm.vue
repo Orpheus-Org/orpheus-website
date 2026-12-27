@@ -1,4 +1,7 @@
-<script setup lang="ts">
+<script
+  setup
+  lang="ts"
+>
 /**
  * Authenticated client brief — deliberately separate from the public `/brief`
  * flow / useBriefStore (the anonymous, step-by-step wizard that posts to an

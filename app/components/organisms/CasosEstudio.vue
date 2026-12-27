@@ -1,4 +1,7 @@
-<script setup lang="ts">
+<script
+  setup
+  lang="ts"
+>
 import { brandConfig, serviceLines, serviceLineTextRole } from '~/config/brand'
 
 const { t } = useLocale()

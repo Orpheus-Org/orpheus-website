@@ -1,4 +1,7 @@
-<script setup lang="ts">
+<script
+  setup
+  lang="ts"
+>
 /** The workspace's `.actividad`/`.act` feed (portal mock) — shared verbatim by
  * the client Inicio and the admin Clientes-y-proyectos screens there. */
 defineProps<{ items: { color: string; text: string; time: string }[] }>()

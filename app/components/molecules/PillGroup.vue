@@ -1,4 +1,7 @@
-<script setup lang="ts">
+<script
+  setup
+  lang="ts"
+>
 /**
  * PillGroup - the Client Brief wizard's toggle-pill fieldset (`.b-grupo`/`.b-pills`/
  * `.b-pill`): single-select (click clears siblings) or multi-select (independent

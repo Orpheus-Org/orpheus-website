@@ -1,4 +1,7 @@
-<script setup lang="ts">
+<script
+  setup
+  lang="ts"
+>
 /**
  * The portal mock's illustrated "desk" home screen (`dkDibujo`/`dkEscena`/
  * `escritorioHTML`, orpheus-mocks-pr2 portal.html lines ~1266-1384) — ported
@@ -10,11 +13,11 @@
 import {
   DESK_COL,
   DESK_TAG,
-  escDesk,
-  useEscritorio,
   type DeskDatos,
   type DeskObjectDef,
   type DeskObjectId,
+  escDesk,
+  useEscritorio,
 } from '~/composables/useEscritorio'
 
 const props = defineProps<{
@@ -266,7 +269,7 @@ const objectEntries = computed(
         :aria-label="t('workspace.desk.windowsNav') as string"
       >
         <button
-          v-for="[id, o] in objectEntries"
+          v-for="[ id, o ] in objectEntries"
           :key="id"
           type="button"
           class="dk-app"
@@ -294,7 +297,7 @@ const objectEntries = computed(
       :aria-label="t('workspace.desk.goTo') as string"
     >
       <button
-        v-for="[id, o] in objectEntries"
+        v-for="[ id, o ] in objectEntries"
         :key="id"
         type="button"
         :data-atajo="id"
@@ -326,7 +329,7 @@ const objectEntries = computed(
 }
 .desk-cab .label {
   color: var(--ws-gray);
-  font: 700 11px/1.3 var(--font-headers);
+  font: 700 11px / 1.3 var(--font-headers);
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
@@ -346,7 +349,7 @@ const objectEntries = computed(
   padding: 0 14px;
   background: transparent;
   color: inherit;
-  font: 500 13.5px/1 var(--font-primary);
+  font: 500 13.5px / 1 var(--font-primary);
   cursor: pointer;
 }
 .desk-stage {
@@ -564,7 +567,7 @@ const objectEntries = computed(
   max-width: 240px;
   padding: 8px 12px;
   border-radius: 9px 9px 0 0;
-  font: 500 12.5px/1 var(--font-primary);
+  font: 500 12.5px / 1 var(--font-primary);
   white-space: nowrap;
   color: var(--ws-gray);
 }
@@ -613,7 +616,7 @@ const objectEntries = computed(
 .desk-pantalla :deep(.dk-url) {
   flex: 1;
   min-width: 0;
-  font: 400 12px/1 var(--font-secondary);
+  font: 400 12px / 1 var(--font-secondary);
   color: var(--ws-gray);
   background: var(--ws-sheet);
   border-radius: 999px;
@@ -696,7 +699,7 @@ const objectEntries = computed(
   padding: 0 14px;
   background: transparent;
   color: inherit;
-  font: 500 13.5px/1 var(--font-primary);
+  font: 500 13.5px / 1 var(--font-primary);
   cursor: pointer;
 }
 .desk-pantalla :deep(.btn-chico.prim) {
@@ -783,7 +786,7 @@ const objectEntries = computed(
   gap: 2px;
 }
 .desk-pantalla :deep(.dk-kpis b) {
-  font: 400 34px/1 var(--font-logo);
+  font: 400 34px / 1 var(--font-logo);
 }
 .desk-pantalla :deep(.dk-kpis small) {
   color: var(--ws-gray);
@@ -827,7 +830,7 @@ const objectEntries = computed(
   padding: 0;
   background: var(--c);
   color: var(--t);
-  font: 700 15px/1 var(--font-primary);
+  font: 700 15px / 1 var(--font-primary);
   cursor: pointer;
   transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
@@ -854,7 +857,7 @@ const objectEntries = computed(
   transform: translateX(-50%);
   background: var(--ws-ink);
   color: var(--ws-paper);
-  font: 500 12px/1 var(--font-primary);
+  font: 500 12px / 1 var(--font-primary);
   padding: 6px 9px;
   border-radius: 6px;
   white-space: nowrap;
@@ -873,7 +876,7 @@ const objectEntries = computed(
   border: 1.5px solid var(--ws-ink);
   background: var(--ws-paper);
   cursor: pointer;
-  font: 600 16px/1 var(--font-primary);
+  font: 600 16px / 1 var(--font-primary);
 }
 @media (max-width: 700px) {
   .desk-stage.zoom {
@@ -907,7 +910,7 @@ const objectEntries = computed(
   background: var(--ws-paper);
   border-radius: 999px;
   padding: 6px 12px 6px 6px;
-  font: 500 13.5px/1 var(--font-primary);
+  font: 500 13.5px / 1 var(--font-primary);
   cursor: pointer;
 }
 .desk-atajos button:hover {
@@ -921,7 +924,7 @@ const objectEntries = computed(
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  font: 700 11.5px/1 var(--font-primary);
+  font: 700 11.5px / 1 var(--font-primary);
 }
 @media (prefers-reduced-motion: reduce) {
   .desk-cam :deep(.obj-in),

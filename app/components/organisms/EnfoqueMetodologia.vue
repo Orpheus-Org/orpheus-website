@@ -1,4 +1,7 @@
-<script setup lang="ts">
+<script
+  setup
+  lang="ts"
+>
 import { brandConfig } from '~/config/brand'
 
 const { t } = useLocale()

@@ -1,4 +1,7 @@
-<script setup lang="ts">
+<script
+  setup
+  lang="ts"
+>
 /** The workspace's `.kpi` stat tile (portal mock). */
 withDefaults(
   defineProps<{
@@ -37,13 +40,13 @@ withDefaults(
   gap: 6px;
 }
 .kpi .label {
-  font: 700 11px/1.3 var(--font-headers);
+  font: 700 11px / 1.3 var(--font-headers);
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--ws-gray);
 }
 .kpi .v {
-  font: 400 38px/1 var(--font-logo);
+  font: 400 38px / 1 var(--font-logo);
 }
 .kpi .d {
   font-size: 12.5px;

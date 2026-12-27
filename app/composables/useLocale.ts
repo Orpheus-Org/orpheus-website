@@ -1,4 +1,4 @@
-import { SUPPORTED_LOCALES, type LocaleCode, type LocaleInfo } from '~/types/locale'
+import { type LocaleCode, type LocaleInfo, SUPPORTED_LOCALES } from '~/types/locale'
 
 /**
  * Locale Composable

@@ -1,4 +1,7 @@
-<script setup lang="ts">
+<script
+  setup
+  lang="ts"
+>
 /**
  * BaseTextarea - the Client Brief wizard's multi-line field (`.b-campo` + the mock's
  * `.brief textarea` override: boxed border instead of the input's underline). See

@@ -1,4 +1,7 @@
-<script setup lang="ts">
+<script
+  setup
+  lang="ts"
+>
 /** The workspace's `.cabeza` page header (portal mock). */
 defineProps<{ title: string; description?: string }>()
 </script>

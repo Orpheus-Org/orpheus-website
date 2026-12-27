@@ -1,4 +1,7 @@
-<script setup lang="ts">
+<script
+  setup
+  lang="ts"
+>
 import { brandConfig, serviceLines } from '~/config/brand'
 import { heroDeckProjects } from '~/config/portfolio'
 
@@ -105,7 +108,9 @@ function cardInitialStyle(i: number) {
                   <span
                     class="slf-tag"
                     :style="{ '--c': sloganRows[0]!.tagColor }"
-                    >{{ sloganRows[0]!.tagLabel() }}</span
+                    >{{
+                      sloganRows[0]!.tagLabel()
+                    }}</span
                   >
                   <span class="slf-in">
                     <svg
@@ -163,7 +168,9 @@ function cardInitialStyle(i: number) {
                   <span
                     class="slf-tag"
                     :style="{ '--c': sloganRows[1]!.tagColor }"
-                    >{{ sloganRows[1]!.tagLabel() }}</span
+                    >{{
+                      sloganRows[1]!.tagLabel()
+                    }}</span
                   >
                   <span class="slf-in">
                     <svg
@@ -216,7 +223,9 @@ function cardInitialStyle(i: number) {
                   <span
                     class="slf-tag"
                     :style="{ '--c': sloganRows[2]!.tagColor }"
-                    >{{ sloganRows[2]!.tagLabel() }}</span
+                    >{{
+                      sloganRows[2]!.tagLabel()
+                    }}</span
                   >
                   <span class="slf-in">
                     <svg
@@ -341,7 +350,7 @@ function cardInitialStyle(i: number) {
             </li>
             <li
               class="dato"
-              style="margin-top: 8px; opacity: 0.7"
+              style="margin-top: 8px; opacity: 0.7;"
             >
               {{ t('hero.ledger.estudio.operatingSince') }}
             </li>
@@ -366,8 +375,7 @@ function cardInitialStyle(i: number) {
               :key="pill.slug"
               :style="{ '--c': serviceLines[pill.slug], '--t': pill.fg }"
             >
-              <b>{{ pill.n }}</b
-              >{{ t(`services.lines.${pill.slug}`) }}
+              <b>{{ pill.n }}</b>{{ t(`services.lines.${pill.slug}`) }}
             </li>
           </ul>
         </div>
@@ -392,7 +400,7 @@ function cardInitialStyle(i: number) {
                   <svg
                     class="fm"
                     viewBox="0 0 24 24"
-                    style="transform: rotate(90deg)"
+                    style="transform: rotate(90deg);"
                     aria-hidden="true"
                   >
                     <path

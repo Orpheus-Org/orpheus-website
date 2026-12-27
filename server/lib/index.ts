@@ -11,11 +11,15 @@
 // Error handling
 export type { ErrorInfo } from './error'
 export { AppError, Errors } from './error'
-
-// Result pattern
-export type { AsyncResult, Err, Ok, ResultType } from './result'
-export { Result } from './result'
-
+// Nitro handler utilities
+export {
+  createPaginationInfo,
+  defineApiHandler,
+  definePaginatedApiHandler,
+  definePaginatedResultHandler,
+  defineResultHandler,
+  resultToResponse,
+} from './handler'
 // Response types and helpers
 export type {
   AppAsyncPaginatedResponse,
@@ -35,20 +39,11 @@ export {
   createSuccessResponse,
   getPaginationInfo,
 } from './response'
-
-// Nitro handler utilities
-export {
-  createPaginationInfo,
-  defineApiHandler,
-  definePaginatedApiHandler,
-  definePaginatedResultHandler,
-  defineResultHandler,
-  resultToResponse,
-} from './handler'
-
+// Result pattern
+export type { AsyncResult, Err, Ok, ResultType } from './result'
+export { Result } from './result'
 // Stripe billing client (mocked until STRIPE_SECRET_KEY is configured)
 export type { StripeClient } from './stripe'
 export { constructWebhookEvent, stripe } from './stripe'
-
 // Supabase Admin API (client invites — no-ops until SUPABASE_SECRET_KEY is configured)
 export { inviteClientContact } from './supabaseAdmin'

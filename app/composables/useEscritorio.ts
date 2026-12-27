@@ -11,14 +11,7 @@
  * ever re-renders the desk on a full section navigation, never mid-session.
  */
 export type DeskObjectId =
-  | 'camara'
-  | 'repisa'
-  | 'corcho'
-  | 'laptop'
-  | 'carpeta'
-  | 'taza'
-  | 'telefono'
-  | 'cuaderno'
+  'camara' | 'repisa' | 'corcho' | 'laptop' | 'carpeta' | 'taza' | 'telefono' | 'cuaderno'
 
 export interface DeskObjectDef {
   n: number
@@ -171,8 +164,7 @@ export function useEscritorio(opts: {
     if (!b || !pr.width) return '50% 100%'
     const r = b.getBoundingClientRect()
     return `${(((r.left + r.width / 2 - pr.left) / pr.width) * 100).toFixed(1)}% ${(
-      ((r.top + r.height / 2 - pr.top) / pr.height) *
-      100
+      ((r.top + r.height / 2 - pr.top) / pr.height) * 100
     ).toFixed(1)}%`
   }
 

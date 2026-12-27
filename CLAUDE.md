@@ -79,7 +79,11 @@ Components follow [Atomic Design](https://bradfrost.com/blog/post/atomic-web-des
 ```vue
 <!-- All components auto-imported by name, regardless of folder -->
 <BaseButton variant="primary">Click</BaseButton>
-<FeatureCard title="Feature" description="..." icon="bolt" />
+<FeatureCard
+  title="Feature"
+  description="..."
+  icon="bolt"
+/>
 <AppHeader />
 ```
 
@@ -157,7 +161,10 @@ load('/content/article.md')
 </script>
 
 <template>
-  <BaseMarkdown :content="content" size="lg" />
+  <BaseMarkdown
+    :content="content"
+    size="lg"
+  />
 </template>
 ```
 

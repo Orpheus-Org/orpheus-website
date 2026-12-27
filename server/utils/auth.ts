@@ -7,11 +7,11 @@
 import { eq } from 'drizzle-orm'
 import type { EventHandlerRequest, H3Event } from 'h3'
 
+import { serverSupabaseUser } from '#supabase/server'
+
 import { useDatabase } from '../database'
 import { profiles } from '../database/schema'
 import { Errors } from '../lib'
-
-import { serverSupabaseUser } from '#supabase/server'
 
 export interface AuthedProfile {
   userId: string

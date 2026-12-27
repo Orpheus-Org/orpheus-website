@@ -1,4 +1,7 @@
-<script setup lang="ts">
+<script
+  setup
+  lang="ts"
+>
 /**
  * The workspace's `.ws`/`.riel` sidebar + main grid (portal mock) — replaces
  * `app/layouts/portal.vue`'s blank full-bleed. Used by both `/portal` and
@@ -202,7 +205,7 @@ const wsVars = computed(() => ({
   gap: 4px;
 }
 .riel-cliente strong {
-  font: 700 17px/1.15 var(--font-primary);
+  font: 700 17px / 1.15 var(--font-primary);
   letter-spacing: -0.02em;
 }
 .riel-cliente span {

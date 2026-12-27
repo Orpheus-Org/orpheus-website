@@ -1,4 +1,7 @@
-<script setup lang="ts">
+<script
+  setup
+  lang="ts"
+>
 /**
  * ProduccionShowcase - the `#produccion` filterable reel inside cat-marketing: Renzu
  * Media's photo work, grouped by kind of shoot (retratos, empresarial, …). Filter
@@ -147,7 +150,9 @@ function tipoLabel(tipo: string) {
           <span
             class="sc-chip"
             :style="{ background: tipoColor(frame.tipo) }"
-            >{{ tipoLabel(frame.tipo) }}</span
+            >{{
+              tipoLabel(frame.tipo)
+            }}</span
           >
         </a>
         <figcaption class="dato">{{ frame.caption }}</figcaption>

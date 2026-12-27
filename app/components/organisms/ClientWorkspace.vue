@@ -1,4 +1,7 @@
-<script setup lang="ts">
+<script
+  setup
+  lang="ts"
+>
 /**
  * The five-section client workspace (tareas/documentos/aprobaciones/brief/
  * facturación) — extracted from `/portal/index.vue` (phase 2) so it can be
@@ -927,7 +930,7 @@ const deskObjects = computed<Partial<Record<DeskObjectId, DeskObjectDef>>>(() =>
   flex-wrap: wrap;
 }
 .t-head h2 {
-  font: 700 17px/1.2 var(--font-primary);
+  font: 700 17px / 1.2 var(--font-primary);
   letter-spacing: -0.02em;
   margin: 0;
 }
@@ -1074,7 +1077,7 @@ td.dato {
   gap: clamp(12px, 1.6vw, 20px);
 }
 .portada-doc {
-  aspect-ratio: 16/10;
+  aspect-ratio: 16 / 10;
   border-radius: 8px;
   background: var(--ws-sheet-2);
   position: relative;

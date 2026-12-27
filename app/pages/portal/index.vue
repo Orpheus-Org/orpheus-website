@@ -1,4 +1,7 @@
-<script setup lang="ts">
+<script
+  setup
+  lang="ts"
+>
 /**
  * Role split, same deploy: `cliente` sessions get their own `ClientWorkspace`
  * (via `me.clienteId`); `equipo` sessions get `AdminConsole` — `/preview/[id]`

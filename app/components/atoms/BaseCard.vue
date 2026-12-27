@@ -1,4 +1,7 @@
-<script setup lang="ts">
+<script
+  setup
+  lang="ts"
+>
 /**
  * The workspace's `.tarjeta` card primitive (portal mock) — white surface,
  * hairline border, 12px radius. `dark` renders the `.plan`/`.osc` ink-on-ink

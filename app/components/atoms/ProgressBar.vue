@@ -1,4 +1,7 @@
-<script setup lang="ts">
+<script
+  setup
+  lang="ts"
+>
 /** The workspace's `.barra` generic progress bar (portal mock). */
 withDefaults(defineProps<{ percent: number; color?: string }>(), {
   color: 'var(--ws-ink)',

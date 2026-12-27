@@ -1,4 +1,7 @@
-<script setup lang="ts">
+<script
+  setup
+  lang="ts"
+>
 import type { BriefStepId } from '~/types/brief'
 import { BRIEF_SLUG_TO_STEP } from '~/utils/briefRoute'
 

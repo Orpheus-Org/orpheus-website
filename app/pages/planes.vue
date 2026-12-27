@@ -1,4 +1,7 @@
-<script setup lang="ts">
+<script
+  setup
+  lang="ts"
+>
 /**
  * /planes - full plan catalog: every membership with what it includes and doesn't,
  * every service with its price range, the general conditions and the TyC. Each
@@ -9,7 +12,7 @@
  * the default layout and reuses AppHeader/AppFooter, like index.vue.
  */
 import { brandConfig, serviceLines } from '~/config/brand'
-import { TARIFAS, mxn, type Servicio } from '~/config/tarifas'
+import { mxn, type Servicio, TARIFAS } from '~/config/tarifas'
 import { TERMINOS_VERSION } from '~/config/terminos'
 
 const blanco = brandConfig.light.neutral
@@ -86,8 +89,7 @@ onMounted(() => {
             v-for="(paso, i) in pasos"
             :key="paso"
           >
-            <b class="dato">{{ String(i + 1).padStart(2, '0') }}</b
-            ><span>{{ paso }}</span>
+            <b class="dato">{{ String(i + 1).padStart(2, '0') }}</b><span>{{ paso }}</span>
           </div>
         </div>
       </section>
@@ -129,8 +131,7 @@ onMounted(() => {
                   <span
                     class="bar"
                     aria-hidden="true"
-                  /><span class="pl-cod">{{ m.cod }}</span
-                  ><b>{{ m.nombre }}</b>
+                  /><span class="pl-cod">{{ m.cod }}</span><b>{{ m.nombre }}</b>
                 </th>
               </tr>
             </thead>
@@ -279,8 +280,7 @@ onMounted(() => {
                   <span
                     class="bar"
                     aria-hidden="true"
-                  /><span class="pl-cod">{{ s.cod }}</span
-                  ><b>{{ s.nombre }}</b>
+                  /><span class="pl-cod">{{ s.cod }}</span><b>{{ s.nombre }}</b>
                 </th>
                 <td>
                   <ul class="pl-li">
@@ -354,7 +354,7 @@ onMounted(() => {
         </div>
         <dl class="pl-cond">
           <div
-            v-for="[titulo, desc] in TARIFAS.condiciones"
+            v-for="[ titulo, desc ] in TARIFAS.condiciones"
             :key="titulo"
           >
             <dt>{{ titulo }}</dt>

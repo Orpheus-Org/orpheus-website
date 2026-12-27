@@ -1,4 +1,7 @@
-<script setup lang="ts">
+<script
+  setup
+  lang="ts"
+>
 /** The workspace's `.chip` status pill (portal mock, exact variant colors). */
 withDefaults(defineProps<{ variant?: 'curso' | 'pend' | 'hecho' | 'prox' | 'rojo' | 'lima' }>(), {
   variant: 'prox',
@@ -21,7 +24,7 @@ withDefaults(defineProps<{ variant?: 'curso' | 'pend' | 'hecho' | 'prox' | 'rojo
   gap: 6px;
   border-radius: 999px;
   padding: 4px 10px;
-  font: 600 12px/1 var(--font-primary);
+  font: 600 12px / 1 var(--font-primary);
   white-space: nowrap;
 }
 .chip.curso {
