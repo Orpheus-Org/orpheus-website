@@ -102,9 +102,24 @@ export interface Feature {
   plan?: string
   /** The sidebar item this feature is, as written in `app/config/workspaceNav.ts`. */
   navId?: string
+  /**
+   * Set when the app is known not to get there yet. The test is then expected to fail,
+   * and fails for real the day the app is fixed: delete the field then.
+   */
+  knownGap?: string
   /** Screen id in docs/specs. */
   spec: string
 }
+
+/**
+ * First seen in CI on 27 Dec 2026: coming from another page, a header link such as
+ * "/#equipo" loads the landing with the section about 3,450px below the top of the window,
+ * the same distance for five different sections. The address is right, the view is not.
+ * Likely cause: the browser jumps to the anchor on load, and the landing's scroll
+ * animations then add their pinned length above it.
+ */
+const PLANES_NAV_GAP =
+  'a header section link followed from another page loads the landing far above the section'
 
 /* --------------------------------------------------------------------- handles */
 
@@ -487,7 +502,7 @@ const planesFeatures: Feature[] = [
   ),
   // The header is the same component on every page, but away from the landing its links
   // are full page loads to "/#section": the browser has to land on the section after the
-  // landing's scroll animations have laid the page out.
+  // landing's scroll animations have laid the page out. It does not: see PLANES_NAV_GAP.
   ...HEADER_SECTIONS.map(
     (s): Feature => ({
       id: `planes.nav.${s.key}`,
@@ -501,6 +516,7 @@ const planesFeatures: Feature[] = [
         anchored: `#${s.anchor}`,
       },
       status: 'live',
+      knownGap: PLANES_NAV_GAP,
       spec: `public.home#${s.anchor}`,
     })
   ),

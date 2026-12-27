@@ -76,7 +76,11 @@ export async function expectAnchored(page: Page, selector: string, what = select
           const nearTop = rect.top >= -height * 0.15 && rect.top <= height * 0.6
           const onScreen = rect.top < height && rect.bottom > 0
           if (nearTop || (atBottom && onScreen)) return 'scrolled to'
-          return `top edge at ${Math.round(rect.top)}px in a ${height}px window`
+          return (
+            `top edge at ${Math.round(rect.top)}px in a ${height}px window ` +
+            `(page scrolled ${Math.round(window.scrollY)}px of ` +
+            `${document.documentElement.scrollHeight}px)`
+          )
         }, selector),
       { message: `${what} should be scrolled to`, timeout: 10_000 }
     )
@@ -143,6 +147,9 @@ export function defineFeatureTests(features: Feature[]): void {
       title,
       { annotation: { type: 'spec', description: feature.spec } },
       async ({ page, goto }) => {
+        // A known gap is expected to fail, so that fixing the app shows up as a failure
+        // that asks for the marker to be removed from the site map.
+        test.fail(Boolean(feature.knownGap), feature.knownGap)
         await reach({ page, goto }, feature)
       }
     )

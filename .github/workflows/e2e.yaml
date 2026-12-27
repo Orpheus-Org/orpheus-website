@@ -108,10 +108,11 @@ jobs:
       - name: Install Chromium
         run: yarn test:e2e:install
 
+      # A fixed version: resolving "latest" asks GitHub's API, which rate-limits runners.
       - name: Install the Supabase CLI
         uses: supabase/setup-cli@v1
         with:
-          version: latest
+          version: 3.8.0
 
       # A throwaway stack that lives and dies with this job. Its keys are the ones the
       # CLI generates for local development; they are masked so they stay out of the log.

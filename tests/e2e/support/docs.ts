@@ -22,7 +22,8 @@ export function flowIndex(): string {
   }
   lines.push('', '**Flows**', '')
   for (const f of FEATURES) {
-    const status = f.status === 'planned' ? `planned, ${f.plan}` : 'live'
+    const status =
+      f.status === 'planned' ? `planned, ${f.plan}` : f.knownGap ? 'live, known gap' : 'live'
     lines.push(`- \`${f.id}\` · ${f.role} · from \`${f.from}\` · ${status} · ${f.title}`)
   }
   lines.push('', '**Routes**', '')
