@@ -87,7 +87,7 @@ type ActivityRow =
       payload: { nombre: string }
     }
 
-type Section = 'espacio' | 'clientes' | 'modulos' | 'invitar'
+type Section = 'espacio' | 'tablero' | 'clientes' | 'modulos' | 'aprobaciones' | 'invitar'
 const activeSection = ref<Section>('espacio')
 
 // Navigation lives in `WorkspaceShell`'s sidebar — `activeSection` is exposed so the
@@ -568,6 +568,22 @@ async function createCliente() {
           :items="activityItems"
         />
       </BaseCard>
+    </section>
+
+    <section
+      v-else-if="activeSection === 'tablero'"
+      class="panel panel--ancho"
+    >
+      <PageHeader :title="t('workspace.admin.tablero.title') as string" />
+      <TaskBoard />
+    </section>
+
+    <section
+      v-else-if="activeSection === 'aprobaciones'"
+      class="panel panel--ancho"
+    >
+      <PageHeader :title="t('workspace.admin.aprobaciones.title') as string" />
+      <TeamApprovals />
     </section>
 
     <section

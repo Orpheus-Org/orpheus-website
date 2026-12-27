@@ -85,6 +85,12 @@ function onSelect(id: string) {
 // shareable. Invalid/foreign-role tabs are ignored.
 const validTabs = computed(() => new Set(navIds(nav.value)))
 
+// The child mounts on its default section before the requested one is applied.
+// Until that has happened the URL is the source of truth and must not be
+// overwritten with the default — otherwise a deep link shows the right section
+// under the wrong address, and a reload loses it.
+const restored = ref(false)
+
 onMounted(() => {
   nextTick(() => {
     const requested = route.query.tab
@@ -94,11 +100,12 @@ onMounted(() => {
       requested !== activeId.value
     )
       onSelect(requested)
+    restored.value = true
   })
 })
 
-watch(activeId, (id) => {
-  if (!import.meta.client || !id || route.query.tab === id) return
+watch([activeId, restored], ([id]) => {
+  if (!import.meta.client || !restored.value || !id || route.query.tab === id) return
   void navigateTo({ query: { ...route.query, tab: id } }, { replace: true })
 })
 

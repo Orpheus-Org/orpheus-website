@@ -1449,9 +1449,23 @@
       "expres": "Exprés",
       "lineaCompleta": "Línea completa"
     },
+    "taskStatus": {
+      "todo": "Por hacer",
+      "in_progress": "En proceso",
+      "in_review": "En revisión",
+      "blocked": "Atascado",
+      "waiting_on_client": "Con el cliente",
+      "done": "Listo"
+    },
+    "taskPriority": {
+      "high": "Alta",
+      "medium": "Media",
+      "low": "Baja"
+    },
     "nav": {
       "inicio": "Inicio",
       "progreso": "Progreso del proyecto",
+      "tablero": "Tablero de tareas",
       "tareas": "Mis tareas",
       "documentos": "Documentos",
       "aprobaciones": "Aprobaciones",
@@ -1879,6 +1893,71 @@
           "milestoneCompleted": "<b>{empresa}</b> completó el hito <b>{nombre}</b>"
         }
       },
+      "tablero": {
+        "title": "Tablero de tareas",
+        "clockLabel": "Pendientes",
+        "clockAria": "Fecha y hora",
+        "loadFailed": "No se pudo cargar el tablero. Recarga la página.",
+        "saveFailed": "No se guardó el cambio en «{title}». {reason}",
+        "filterAll": "Todo el equipo",
+        "filterMine": "Mis tareas",
+        "filterClients": "Clientes",
+        "search": "Buscar tarea o cliente",
+        "allStatuses": "Todos los estados",
+        "onlyLate": "solo atrasadas",
+        "groupAria": "Tablero de {empresa}",
+        "viewPortal": "Ver portal de {empresa}",
+        "tickerAria": "Resumen de {empresa}",
+        "openCount": "{n} abiertas",
+        "colTask": "Tarea",
+        "colOwner": "Responsable",
+        "colStatus": "Estado",
+        "colDue": "Entrega",
+        "colPriority": "Prioridad",
+        "colLine": "Línea",
+        "colVisible": "Cliente lo ve",
+        "clientOwner": "{name} · cliente",
+        "unassigned": "Sin asignar",
+        "late": "atrasada",
+        "always": "siempre",
+        "visibleAria": "Visible para el cliente",
+        "noneMatch": "Ninguna tarea con estos filtros.",
+        "noneYet": "Sin tareas todavía.",
+        "addPlaceholder": "+ agregar tarea a {empresa}",
+        "addAria": "Nueva tarea para {empresa}",
+        "add": "agregar",
+        "footnote": "Las tareas con «Cliente lo ve» cuentan en el avance que ve el cliente. Las internas solo las ve el equipo.",
+        "saidAssigned": "Asignada a {name}",
+        "saidUnassigned": "Tarea sin responsable",
+        "saidUpdated": "Tarea actualizada",
+        "saidVisible": "El cliente ya ve esta tarea",
+        "saidInternal": "Tarea interna: el cliente no la ve",
+        "saidAdded": "Tarea agregada y asignada a ti",
+        "ticker": {
+          "contact": "Contacto: {name}",
+          "team": "Equipo: {names}",
+          "phase": "Fase: {name}",
+          "next": "Próximas: {list}",
+          "open": "{n} abiertas",
+          "withClient": "{n} con {name}",
+          "late": "{n} atrasadas",
+          "lateOne": "1 atrasada"
+        }
+      },
+      "aprobaciones": {
+        "title": "Aprobaciones",
+        "loadFailed": "No se pudieron cargar las aprobaciones. Recarga la página.",
+        "noneYet": "Todavía no se ha pedido ninguna aprobación.",
+        "colCliente": "Cliente",
+        "colEntregable": "Entregable",
+        "colEstado": "Estado",
+        "colComentarios": "Comentarios",
+        "status": {
+          "pending": "pendiente",
+          "approved": "aprobado",
+          "changes_requested": "cambios"
+        }
+      },
       "modulos": {
         "title": "Módulos por proyecto",
         "projectLabel": "Proyecto",
@@ -1892,6 +1971,7 @@
         "saveFailed": "No se pudo guardar: {reason}",
         "desc": {
           "inicio": "Cómo va el proyecto, qué sigue y qué necesitamos del cliente",
+          "progreso": "Etapas, hitos y avances",
           "entregables": "Documentos, reportes, propuestas y entregas",
           "solicitudes": "Lo que necesitamos del cliente: información, archivos y aprobaciones",
           "brief": "El Client Brief de la empresa",
