@@ -149,6 +149,17 @@ export const serviceLineTextRole: Record<keyof typeof serviceLines, 'base' | 'ba
   automatizacion: 'background', // on esmeralda: papel text
 } as const
 
+/** Service lines are numbered like metro lines across the brand (the numbered
+ * bullets on tags, tasks and portal modules) — which line each number is. */
+export const serviceLineByNumber: Record<number, keyof typeof serviceLines> = {
+  1: 'estrategia',
+  2: 'contenido',
+  3: 'ia',
+  4: 'automatizacion',
+  5: 'desarrollo',
+  6: 'marca',
+}
+
 /**
  * Brand accent fonts beyond the base 4-role system (manual, section 04 · Tipografía:
  * "Acentos"). Not part of BrandTypography since they're used for specific brand

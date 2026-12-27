@@ -1,10 +1,11 @@
 import { eq } from 'drizzle-orm'
 import { z } from 'zod'
 
+import { OPTIONAL_MODULES, PROJECT_MANAGER_ROLES } from '../../../app/config/workspaceNav'
 import { useDatabase } from '../../database'
 import { clientBriefs, clientes, profiles } from '../../database/schema'
 import { defineApiHandler, Errors, inviteClientContact } from '../../lib'
-import { requireEquipo, requireProfile } from '../../utils/auth'
+import { requireProfile, requireTeamRole } from '../../utils/auth'
 import { briefAnswersAreEmpty, buildBriefAnswersSchema } from '../../utils/briefAnswers'
 import { validateBody } from '../../utils/validation'
 
@@ -15,6 +16,9 @@ const bodySchema = z.object({
   iniciales: z.string().min(1).max(3),
   tipo: z.string().min(1),
   linea: z.number().int().positive(),
+  /** Optional portal sections to turn on from the start; changeable later with
+   * `PATCH /api/clientes/[id]`. */
+  modulos: z.array(z.enum(OPTIONAL_MODULES)).optional(),
   /**
    * Optional — an admin can fill the client's own Client Brief on their
    * behalf right when creating the account (e.g. transcribing answers a lead
@@ -38,8 +42,8 @@ const bodySchema = z.object({
  */
 export default defineApiHandler(async (event) => {
   const profile = await requireProfile(event)
-  requireEquipo(profile)
-  const { answers, ...body } = await validateBody(event, bodySchema)
+  requireTeamRole(profile, ...PROJECT_MANAGER_ROLES)
+  const { answers, modulos, ...body } = await validateBody(event, bodySchema)
 
   const db = useDatabase()
 
@@ -53,7 +57,10 @@ export default defineApiHandler(async (event) => {
     .limit(1)
   if (existing) throw Errors.conflict(`Ya existe un cliente con el correo ${body.correo}`)
 
-  const [cliente] = await db.insert(clientes).values(body).returning()
+  const [cliente] = await db
+    .insert(clientes)
+    .values({ ...body, modulos: [...new Set(modulos ?? [])] })
+    .returning()
   if (!cliente) throw Errors.internal('Failed to create client')
 
   if (answers && !briefAnswersAreEmpty(answers)) {
@@ -79,11 +86,24 @@ export default defineApiHandler(async (event) => {
   }
 
   if (invitedUserId) {
-    await db.insert(profiles).values({
-      id: invitedUserId,
-      role: 'cliente',
-      clienteId: cliente.id,
-    })
+    // Supabase answers with an existing account when the address was invited
+    // before and never activated. If it already has a profile (a pending team or
+    // client invite), it is not this client's contact: report it, don't relink it.
+    const [taken] = await db
+      .select({ id: profiles.id })
+      .from(profiles)
+      .where(eq(profiles.id, invitedUserId))
+      .limit(1)
+    if (taken) {
+      invitedUserId = null
+      inviteError = `El correo ${body.correo} ya tiene una cuenta en el portal`
+    } else {
+      await db.insert(profiles).values({
+        id: invitedUserId,
+        role: 'cliente',
+        clienteId: cliente.id,
+      })
+    }
   }
 
   return { cliente, inviteSent: invitedUserId !== null, inviteError }

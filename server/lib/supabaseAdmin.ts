@@ -1,8 +1,8 @@
 /**
- * Supabase Admin API wrapper — used only by `server/api/clientes/index.post.ts`
- * to invite a new client's contact (creates their `auth.users` row and emails
- * them an activation link; the matching `profiles` row is inserted by the
- * caller once the invite succeeds). `env.SUPABASE_URL`/`env.SUPABASE_SECRET_KEY`
+ * Supabase Admin API wrapper — used by `server/api/clientes/index.post.ts` and
+ * `server/api/team/index.post.ts` to invite a new client contact or team member
+ * (creates their `auth.users` row and emails them an activation link; the
+ * matching `profiles` row is inserted by the caller once the invite succeeds). `env.SUPABASE_URL`/`env.SUPABASE_SECRET_KEY`
  * are optional — when unset (e.g. the real project before the key is
  * configured), `getSupabaseAdmin()` returns `null` and client creation simply
  * skips the invite step instead of failing.
@@ -49,4 +49,13 @@ export async function inviteClientContact(
   const { data, error } = await admin.auth.admin.inviteUserByEmail(email, { redirectTo })
   if (error) throw error
   return data.user.id
+}
+
+/** Removes an account that was just invited, when what should follow the invite
+ * failed. Best-effort: the caller is already reporting the original error. */
+export async function deleteInvitedUser(userId: string): Promise<void> {
+  const admin = getSupabaseAdmin()
+  if (!admin) return
+  const { error } = await admin.auth.admin.deleteUser(userId)
+  if (error) console.error('[supabaseAdmin] could not remove invited user', userId, error.message)
 }

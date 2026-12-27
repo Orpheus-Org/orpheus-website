@@ -12,8 +12,10 @@
 // (`DATABASE_URL`), which row-level security does not restrict. A new table
 // must use `pgTable.withRLS` too — `tests/data-access.test.ts` fails otherwise.
 
+import { sql } from 'drizzle-orm'
 import {
   boolean,
+  check,
   integer,
   jsonb,
   pgEnum,
@@ -24,10 +26,13 @@ import {
   uuid,
 } from 'drizzle-orm/pg-core'
 
+import { TEAM_ROLES } from '../../app/config/workspaceNav'
+
 /**
  * Supabase Auth owns `auth.users` (email, hashed password, invite/confirmation
  * timestamps) in the same Postgres database — declared here only so our own tables
- * can FK into it. We never migrate or alter this table ourselves.
+ * can FK into it. We never migrate or alter this table ourselves, so declare no
+ * other column: drizzle-kit would emit an `ALTER TABLE auth.users` for it.
  */
 const authSchema = pgSchema('auth')
 export const authUsers = authSchema.table('users', {
@@ -37,6 +42,11 @@ export const authUsers = authSchema.table('users', {
 /** `'cliente'` = a client-company contact (mock's `S.clientes`), `'equipo'` = an
  * Orpheus team member (mock's `EQUIPO`). */
 export const userRole = pgEnum('user_role', ['cliente', 'equipo'])
+
+/** What a team member does, which decides what they can open and change — see
+ * `TEAM_ROLES` in app/config/workspaceNav.ts and `requireTeamRole` in
+ * server/utils/auth.ts. */
+export const teamRole = pgEnum('team_role', TEAM_ROLES)
 
 /**
  * A client company — modeled off the mock's `S.clientes[id]` shape
@@ -52,13 +62,24 @@ export const clientes = pgTable.withRLS('clientes', {
   iniciales: text('iniciales').notNull(),
   tipo: text('tipo').notNull(),
   linea: integer('linea').notNull(),
+  /** Optional portal sections turned on for this client's project (ids from
+   * `OPTIONAL_MODULES` in app/config/workspaceNav.ts); the base sections are
+   * always there. Validated in the API, not by the column type, so adding a
+   * module is a code change and not a migration. */
+  modulos: text('modulos')
+    .array()
+    .notNull()
+    .default(sql`'{}'::text[]`),
   /** Set lazily on the client's first billing interaction (see `clientPlans`/
    * `invoices`) — Stripe is the source of billing truth for phase 2. */
   stripeCustomerId: text('stripe_customer_id').unique(),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
 })
 
-/** An Orpheus team member — mirrors the mock's `EQUIPO.{ana,socio,prod,ventas}`. */
+/** An Orpheus team member's display card — mirrors the mock's
+ * `EQUIPO.{ana,socio,prod,ventas}`. `rol` is the title shown next to the name
+ * ("Fundadora · diseño y estrategia"), not a permission: what the person can do
+ * is `profiles.teamRole`. */
 export const teamMembers = pgTable.withRLS('team_members', {
   id: uuid('id')
     .primaryKey()
@@ -71,16 +92,28 @@ export const teamMembers = pgTable.withRLS('team_members', {
 
 /**
  * One row per authenticated user — the join between a Supabase session and "which
- * mock-persona is this." `clienteId` is set only when `role = 'cliente'`.
+ * mock-persona is this." `clienteId` is set only when `role = 'cliente'`;
+ * `teamRole` is set exactly when `role = 'equipo'` (the check below), so every
+ * permission decision reads this one row.
  */
-export const profiles = pgTable.withRLS('profiles', {
-  id: uuid('id')
-    .primaryKey()
-    .references(() => authUsers.id, { onDelete: 'cascade' }),
-  role: userRole('role').notNull(),
-  clienteId: uuid('cliente_id').references(() => clientes.id),
-  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
-})
+export const profiles = pgTable.withRLS(
+  'profiles',
+  {
+    id: uuid('id')
+      .primaryKey()
+      .references(() => authUsers.id, { onDelete: 'cascade' }),
+    role: userRole('role').notNull(),
+    clienteId: uuid('cliente_id').references(() => clientes.id),
+    teamRole: teamRole('team_role'),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    check(
+      'profiles_team_role_matches_role',
+      sql`(${table.role} = 'equipo') = (${table.teamRole} is not null)`
+    ),
+  ]
+)
 
 // =============================================================================
 // Phase 2 — client workspace core + billing

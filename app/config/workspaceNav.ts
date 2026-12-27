@@ -1,33 +1,117 @@
 /**
- * Sidebar nav item lists for the client workspace and admin console — kept
- * here (not as local consts inside ClientWorkspace.vue/AdminConsole.vue) so
- * the parent page's `WorkspaceShell` sidebar can render the nav list on the
- * very first SSR pass, without waiting on a child-component template ref
- * (which stays null until client-side hydration).
+ * Who sees which section of the portal — the sidebar's item lists for a client
+ * and for each team role, plus the two vocabularies they are built from (team
+ * roles, optional client modules).
  *
- * `label` is deliberately not data here — it's a `workspace.nav.<id>` i18n
- * key, resolved via `t()` where it's actually rendered (`WorkspaceShell.vue`),
- * not stored as a hardcoded string.
+ * Plain TypeScript with no Vue/Nuxt imports on purpose: the server imports the
+ * same lists (`server/database/schema.ts` for the `team_role` enum,
+ * `server/api/clientes/[id].patch.ts` to validate `modulos`), so the page and
+ * the API can never disagree about what a role or a module is.
+ *
+ * The lists live here rather than inside `ClientWorkspace.vue`/`AdminConsole.vue`
+ * so the parent page's `WorkspaceShell` can render the sidebar on the very first
+ * SSR pass, without waiting on a child-component template ref.
+ *
+ * Labels are not data here: an item's label is the `workspace.nav.<id>` i18n key,
+ * resolved where it is rendered (`WorkspaceShell.vue`).
  */
+
+/** What a team member does at Orpheus, which decides what they can open. Named by
+ * function, not by person (the prototype's `ana`/`socio`/`prod`/`ventas`). */
+export const TEAM_ROLES = ['direccion', 'desarrollo', 'produccion', 'ventas'] as const
+export type TeamRole = (typeof TEAM_ROLES)[number]
+
+/** Sections a client only gets when the team turns them on for their project
+ * (`clientes.modulos`). Every other client section is always there. */
+export const OPTIONAL_MODULES = ['campanas', 'flujos', 'pruebas', 'documentacion'] as const
+export type OptionalModule = (typeof OPTIONAL_MODULES)[number]
+
+/** The service line each optional module belongs to — its numbered bullet. */
+export const OPTIONAL_MODULE_LINE: Record<OptionalModule, number> = {
+  campanas: 2,
+  flujos: 4,
+  pruebas: 3,
+  documentacion: 5,
+}
+
+/** Starting sets of optional modules by kind of project — only a shortcut when a
+ * client is created; what a client actually has is `clientes.modulos`. */
+export const MODULE_TEMPLATES: Record<string, readonly OptionalModule[]> = {
+  marketing: ['campanas'],
+  automatizacion: ['flujos', 'pruebas', 'documentacion'],
+  marca: [],
+}
+
+/** Optional modules whose client view exists today. A module the team has turned
+ * on stays out of the client's sidebar until its view ships (each one is added
+ * here by the change that builds it), so a client never lands on an empty page. */
+export const SHIPPED_OPTIONAL_MODULES: readonly OptionalModule[] = []
+
 export interface WorkspaceNavItemDef {
   id: string
   icon?: string
+  /** Service-line number shown as a bullet next to the item. */
+  linea?: number
 }
 
-/** Client portal (redesign, Dec 2026): three main sections answer how the project is going,
- * what we need from the client and what it can see; Brief and billing stay as account
- * sections. Former ids `tareas`/`documentos`/`aprobaciones` now resolve to `solicitudes`
- * inside `ClientWorkspace`. */
-export const CLIENT_TABS: WorkspaceNavItemDef[] = [
-  { id: 'inicio', icon: 'ojo' },
-  { id: 'entregables', icon: 'doc' },
-  { id: 'solicitudes', icon: 'sello' },
-  { id: 'brief', icon: 'form' },
-  { id: 'facturacion', icon: 'libro' },
-]
+/** A collapsible set of items under one numbered heading (`workspace.navGroups.<id>`). */
+export interface WorkspaceNavGroupDef {
+  id: string
+  items: WorkspaceNavItemDef[]
+}
 
-export const ADMIN_SECTIONS: WorkspaceNavItemDef[] = [
-  { id: 'espacio' },
-  { id: 'clientes' },
-  { id: 'invitar' },
-]
+export interface WorkspaceNav {
+  /** Top-level items, numbered 01, 02, … */
+  items: WorkspaceNavItemDef[]
+  /** Numbered after `items`; a group with no items is left out. */
+  groups: WorkspaceNavGroupDef[]
+}
+
+/** Every id in a nav, in order — for "is this a section this person can open". */
+export function navIds(nav: WorkspaceNav): string[] {
+  return [...nav.items, ...nav.groups.flatMap((g) => g.items)].map((i) => i.id)
+}
+
+/**
+ * A client's sidebar: the sections every client has, then "Tu proyecto a detalle"
+ * with the optional modules turned on for this client, then "Resultados y cuenta".
+ * Former ids `tareas`/`documentos`/`aprobaciones` resolve to `solicitudes` inside
+ * `ClientWorkspace`.
+ */
+export function clientNav(modulos: readonly string[] = []): WorkspaceNav {
+  const detalle = SHIPPED_OPTIONAL_MODULES.filter((id) => modulos.includes(id)).map((id) => ({
+    id,
+    linea: OPTIONAL_MODULE_LINE[id],
+  }))
+  return {
+    items: [
+      { id: 'inicio', icon: 'ojo' },
+      { id: 'entregables', icon: 'doc' },
+      { id: 'solicitudes', icon: 'sello' },
+    ],
+    groups: [
+      { id: 'detalle', items: detalle },
+      { id: 'cuenta', items: [{ id: 'brief' }, { id: 'facturacion' }] },
+    ].filter((g) => g.items.length > 0),
+  }
+}
+
+/** Team sections that exist today, per role. Sales and production get their own
+ * workspaces later; until then they only have the shared desk. */
+const TEAM_SECTIONS: Record<TeamRole, string[]> = {
+  direccion: ['espacio', 'clientes', 'modulos', 'invitar'],
+  desarrollo: ['espacio', 'clientes', 'modulos', 'invitar'],
+  produccion: ['espacio'],
+  ventas: ['espacio'],
+}
+
+/** A team member's sidebar. An unknown or missing role gets the smallest one. */
+export function teamNav(teamRole: TeamRole | null | undefined): WorkspaceNav {
+  const sections = (teamRole && TEAM_SECTIONS[teamRole]) || TEAM_SECTIONS.ventas
+  return { items: sections.map((id) => ({ id })), groups: [] }
+}
+
+/** Roles that manage client projects: create clients, choose their modules. */
+export const PROJECT_MANAGER_ROLES: readonly TeamRole[] = ['direccion', 'desarrollo']
+/** Roles that decide who is on the team and what each person can open. */
+export const TEAM_ADMIN_ROLES: readonly TeamRole[] = ['direccion']

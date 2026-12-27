@@ -5,10 +5,13 @@
  * is where equipo actually manages a given client, reusing the same
  * `ClientWorkspace` with extra equipo-only controls (see that component).
  * The sidebar nav itself (`WorkspaceShell`) is shared by both roles; its item
- * list comes from `~/config/workspaceNav` (not the child component's own
- * exposed state) so it renders correctly on the first SSR pass.
+ * list comes from `clientNav()`/`teamNav()` in `~/config/workspaceNav` (not the
+ * child component's own exposed state) so it renders correctly on the first SSR
+ * pass. What a team member sees depends on their team role; the server enforces
+ * the same split (`requireTeamRole`).
  */
-import { ADMIN_SECTIONS, CLIENT_TABS } from '~/config/workspaceNav'
+import { serviceLines } from '~/config/brand'
+import { clientNav, navIds, teamNav, type TeamRole } from '~/config/workspaceNav'
 
 definePageMeta({ layout: 'portal' })
 
@@ -21,7 +24,15 @@ interface Me {
   userId: string
   role: 'cliente' | 'equipo'
   clienteId: string | null
+  teamRole: TeamRole | null
   teamMember?: TeamMember | null
+}
+interface Cliente {
+  empresa: string
+  contacto: string
+  iniciales: string
+  tipo: string
+  modulos: string[]
 }
 interface ClientWorkspaceExposed {
   activeTab: string
@@ -39,13 +50,20 @@ const { t } = useLocale()
 const { data: meResponse } = await useFetch<{ data: Me }>('/api/me')
 const me = computed(() => meResponse.value?.data ?? null)
 
+// A client's sidebar depends on its own row (name, modules turned on for it).
+const { data: clienteResponse } = await useFetch<{ data: Cliente }>(
+  () => `/api/clientes/${me.value?.clienteId}`,
+  { immediate: me.value?.role === 'cliente' && !!me.value.clienteId }
+)
+const cliente = computed(() => clienteResponse.value?.data ?? null)
+
 const clientWorkspaceRef = ref<ClientWorkspaceExposed | null>(null)
 const adminConsoleRef = ref<AdminConsoleExposed | null>(null)
 
-const navItems = computed(() => {
-  if (me.value?.role === 'cliente') return CLIENT_TABS
-  if (me.value?.role === 'equipo') return ADMIN_SECTIONS
-  return []
+const nav = computed(() => {
+  if (me.value?.role === 'cliente') return clientNav(cliente.value?.modulos)
+  if (me.value?.role === 'equipo') return teamNav(me.value.teamRole)
+  return { items: [], groups: [] }
 })
 const activeId = computed(() => {
   if (me.value?.role === 'cliente') return clientWorkspaceRef.value?.activeTab ?? ''
@@ -64,7 +82,7 @@ function onSelect(id: string) {
 // to restore the requested section, and mirror the active id back to the URL so
 // e.g. /portal?tab=invitar lands straight on "Invitar cliente" and is
 // shareable. Invalid/foreign-role tabs are ignored.
-const validTabs = computed(() => new Set(navItems.value.map((n) => n.id)))
+const validTabs = computed(() => new Set(navIds(nav.value)))
 
 onMounted(() => {
   nextTick(() => {
@@ -103,21 +121,33 @@ async function onLogout() {
 <template>
   <WorkspaceShell
     v-if="me"
-    :nav-items="navItems"
+    :nav="nav"
     :active-id="activeId"
+    :workspace-label="
+      t(me.role === 'equipo' ? 'workspace.shell.teamOnly' : 'workspace.shell.yourSpace') as string
+    "
     :workspace-name="
-      me.role === 'equipo' ? (t('workspace.shell.agencyAdmin') as string) : (user?.email ?? '')
+      me.role === 'equipo'
+        ? (t('workspace.shell.agencyAdmin') as string)
+        : (cliente?.empresa ?? user?.email ?? '')
     "
     :workspace-description="
       me.role === 'equipo'
-        ? me.teamMember
-          ? `${me.teamMember.rol}`
-          : (t('workspace.shell.teamPanel') as string)
-        : (t('workspace.shell.clientWorkspace') as string)
+        ? (t(`workspace.teamRoles.${me.teamRole}`) as string)
+        : (cliente?.tipo ?? (t('workspace.shell.clientWorkspace') as string))
     "
-    :user-label="user?.email ?? ''"
-    :user-role="me.teamMember?.corto"
-    :user-initials="(me.teamMember?.corto ?? user?.email ?? '?').slice(0, 2).toUpperCase()"
+    :user-label="
+      me.role === 'equipo'
+        ? (me.teamMember?.corto ?? user?.email ?? '')
+        : (cliente?.contacto ?? user?.email ?? '')
+    "
+    :user-role="me.role === 'equipo' ? me.teamMember?.rol : cliente?.empresa"
+    :user-initials="
+      me.role === 'equipo'
+        ? (me.teamMember?.corto ?? user?.email ?? '?').slice(0, 2).toUpperCase()
+        : (cliente?.iniciales ?? (user?.email ?? '?').slice(0, 2).toUpperCase())
+    "
+    :user-color="me.role === 'equipo' ? (me.teamMember?.color ?? serviceLines.ia) : undefined"
     @select="onSelect"
     @logout="onLogout"
   >
@@ -129,6 +159,7 @@ async function onLogout() {
     <AdminConsole
       v-else-if="me.role === 'equipo'"
       ref="adminConsoleRef"
+      :team-role="me.teamRole"
     />
   </WorkspaceShell>
 </template>

@@ -9,7 +9,7 @@ import { adminClient, signInCookie } from './helpers/session'
 import { clientes, profiles } from '../server/database/schema'
 
 /**
- * `POST /api/clientes` is `requireEquipo`-gated — exercised through `$fetch` with a
+ * `POST /api/clientes` is gated to the team roles that manage projects — exercised through `$fetch` with a
  * real Supabase Auth session cookie (see `signInCookie` in ./helpers/session).
  */
 describe('POST /api/clientes', async () => {
@@ -31,7 +31,12 @@ describe('POST /api/clientes', async () => {
     })
     if (error) throw error
     equipoUserId = data.user.id
-    await db.insert(profiles).values({ id: equipoUserId, role: 'equipo', clienteId: null })
+    await db.insert(profiles).values({
+      id: equipoUserId,
+      role: 'equipo',
+      clienteId: null,
+      teamRole: 'direccion',
+    })
   })
 
   afterAll(async () => {

@@ -1,7 +1,9 @@
 <script setup lang="ts">
 /**
- * The admin side of the workspace (`/portal` as `equipo`) — three sections
- * (Mi espacio / Clientes y proyectos / Invitar cliente), restyled against
+ * The admin side of the workspace (`/portal` as `equipo`) — Mi espacio, Clientes
+ * y proyectos, Módulos por proyecto and Invitar; which of them a person gets
+ * depends on their team role (`teamNav` in `~/config/workspaceNav`, enforced
+ * again by the API). Restyled against
  * the portal mock's "Panel del equipo" using the shared design-system
  * primitives. Section switching is local component state, not routes — same
  * pattern as `ClientWorkspace.vue`'s tabs — since `WorkspaceShell`'s sidebar
@@ -17,9 +19,21 @@ import {
 import { serviceLines } from '~/config/brand'
 import { BRIEF_STEP_FIELDS, BRIEF_STEP_ORDER } from '~/config/briefFields'
 import { DEMO_CLIENTE_ID } from '~/config/demoClient'
+import {
+  navIds,
+  OPTIONAL_MODULES,
+  TEAM_ADMIN_ROLES,
+  teamNav,
+  type TeamRole,
+} from '~/config/workspaceNav'
 import { createEmptyBriefState } from '~/types/brief'
 
 const { t } = useLocale()
+
+const props = defineProps<{ teamRole: TeamRole | null }>()
+/** The sections this person's role has — the same list the sidebar shows. */
+const sections = computed(() => navIds(teamNav(props.teamRole)))
+const canInviteTeam = computed(() => !!props.teamRole && TEAM_ADMIN_ROLES.includes(props.teamRole))
 
 interface Cliente {
   id: string
@@ -28,6 +42,7 @@ interface Cliente {
   correo: string
   tipo: string
   linea: number
+  modulos: string[]
   progreso: number
   pendientes: number
 }
@@ -63,12 +78,12 @@ type ActivityRow =
       payload: { title: string; status: 'approved' | 'changes_requested' }
     }
 
-type Section = 'espacio' | 'clientes' | 'invitar'
+type Section = 'espacio' | 'clientes' | 'modulos' | 'invitar'
 const activeSection = ref<Section>('espacio')
 
 // Navigation lives in `WorkspaceShell`'s sidebar — `activeSection` is exposed so the
 // parent page can drive section switching from its `select` event, same pattern as
-// `ClientWorkspace.vue`'s `activeTab`. The nav item list itself is `ADMIN_SECTIONS` in
+// `ClientWorkspace.vue`'s `activeTab`. The nav item list itself is `teamNav()` in
 // `~/config/workspaceNav`, read directly by the parent so the sidebar renders on the
 // first SSR pass without waiting for this component to mount.
 defineExpose({ activeSection })
@@ -163,7 +178,12 @@ const avancePromedio = computed(() => {
 
 function onDeskNavigate(target: string) {
   if (target.startsWith('/')) void navigateTo(target)
-  else activeSection.value = target as Section
+  else if (sections.value.includes(target)) activeSection.value = target as Section
+}
+
+function onModulosUpdated(updated: { id: string; modulos: string[] }) {
+  const cliente = clientes.value.find((c) => c.id === updated.id)
+  if (cliente) cliente.modulos = updated.modulos
 }
 
 // --- Mi espacio: the illustrated desk (DeskScene) — adapts the mock's deskEquipo()
@@ -200,7 +220,7 @@ const deskDatos = computed<DeskDatos>(() => ({
 const deskObjects = computed<Partial<Record<DeskObjectId, DeskObjectDef>>>(() => {
   const dk = (path: string, params?: Record<string, string | number>) =>
     t(`workspace.admin.deskObjects.${path}`, params) as string
-  return {
+  const objects: Partial<Record<DeskObjectId, DeskObjectDef>> = {
     laptop: {
       n: 1,
       nombre: dk('laptop.nombre'),
@@ -249,7 +269,7 @@ const deskObjects = computed<Partial<Record<DeskObjectId, DeskObjectDef>>>(() =>
       n: 2,
       nombre: dk('repisa.nombre'),
       body: `<span class="label suave">${dk('repisa.label')}</span><h3>${dk('repisa.count', { n: clientes.value.length })}</h3>`,
-      actions: [{ label: dk('repisa.action'), target: 'clientes', primary: true }],
+      actions: [{ label: dk('repisa.action'), target: 'modulos', primary: true }],
     },
     camara: {
       n: 2,
@@ -260,6 +280,12 @@ const deskObjects = computed<Partial<Record<DeskObjectId, DeskObjectDef>>>(() =>
       ],
     },
   }
+  // An object only offers the way to a section this role actually has.
+  for (const object of Object.values(objects))
+    object.actions = object.actions.filter(
+      (a) => a.target.startsWith('/') || sections.value.includes(a.target)
+    )
+  return objects
 })
 
 const newCliente = reactive({
@@ -270,6 +296,14 @@ const newCliente = reactive({
   tipo: '',
   linea: 1,
 })
+/** Optional sections to turn on from the start, as the labels `PillGroup` shows. */
+const newClienteModulos = ref<string[]>([])
+const moduloOptions = computed(() =>
+  OPTIONAL_MODULES.map((id) => t(`workspace.nav.${id}`) as string)
+)
+/** Whom the Invitar section is inviting: a client, or a person for the team. */
+const INVITE_KINDS = ['cliente', 'equipo'] as const
+const inviteKind = ref<(typeof INVITE_KINDS)[number]>('cliente')
 
 // Optional: an admin can fill the client's Client Brief right here (e.g.
 // transcribing a lead's answers from the public `/brief` wizard, which only
@@ -343,7 +377,13 @@ async function createCliente() {
       data: { cliente: Cliente; inviteSent: boolean; inviteError: string | null }
     }>('/api/clientes', {
       method: 'POST',
-      body: { ...newCliente, answers: newClienteBrief },
+      body: {
+        ...newCliente,
+        modulos: OPTIONAL_MODULES.filter((_, i) =>
+          newClienteModulos.value.includes(moduloOptions.value[i]!)
+        ),
+        answers: newClienteBrief,
+      },
     })
     createMessage.value = res.data.inviteSent
       ? (t('workspace.admin.invitar.createdWithInvite', {
@@ -358,6 +398,7 @@ async function createCliente() {
       tipo: '',
       linea: 1,
     })
+    newClienteModulos.value = []
     Object.assign(newClienteBrief, createEmptyBriefState())
     inviteDraft.clear()
     await loadClientes()
@@ -503,11 +544,42 @@ async function createCliente() {
     </section>
 
     <section
+      v-else-if="activeSection === 'modulos'"
+      class="seccion"
+    >
+      <PageHeader :title="t('workspace.admin.modulos.title') as string" />
+      <ModulesPanel
+        :clientes="clientes"
+        :loading="loadingClientes"
+        @updated="onModulosUpdated"
+      />
+    </section>
+
+    <section
       v-else-if="activeSection === 'invitar'"
       class="seccion"
     >
       <PageHeader :title="t('workspace.admin.invitar.title') as string" />
-      <BaseCard>
+      <div
+        v-if="canInviteTeam"
+        class="quien"
+        role="group"
+        :aria-label="t('workspace.admin.invitar.kindLabel') as string"
+      >
+        <button
+          v-for="kind in INVITE_KINDS"
+          :key="kind"
+          type="button"
+          class="btn-chico"
+          :class="{ 'btn-prim': inviteKind === kind }"
+          :aria-pressed="inviteKind === kind"
+          @click="inviteKind = kind"
+        >
+          {{ t(`workspace.admin.invitar.kind.${kind}`) }}
+        </button>
+      </div>
+      <TeamInvitePanel v-if="canInviteTeam && inviteKind === 'equipo'" />
+      <BaseCard v-else>
         <form
           class="form-cliente"
           @submit.prevent="createCliente"
@@ -548,6 +620,13 @@ async function createCliente() {
               @update:model-value="(v) => (newCliente.linea = Number(v))"
             />
           </div>
+          <PillGroup
+            :model-value="newClienteModulos"
+            :legend="t('workspace.admin.invitar.modulosLegend') as string"
+            :options="moduloOptions"
+            multi
+            @update:model-value="(v) => (newClienteModulos = v as string[])"
+          />
           <div class="brief-admin">
             <h2>{{ t('workspace.admin.invitar.briefSectionTitle') }}</h2>
             <p class="suave">{{ t('workspace.admin.invitar.briefSectionHint') }}</p>
@@ -696,6 +775,11 @@ td.num {
 .btn-prim {
   background: var(--ws-ink);
   color: var(--ws-paper);
+}
+.quien {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 .form-cliente {
   /* Same tokens ClientBriefForm.vue sets on its own root — BaseInput/BaseTextarea/

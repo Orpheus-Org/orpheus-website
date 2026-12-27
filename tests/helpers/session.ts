@@ -4,6 +4,7 @@ import { createBrowserClient } from '@supabase/ssr'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { eq } from 'drizzle-orm'
 
+import type { TeamRole } from '../../app/config/workspaceNav'
 import { useDatabase } from '../../server/database'
 import { clientes, profiles } from '../../server/database/schema'
 
@@ -94,9 +95,11 @@ export function testFixtures() {
       clienteIds.push(id)
       return id
     },
+    /** A team user is `direccion` (can do everything) unless `teamRole` says otherwise. */
     async user(
       role: 'cliente' | 'equipo',
-      clienteId: string | null = null
+      clienteId: string | null = null,
+      teamRole: TeamRole = 'direccion'
     ): Promise<{ id: string; email: string }> {
       const email = `${role}-test-${randomUUID()}@example.com`
       const { data, error } = await admin.auth.admin.createUser({
@@ -106,8 +109,18 @@ export function testFixtures() {
       })
       if (error) throw error
       userIds.push(data.user.id)
-      await db.insert(profiles).values({ id: data.user.id, role, clienteId })
+      await db.insert(profiles).values({
+        id: data.user.id,
+        role,
+        clienteId,
+        teamRole: role === 'equipo' ? teamRole : null,
+      })
       return { id: data.user.id, email }
+    },
+    /** Registers an account or client the API created, so `cleanup()` removes it. */
+    track(created: { userId?: string; clienteId?: string }) {
+      if (created.userId) userIds.push(created.userId)
+      if (created.clienteId) clienteIds.push(created.clienteId)
     },
     async cleanup() {
       for (const id of userIds) {
