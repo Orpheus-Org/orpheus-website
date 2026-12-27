@@ -14,17 +14,18 @@ of PRs. Each block is one PR, independently shippable, in dependency order.
 
 ## What was there when this plan was written (main @ `ab86079`)
 
-| Area | State |
-|---|---|
-| Roles | `user_role` enum = `cliente \| equipo` only. `team_members.rol` is free text, unused for authz. `server/utils/auth.ts`: `requireProfile` / `requireClienteAccess` / `requireEquipo`. |
-| Client nav | Fixed 6 tabs in `app/config/workspaceNav.ts`: inicio, tareas, documentos, aprobaciones, brief, facturacion. |
-| Admin nav | Fixed 3: espacio, clientes, invitar. |
+| Area                                 | State                                                                                                                                                                                                                                                                                                                                                                                    |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Roles                                | `user_role` enum = `cliente \| equipo` only. `team_members.rol` is free text, unused for authz. `server/utils/auth.ts`: `requireProfile` / `requireClienteAccess` / `requireEquipo`.                                                                                                                                                                                                     |
+| Client nav                           | Fixed 6 tabs in `app/config/workspaceNav.ts`: inicio, tareas, documentos, aprobaciones, brief, facturacion.                                                                                                                                                                                                                                                                              |
+| Admin nav                            | Fixed 3: espacio, clientes, invitar.                                                                                                                                                                                                                                                                                                                                                     |
 | Schema (`server/database/schema.ts`) | clientes, team_members, profiles, documents, tasks (6-state status, `points`, `internalOnly`, `assignedTo`), approvals, client_briefs (keyed by cliente), activity_log, client_fiscal_profiles, client_plans, **client_billing_status** (notices, `accessUntil`, offboarding checklist — already modeled, no UI), invoices, **change_requests** (already modeled, no UI), stripe_events. |
-| API | activity, approvals, billing (checkout/invoices/webhook), brief, clientes, documents, tasks (+`mine`), me. |
-| Pricing | **Nothing** — no `tarifas.ts` on main. |
-| Missing entirely | phases/milestones, KPIs/reports, support messages, campaigns, flows/tests/tech-docs, leads/appointments/commissions, scripts/shoots, document-template state, per-client module toggles, team sub-roles. |
+| API                                  | activity, approvals, billing (checkout/invoices/webhook), brief, clientes, documents, tasks (+`mine`), me.                                                                                                                                                                                                                                                                               |
+| Pricing                              | **Nothing** — no `tarifas.ts` on main.                                                                                                                                                                                                                                                                                                                                                   |
+| Missing entirely                     | phases/milestones, KPIs/reports, support messages, campaigns, flows/tests/tech-docs, leads/appointments/commissions, scripts/shoots, document-template state, per-client module toggles, team sub-roles.                                                                                                                                                                                 |
 
 Open PRs, all branched from `818cf44` (main is 9 commits ahead):
+
 - **#1** `portal-cliente-rediseno` — client nav → Inicio/Entregables/Solicitudes/Brief/Membresía + real server-side visibility fixes (`visibleToClient` filter, anonymized team tasks, `GET /api/activity/cliente`, v-html escaping). Trial merge into main: **clean**.
 - **#2** `portafolio-final` — public site + `/planes` + `app/config/tarifas.ts` (SRV-01…07, MEM-01…03; **no SRV-08**). Trial merge: **2 conflicts** (`AppHeader.vue`, `app/stores/brief.ts`).
 - **#3** prototype, reference only, wrong repo.
@@ -32,6 +33,7 @@ Open PRs, all branched from `818cf44` (main is 9 commits ahead):
 ## The blocks
 
 ### PR 0 — Clear the backlog (prerequisite, no new features)
+
 **Status 2026-12-27:** #2 merged (conflicts resolved). #3 closed unmerged. The catalog update
 (SRV-07 package, SRV-08 OIA, SRV-09, MEM-03 at $12,500) merged as #4. **#1 is still open:** it
 merges cleanly and passes lint, type-check, build and its own test, but its browser check (client
@@ -53,7 +55,9 @@ below are close but not exact.
 - Apply the storage-policy fix #1 flags (`client_files_select` must also check `documents.visible_to_client`) in `server/database/storage-setup.sql`.
 
 ### PR 1 — Foundation: team sub-roles, per-client modules, metro sidebar
+
 Everything after this depends on it.
+
 - **Schema**: `team_role` enum (`direccion`, `desarrollo`, `produccion`, `ventas` — the prototype's ana/socio/prod/ventas, named by function not person) replacing free-text `team_members.rol`; `clientes.modulos text[]` (optional modules: `campanas`, `flujos`, `pruebas`, `documentacion`).
 - **Auth**: `AuthedProfile` gains `teamRole`; new `requireTeamRole(profile, ...roles)` next to `requireEquipo`. `GET /api/me` returns it.
 - **Nav**: `workspaceNav.ts` becomes functions — `clientNav(cliente)` (base modules + `PLANTILLAS[tipo]` defaults ∪ `modulos`) and `teamNav(teamRole)` (per-role lists from the prototype's `riel()` / line ~3126). Only items whose block has shipped are listed; the rest are added by their own PR.
@@ -61,18 +65,22 @@ Everything after this depends on it.
 - Invite form gains a team-member path with role selection.
 
 ### PR 2 — Client project route: phases, milestones, levels
+
 - **Schema**: `project_phases` (cliente, nombre, orden, estado) + `project_milestones` (phase, nombre, done, fecha); `tasks.reason`; `approvals.document_id` (replaces #1's match-by-filename).
 - **API**: `GET/POST/PATCH /api/phases`, milestones nested.
 - **UI**: new client tab **Progreso del proyecto** (metro-line route of phases/stations); Inicio card gets real "Etapa actual / Siguiente hito"; progress % switches from tasks-done to milestones-done. Team edits phases from `/preview/[id]`.
 - **Gamification**: `NIVELES` + `INSIGNIAS` as pure config/computed functions over existing data (`tasks.points`, brief status, approvals, documents) — no new tables.
 
 ### PR 3 — Reportes, Soporte, and automation modules
+
 - **Schema**: `client_kpis` (nombre, valor, delta, serie jsonb), `client_recommendations`, `support_messages` (cliente, author, body), `module_items` (cliente, modulo `flujos|pruebas|documentacion`, title, estado, payload jsonb — one table, three list views).
 - **API**: `/api/reports`, `/api/support` (GET/POST), `/api/modules/[modulo]`.
 - **UI**: client tabs Reportes (KPI tiles + sparkline + weekly bar chart + recomendaciones), Soporte (thread), Flujos / Pruebas / Documentación técnica (gated by `modulos`). Team writes all of it from preview mode. Support messages emit `activity_log` + Make notice.
 
 ### PR 4 — Team operations: Tablero, Aprobaciones, Cobranza y cierres
+
 Mostly UI over tables that already exist.
+
 - **Tablero de tareas**: cross-client board; filters persona/estado/atrasadas/buscar (prototype `tablero(cs)` ~line 3545). New `GET /api/tasks/all` (equipo), reuses `tasks/[id].patch`.
 - **Aprobaciones**: cross-client pending list.
 - **Cobranza y cierres** (`direccion` only): overdue invoices → aviso 1 / aviso 2 actions, pending `change_requests`, cancellations + offboarding checklist — all backed by `client_billing_status` / `change_requests` / `invoices`. New endpoints `/api/billing/status`, `/api/change-requests`.
@@ -80,18 +88,21 @@ Mostly UI over tables that already exist.
 - **Make**: one server util `server/lib/make.ts` posting `{evento, ...}` to the central webhook (new env `MAKE_WEBHOOK_URL`, server-side only — the prototype's URL must not ship in client code).
 
 ### PR 5 — Document library (Biblioteca)
+
 - **Config**: `app/config/docCatalog.ts` — `DOCCAT` (~28 kinds), `DOC_GRUPOS` (6), owner role, `externo|interno`, `MATRIZ` (which docs each service requires).
 - **Templates**: the 16 HTML files ported as Vue pages under `app/pages/portal/docs/[kind].vue` sharing one form shell (not served as raw static HTML).
 - **Schema**: `client_doc_forms` (cliente or lead, kind, estado `pendiente|borrador|revision|listo`, answers jsonb, assignedTo). Replaces the templates' empty `API_URL` + browser-only save.
 - **UI**: team **Documentos** panel (library by group, per-client status); client sees `externo` docs marked `listo` inside Entregables.
 
 ### PR 6 — Ventas workspace
+
 - **Schema**: `leads` (empresa, contacto, origen, interes `caliente|tibio|frio`, etapa — the 7 `ETAPAS_V`, items `text[]` of SRV/MEM codes, next action + date, notas, owner), `appointments` (lead or cliente, tipo, inicio/fin, calendar event id), `commission_scheme` (mensual %, anual %), `commissions` (lead/cliente, invoice, pct, amount). `client_briefs` gains nullable `lead_id` so a prospect's brief exists before they're a client.
 - **API**: `/api/leads`, `/api/appointments`, `/api/commissions`; `POST /api/leads/[id]/convert` creates the `clientes` row, carries the brief, and reuses the existing invite flow (`inviteClientContact` in `server/lib/supabaseAdmin.ts`).
 - **UI** (`VentasConsole.vue`, role `ventas`; `direccion` sees pipeline + comisiones): Mi espacio with `deskVentas()` object mapping on the existing `DeskScene`, Tablero de interés (stage columns + close rate), Seguimientos, Client briefs, Agenda (calendar event via Make), Tarifas (read-only from `tarifas.ts`), Mis comisiones.
 - Public `/brief` flow writes a `leads` row instead of only firing the webhook.
 
 ### PR 7 — Contenido y Producción workspace
+
 - **Schema**: `campaigns` (cliente, nombre, canal, estado, inicio, resultado), `content_pieces` (cliente, formato, canal, etapa Idea→Publicado, fecha), `scripts` (cliente, título, estado Borrador→Grabado, body), `shoots` (cliente, tipo, inicio, duración, calendar event id).
 - **UI**: client tab **Campañas** (gated by `modulos`); `ProduccionConsole.vue` for role `produccion` — Mi espacio (`deskProd`), Carpeta, Guiones, Rodajes (calendar + Make invite), Material (uploads into the existing `documents` table using the `crudos/editados/cliente/externo` categories — no new storage).
 
@@ -101,6 +112,7 @@ Mostly UI over tables that already exist.
 Suggested: 0, 1, 2, 4, 3, 5, 6, 7 — client-visible value first, then team ops.
 
 ## Open items the prototype itself leaves undefined (need Sofía, don't block PR 0–4)
+
 - Commission rules: 5 unanswered questions in `ESQUEMA_COM.pendientes` (duration, base, annual-cancel clawback, payout date, founder self-close).
 - Renzu Media's calendar email (`PROD_CAL.RENZU_CORREO`).
 - Gmail connection in Make for client notices; CLABE and payment gateway for `/planes`.
