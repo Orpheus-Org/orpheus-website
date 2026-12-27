@@ -40,6 +40,15 @@ export default defineApiHandler(async (event) => {
   const hasFile = Boolean(body.bucketPath)
   if (!hasFile) requireEquipo(profile)
 
+  // Mirrors the bucket's own rules (storage-setup.sql). A client registers only
+  // its own uploads, and a file's row must point inside that client's folder for
+  // its direction: the bucket lets a client read whatever path a visible row
+  // names, so a row a client could aim at a team-only file would hand it over.
+  if (profile.role === 'cliente' && body.direction !== 'client_upload')
+    throw Errors.forbidden('Clients can only register their own uploads')
+  if (body.bucketPath && !body.bucketPath.startsWith(`${body.clienteId}/${body.direction}/`))
+    throw Errors.badRequest('bucketPath must be inside the client folder for its direction')
+
   if (body.documentId) {
     if (!hasFile) throw Errors.badRequest('bucketPath is required to fulfil a document')
 
@@ -50,6 +59,8 @@ export default defineApiHandler(async (event) => {
       .limit(1)
     if (!existing) throw Errors.notFound('Document not found')
     if (existing.status !== 'requested') throw Errors.conflict('Document is already fulfilled')
+    if (existing.direction !== body.direction)
+      throw Errors.badRequest('direction does not match the requested document')
 
     const [updated] = await db
       .update(documents)
