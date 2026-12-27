@@ -51,7 +51,11 @@ locales/pages/
 # Claude Code local settings
 .claude/
 
-# Playwright (yarn test:e2e): saved sessions, traces and the HTML report
-tests/e2e/.auth/
+# Playwright (yarn test:e2e, yarn test:e2e:live): traces, HTML reports, saved sessions
+# and the config of the Supabase stack the live suite starts
 tests/e2e/.results/
 tests/e2e/.report/
+tests/e2e-live/.results/
+tests/e2e-live/.report/
+tests/e2e-live/.auth/
+tests/e2e-live/.stack/

@@ -963,11 +963,14 @@ export interface RouteClaim {
   note?: string
 }
 
-/** Flows written by hand because they carry data from one screen to the next. */
+/**
+ * Flows written by hand because they carry data from one screen to the next. Signing in
+ * needs a real auth server, so that one is in the live suite next door.
+ */
 export const FLOW_TESTS = {
-  'brief.wizard': 'public/brief.e2e.ts',
-  'planes.checkout': 'public/checkout.e2e.ts',
-  'acceso.entrar': 'auth/session.setup.ts',
+  'brief.wizard': 'tests/e2e/public/brief.e2e.ts',
+  'planes.checkout': 'tests/e2e/public/checkout.e2e.ts',
+  'acceso.entrar': 'tests/e2e-live/auth/session.setup.ts',
 } as const
 
 export const ROUTES: RouteClaim[] = [

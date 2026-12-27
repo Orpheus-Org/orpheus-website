@@ -1,11 +1,10 @@
 import type { Page } from '@playwright/test'
 
-import { FEATURES } from '../site-map'
-import { e2eEnv, STACK_HINT } from '../support/env'
-import { E2E_ACCOUNTS, E2E_CONTENT } from '../support/fixtures'
-import { reach } from '../support/flow'
-import { t } from '../support/i18n'
-import { expect, test } from '../support/test'
+import { FEATURES } from '../../e2e/site-map'
+import { E2E_ACCOUNTS, E2E_CONTENT } from '../../e2e/support/fixtures'
+import { reach } from '../../e2e/support/flow'
+import { t } from '../../e2e/support/i18n'
+import { expect, test } from '../../e2e/support/test'
 
 /**
  * What a client does inside each section, against the rows of `E2E_CONTENT`. These tests
@@ -13,7 +12,6 @@ import { expect, test } from '../support/test'
  * run one after another and the setup project puts the rows back before the next run.
  */
 
-test.skip(!e2eEnv.hasStack, STACK_HINT)
 test.describe.configure({ mode: 'serial' })
 
 const section = (navId: string) => FEATURES.find((f) => f.id === `cliente.${navId}`)!

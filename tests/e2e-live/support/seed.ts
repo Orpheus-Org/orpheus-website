@@ -7,15 +7,15 @@ import { eq } from 'drizzle-orm'
 import { drizzle } from 'drizzle-orm/postgres-js'
 import postgres from 'postgres'
 
-import { e2eEnv, STACK_HINT } from './env'
+import * as schema from '../../../server/database/schema'
+import { e2eEnv, STACK_HINT } from '../../e2e/support/env'
 import {
   type AccountKey,
   E2E_ACCOUNTS,
   E2E_CLIENTE,
   E2E_CLIENTE_SALIDA,
   E2E_CONTENT,
-} from './fixtures'
-import * as schema from '../../../server/database/schema'
+} from '../../e2e/support/fixtures'
 
 /**
  * Puts the Supabase test stack in the state the signed-in tests expect: the accounts of

@@ -1,7 +1,7 @@
-import { CHECKPOINTS } from '../site-map'
-import { enterCheckpoint, expectArrival, type FlowContext } from './flow'
-import { t } from './i18n'
 import type { Credentials } from './seed'
+import { CHECKPOINTS } from '../../e2e/site-map'
+import { enterCheckpoint, expectArrival, type FlowContext } from '../../e2e/support/flow'
+import { t } from '../../e2e/support/i18n'
 
 /**
  * Signs in through the real login form, the way a user does, and waits for the portal of

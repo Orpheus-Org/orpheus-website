@@ -1,18 +1,15 @@
 import { DEMO_CLIENTE_ID } from '../../../app/config/demoClient'
-import { FEATURES, TEAM_DESK } from '../site-map'
-import { settle, watchRequests } from '../support/audit'
-import { e2eEnv, STACK_HINT } from '../support/env'
-import { E2E_ACCOUNTS, E2E_CLIENTE, E2E_CONTENT } from '../support/fixtures'
-import { enterCheckpoint, expectArrival, reach, runSteps } from '../support/flow'
-import { t } from '../support/i18n'
-import { expect, type Page, test } from '../support/test'
+import { FEATURES, TEAM_DESK } from '../../e2e/site-map'
+import { settle, watchRequests } from '../../e2e/support/audit'
+import { E2E_ACCOUNTS, E2E_CLIENTE, E2E_CONTENT } from '../../e2e/support/fixtures'
+import { enterCheckpoint, expectArrival, reach, runSteps } from '../../e2e/support/flow'
+import { t } from '../../e2e/support/i18n'
+import { expect, type Page, test } from '../../e2e/support/test'
 
 /**
  * What the team does in its console and inside a client's preview, against the rows of
  * `support/fixtures.ts`.
  */
-
-test.skip(!e2eEnv.hasStack, STACK_HINT)
 
 const feature = (id: string) => FEATURES.find((f) => f.id === id)!
 

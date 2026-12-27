@@ -1,10 +1,10 @@
 import { mkdirSync } from 'node:fs'
 import path from 'node:path'
 
-import { AUTH_FILES, e2eEnv, STACK_HINT } from '../support/env'
+import { AUTH_FILES } from '../../e2e/support/env'
+import { test as setup } from '../../e2e/support/test'
 import { type Credentials, ensureAccount, seedWorkspace } from '../support/seed'
 import { signIn } from '../support/session'
-import { test as setup } from '../support/test'
 
 /**
  * Runs before the `cliente` and `equipo` projects (flow `acceso.entrar` in the site map):
@@ -12,11 +12,10 @@ import { test as setup } from '../support/test'
  * login form and saves that browser session for every test of the project to reuse.
  *
  * The passwords are generated here, used a few lines below and gone when this worker
- * exits. The saved sessions land in tests/e2e/.auth/, which git ignores.
+ * exits. The saved sessions land in tests/e2e-live/.auth/, which git ignores.
  */
 
 setup.describe.configure({ mode: 'serial' })
-setup.skip(!e2eEnv.hasStack, STACK_HINT)
 
 const accounts: Partial<Record<'cliente' | 'equipo', Credentials>> = {}
 

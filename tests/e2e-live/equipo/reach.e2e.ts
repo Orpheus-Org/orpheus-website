@@ -1,20 +1,17 @@
-import { CHECKPOINTS, featuresFor } from '../site-map'
-import { e2eEnv, STACK_HINT } from '../support/env'
+import { CHECKPOINTS, featuresFor } from '../../e2e/site-map'
 import {
   defineCheckpointTests,
   defineFeatureTests,
   expectArrival,
   relativeUrl,
-} from '../support/flow'
-import { t } from '../support/i18n'
-import { expect, test } from '../support/test'
+} from '../../e2e/support/flow'
+import { t } from '../../e2e/support/i18n'
+import { expect, test } from '../../e2e/support/test'
 
 /**
  * A signed-in team member: from the home page into the console, from the console to each
  * section and into a client's portal preview, and around inside the preview.
  */
-
-test.skip(!e2eEnv.hasStack, STACK_HINT)
 
 test.describe('from the home page to the console, and on to a client preview', () => {
   defineCheckpointTests(['equipo', 'preview'])

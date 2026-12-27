@@ -10,6 +10,10 @@ concurrency:
   group: e2e-${{ github.ref }}
   cancel-in-progress: true
 
+# The half of the e2e suite that needs no backend: the site map against the code, and the
+# public site in a browser. The signed-in half (tests/e2e-live) talks to a real Supabase
+# stack and is run by hand with `yarn test:e2e:live`, not here.
+#
 # Node 22, not the 20 that ci.yaml builds with: the server-rendered app needs a global
 # WebSocket (the Supabase client refuses to start without one), which Node has from 22 on.
 # On Node 20 every route answers 500.
@@ -34,7 +38,8 @@ jobs:
       - name: Install dependencies
         run: yarn install --immutable
 
-      - name: Type-check the suite
+      # Both suites: the live one is not run here, but it has to keep compiling.
+      - name: Type-check the suites
         run: yarn test:e2e:types
 
       - name: Site map against pages, nav and docs
@@ -80,86 +85,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: e2e-report-public
-          path: tests/e2e/.report
-          retention-days: 7
-
-  portal:
-    name: Portal (browser, Supabase stack)
-    runs-on: ubuntu-latest
-    needs: contract
-    timeout-minutes: 40
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Enable Corepack
-        run: corepack enable
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: 'yarn'
-
-      - name: Install dependencies
-        run: yarn install --immutable
-
-      - name: Install Chromium
-        run: yarn test:e2e:install
-
-      # A fixed version: resolving "latest" asks GitHub's API, which rate-limits runners.
-      - name: Install the Supabase CLI
-        uses: supabase/setup-cli@v1
-        with:
-          version: 3.8.0
-
-      # A throwaway stack that lives and dies with this job. Its keys are the ones the
-      # CLI generates for local development; they are masked so they stay out of the log.
-      - name: Start a throwaway Supabase stack
-        run: |
-          supabase init
-          supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,postgres-meta,realtime
-          supabase status -o env > "$RUNNER_TEMP/supabase.env"
-          set -a
-          . "$RUNNER_TEMP/supabase.env"
-          set +a
-          rm "$RUNNER_TEMP/supabase.env"
-          key="${ANON_KEY:-$PUBLISHABLE_KEY}"
-          secret="${SERVICE_ROLE_KEY:-$SECRET_KEY}"
-          echo "::add-mask::$key"
-          echo "::add-mask::$secret"
-          {
-            echo "SUPABASE_URL=$API_URL"
-            echo "SUPABASE_KEY=$key"
-            echo "SUPABASE_SECRET_KEY=$secret"
-            echo "DATABASE_URL=$DB_URL"
-          } >> "$GITHUB_ENV"
-
-      - name: Create the schema
-        run: |
-          yarn db:migrate
-          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f server/database/storage-setup.sql
-
-      - name: Build the app
-        run: yarn build
-
-      - name: Run the portal projects
-        run: yarn test:e2e:portal
-        env:
-          E2E_SKIP_BUILD: '1'
-
-      # The one public test that needs an auth server to answer.
-      - name: Run the login test that needs the stack
-        if: ${{ !cancelled() }}
-        run: yarn test:e2e:public -g "wrong credentials" --reporter=list
-        env:
-          E2E_SKIP_BUILD: '1'
-
-      - name: Upload the report
-        if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: e2e-report-portal
           path: tests/e2e/.report
           retention-days: 7

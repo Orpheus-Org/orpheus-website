@@ -1,18 +1,15 @@
-import { CHECKPOINTS } from '../site-map'
-import { e2eEnv, STACK_HINT } from '../support/env'
-import { expectArrival } from '../support/flow'
-import { t } from '../support/i18n'
+import { CHECKPOINTS } from '../../e2e/site-map'
+import { expectArrival } from '../../e2e/support/flow'
+import { t } from '../../e2e/support/i18n'
+import { expect, test } from '../../e2e/support/test'
 import { ensureAccount } from '../support/seed'
 import { signIn } from '../support/session'
-import { expect, test } from '../support/test'
 
 /**
  * Signing out. Supabase revokes every session of the user when one signs out, so these
  * run on accounts nothing else uses: signing out the shared `cliente` or `equipo`
  * account would log every other test out mid-run.
  */
-
-test.skip(!e2eEnv.hasStack, STACK_HINT)
 
 const CASES = [
   { account: 'salidaCliente', role: 'cliente' },

@@ -67,7 +67,7 @@ test.describe('pages', () => {
       const via = claim.via!
 
       if (via in FLOW_TESTS) {
-        const file = path.join('tests/e2e', FLOW_TESTS[via as keyof typeof FLOW_TESTS])
+        const file = FLOW_TESTS[via as keyof typeof FLOW_TESTS]
         expect(existsSync(path.resolve(process.cwd(), file)), `${file} is missing`).toBe(true)
         return
       }

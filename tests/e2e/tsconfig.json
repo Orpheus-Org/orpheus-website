@@ -17,5 +17,10 @@
     "noEmit": true,
     "paths": { "~/*": ["../../app/*"] }
   },
-  "include": ["./**/*.ts", "../../playwright.config.ts"]
+  "include": [
+    "./**/*.ts",
+    "../e2e-live/**/*.ts",
+    "../../playwright.config.ts",
+    "../../playwright.live.config.ts"
+  ]
 }

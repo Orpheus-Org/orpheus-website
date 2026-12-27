@@ -1,9 +1,7 @@
-import { CHECKPOINTS, featuresFor } from '../site-map'
-import { type AuditedScreen, defineAuditTests, openDeskWindow } from '../support/audit-suite'
-import { e2eEnv, STACK_HINT } from '../support/env'
-import { enterCheckpoint, type FlowContext, reach } from '../support/flow'
-import { t } from '../support/i18n'
-import { test } from '../support/test'
+import { CHECKPOINTS, featuresFor } from '../../e2e/site-map'
+import { type AuditedScreen, defineAuditTests, openDeskWindow } from '../../e2e/support/audit-suite'
+import { enterCheckpoint, type FlowContext, reach } from '../../e2e/support/flow'
+import { t } from '../../e2e/support/i18n'
 
 /**
  * No dead buttons in the client portal: the sidebar once, then the body of every section
@@ -11,8 +9,6 @@ import { test } from '../support/test'
  * non-GET request itself), so "aprobar" and "marcar hecho" are clicked without effect on
  * the data the other tests read.
  */
-
-test.skip(!e2eEnv.hasStack, STACK_HINT)
 
 /** The client desk with the laptop's window open. */
 const deskWindow = async (ctx: FlowContext) => {

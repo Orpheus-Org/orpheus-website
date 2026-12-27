@@ -1,17 +1,13 @@
-import { CHECKPOINTS, featuresFor } from '../site-map'
-import type { Rule } from '../support/audit'
-import { type AuditedScreen, defineAuditTests, openDeskWindow } from '../support/audit-suite'
-import { e2eEnv, STACK_HINT } from '../support/env'
-import { enterCheckpoint, type FlowContext, reach } from '../support/flow'
-import { t } from '../support/i18n'
-import { test } from '../support/test'
+import { CHECKPOINTS, featuresFor } from '../../e2e/site-map'
+import type { Rule } from '../../e2e/support/audit'
+import { type AuditedScreen, defineAuditTests, openDeskWindow } from '../../e2e/support/audit-suite'
+import { enterCheckpoint, type FlowContext, reach } from '../../e2e/support/flow'
+import { t } from '../../e2e/support/i18n'
 
 /**
  * No dead buttons in the team console or in a client's preview. As in the client audit,
  * no write reaches the server: "invitar cliente" is clicked, nobody is invited.
  */
-
-test.skip(!e2eEnv.hasStack, STACK_HINT)
 
 /**
  * The one-line forms inside a preview ignore a click while their text box is empty. They
