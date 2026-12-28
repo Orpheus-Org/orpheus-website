@@ -6,7 +6,7 @@
  * the equipo-only creation controls it already exposes for that role, inside
  * the same `WorkspaceShell` sidebar shell `/portal` uses.
  */
-import { CLIENT_TABS } from '~/config/workspaceNav'
+import { clientNav } from '~/config/workspaceNav'
 
 definePageMeta({ layout: 'portal' })
 
@@ -17,6 +17,7 @@ interface Cliente {
   id: string
   empresa: string
   contacto: string
+  modulos: string[]
 }
 interface ClientWorkspaceExposed {
   activeTab: string
@@ -50,8 +51,9 @@ async function onLogout() {
 <template>
   <WorkspaceShell
     v-if="cliente"
-    :nav-items="CLIENT_TABS"
+    :nav="clientNav(cliente.modulos)"
     :active-id="clientWorkspaceRef?.activeTab ?? ''"
+    :workspace-label="t('workspace.shell.yourSpace') as string"
     :workspace-name="cliente.empresa"
     :workspace-description="
       t('workspace.preview.descriptionPrefix', { contacto: cliente.contacto }) as string

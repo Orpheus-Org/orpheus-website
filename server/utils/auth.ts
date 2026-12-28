@@ -7,6 +7,7 @@
 import { eq } from 'drizzle-orm'
 import type { EventHandlerRequest, H3Event } from 'h3'
 
+import type { TeamRole } from '../../app/config/workspaceNav'
 import { useDatabase } from '../database'
 import { profiles } from '../database/schema'
 import { Errors } from '../lib'
@@ -17,6 +18,8 @@ export interface AuthedProfile {
   userId: string
   role: 'cliente' | 'equipo'
   clienteId: string | null
+  /** Set exactly when `role` is `equipo` (a database check enforces it). */
+  teamRole: TeamRole | null
 }
 
 /** Throws 401 if unauthenticated, 403 if the session has no `profiles` row yet. */
@@ -28,7 +31,12 @@ export async function requireProfile(event: H3Event<EventHandlerRequest>): Promi
   const [profile] = await db.select().from(profiles).where(eq(profiles.id, user.sub)).limit(1)
   if (!profile) throw Errors.forbidden('No profile for this account')
 
-  return { userId: profile.id, role: profile.role, clienteId: profile.clienteId }
+  return {
+    userId: profile.id,
+    role: profile.role,
+    clienteId: profile.clienteId,
+    teamRole: profile.teamRole,
+  }
 }
 
 /** Throws 403 unless `profile` is `equipo` or is that same `clienteId`. */
@@ -40,4 +48,12 @@ export function requireClienteAccess(profile: AuthedProfile, clienteId: string):
 /** Throws 403 unless `profile` is `equipo`. */
 export function requireEquipo(profile: AuthedProfile): void {
   if (profile.role !== 'equipo') throw Errors.forbidden('Team members only')
+}
+
+/** Throws 403 unless `profile` is a team member with one of `roles` — for what
+ * only part of the team may do (see the role lists in app/config/workspaceNav.ts). */
+export function requireTeamRole(profile: AuthedProfile, ...roles: readonly TeamRole[]): void {
+  requireEquipo(profile)
+  if (!profile.teamRole || !roles.includes(profile.teamRole))
+    throw Errors.forbidden('Not allowed for this team role')
 }

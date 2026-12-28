@@ -1426,6 +1426,22 @@
     "common": {
       "loading": "Cargando…"
     },
+    "navGroups": {
+      "detalle": "Tu proyecto a detalle",
+      "cuenta": "Resultados y cuenta"
+    },
+    "teamRoles": {
+      "direccion": "Dirección",
+      "desarrollo": "Desarrollo",
+      "produccion": "Contenido y producción",
+      "ventas": "Ventas"
+    },
+    "teamRoleHints": {
+      "direccion": "Ve todo: clientes, módulos e invitaciones, y decide quién está en el equipo.",
+      "desarrollo": "Ve clientes y proyectos, sus módulos, y puede invitar clientes.",
+      "produccion": "Por ahora solo ve su espacio y las tareas a su nombre. Su estudio de producción llega después.",
+      "ventas": "Por ahora solo ve su espacio y las tareas a su nombre. Su espacio de ventas llega después."
+    },
     "nav": {
       "inicio": "Inicio",
       "tareas": "Mis tareas",
@@ -1437,7 +1453,12 @@
       "solicitudes": "Solicitudes y aprobaciones",
       "espacio": "Mi espacio",
       "clientes": "Clientes y proyectos",
-      "invitar": "Invitar cliente"
+      "invitar": "Invitar",
+      "modulos": "Módulos por proyecto",
+      "campanas": "Campañas",
+      "flujos": "Flujos",
+      "pruebas": "Pruebas",
+      "documentacion": "Documentación técnica"
     },
     "shell": {
       "openMenu": "Abrir menú",
@@ -1445,7 +1466,12 @@
       "homeAlt": "{name}, inicio",
       "agencyAdmin": "Agency Admin",
       "teamPanel": "Panel de equipo",
-      "clientWorkspace": "Tu espacio de trabajo"
+      "clientWorkspace": "Tu espacio de trabajo",
+      "navLabel": "Navegación del portal",
+      "closeMenu": "Cerrar menú",
+      "pendingCount": "{n} pendientes",
+      "teamOnly": "Solo equipo",
+      "yourSpace": "Tu espacio"
     },
     "desk": {
       "title": "Tu escritorio",
@@ -1759,10 +1785,10 @@
           "action": "ver clientes y proyectos"
         },
         "repisa": {
-          "nombre": "Proyectos activos",
-          "label": "Líneas de servicio",
+          "nombre": "Módulos por proyecto",
+          "label": "Cada portal se arma por módulos",
           "count": "{n} proyectos",
-          "action": "ver clientes y proyectos"
+          "action": "ver módulos"
         },
         "camara": {
           "nombre": "Cliente demo",
@@ -1790,8 +1816,49 @@
           "documentUploaded": "<b>{empresa}</b> subió <b>{fileName}</b>"
         }
       },
+      "modulos": {
+        "title": "Módulos por proyecto",
+        "projectLabel": "Proyecto",
+        "intro": "Todos los clientes tienen la misma estructura base. Activa los módulos que este proyecto necesita.",
+        "baseLabel": "Base · siempre activos",
+        "optionalLabel": "Módulos del proyecto",
+        "notYetVisible": "Aún no aparece en el portal del cliente",
+        "viewAs": "ver como {contacto}",
+        "activated": "Activaste {modulo} para {empresa}",
+        "deactivated": "Desactivaste {modulo} para {empresa}",
+        "saveFailed": "No se pudo guardar: {reason}",
+        "desc": {
+          "inicio": "Cómo va el proyecto, qué sigue y qué necesitamos del cliente",
+          "entregables": "Documentos, reportes, propuestas y entregas",
+          "solicitudes": "Lo que necesitamos del cliente: información, archivos y aprobaciones",
+          "brief": "El Client Brief de la empresa",
+          "facturacion": "Su plan, pagos y facturas",
+          "campanas": "Campañas activas por canal",
+          "flujos": "Automatizaciones y su estado",
+          "pruebas": "Casos de prueba y resultados",
+          "documentacion": "Entrega técnica, integraciones y mantenimiento"
+        }
+      },
+      "equipo": {
+        "correo": "Correo de acceso",
+        "corto": "Nombre",
+        "rol": "Puesto",
+        "rolPlaceholder": "Ej. Edición y contenido",
+        "teamRole": "Qué puede ver",
+        "submit": "invitar al equipo",
+        "invited": "Invitación enviada a {correo} como {rol}.",
+        "inviteFailed": "No se pudo invitar: {reason}",
+        "listTitle": "Quién está en el equipo",
+        "you": "tú",
+        "roleOf": "Rol de {nombre}",
+        "roleChanged": "{nombre} ahora es {rol}.",
+        "roleChangeFailed": "No se pudo cambiar el rol: {reason}"
+      },
       "invitar": {
-        "title": "Invitar cliente",
+        "title": "Invitar",
+        "kindLabel": "A quién invitas",
+        "kind": { "cliente": "Cliente", "equipo": "Persona del equipo" },
+        "modulosLegend": "Módulos del proyecto (opcional)",
         "empresaPlaceholder": "Empresa",
         "contactoPlaceholder": "Contacto",
         "correoPlaceholder": "Correo de acceso",

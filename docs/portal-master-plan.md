@@ -79,6 +79,27 @@ below are close but not exact.
 
 Everything after this depends on it.
 
+**Status 2026-12-27: built on branch `portal-pr1-foundation`, stacked on `portal-impl`.** Where it
+differs from the bullets below:
+
+- The team role lives on `profiles.team_role` (with a check that it is set exactly for `equipo`),
+  not in `team_members.rol`. Permissions then read one row, and the hosted project's team accounts
+  have no `team_members` row at all. `team_members.rol` stays as the title shown under a name.
+  The migration makes every existing team account `direccion`.
+- `clientes.tipo` is free text in the real app, so there is no `PLANTILLAS[tipo]` lookup: a client
+  has exactly the modules in `clientes.modulos`, chosen when it is created or in Módulos por
+  proyecto.
+- An optional module only reaches the client's sidebar once its view exists
+  (`SHIPPED_OPTIONAL_MODULES` in `app/config/workspaceNav.ts`, empty for now). The panel says so
+  next to each module. Each later block adds its module there.
+- Team sidebar today: `direccion`/`desarrollo` get Mi espacio, Clientes y proyectos, Módulos por
+  proyecto, Invitar; `produccion`/`ventas` get only Mi espacio until their workspaces ship (blocks
+  6 and 7). The API matches: creating a client and choosing modules need
+  `direccion`/`desarrollo`; inviting a team member, listing the team and changing a role
+  (`/api/team`) need `direccion`.
+- Not in the plan but needed to make roles usable: `GET /api/team` and `PATCH /api/team/[id]`
+  (nobody can change their own role).
+
 - **Schema**: `team_role` enum (`direccion`, `desarrollo`, `produccion`, `ventas` — the prototype's ana/socio/prod/ventas, named by function not person) replacing free-text `team_members.rol`; `clientes.modulos text[]` (optional modules: `campanas`, `flujos`, `pruebas`, `documentacion`).
 - **Auth**: `AuthedProfile` gains `teamRole`; new `requireTeamRole(profile, ...roles)` next to `requireEquipo`. `GET /api/me` returns it.
 - **Nav**: `workspaceNav.ts` becomes functions — `clientNav(cliente)` (base modules + `PLANTILLAS[tipo]` defaults ∪ `modulos`) and `teamNav(teamRole)` (per-role lists from the prototype's `riel()` / line ~3126). Only items whose block has shipped are listed; the rest are added by their own PR.
