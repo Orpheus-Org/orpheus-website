@@ -35,13 +35,34 @@ Open PRs, all branched from `818cf44` (main is 9 commits ahead):
 ### PR 0 — Clear the backlog (prerequisite, no new features)
 
 **Status 2026-12-27:** #2 merged (conflicts resolved). #3 closed unmerged. The catalog update
-(SRV-07 package, SRV-08 OIA, SRV-09, MEM-03 at $12,500) merged as #4. **#1 is still open:** it
-merges cleanly and passes lint, type-check, build and its own test, but its browser check (client
-session and `/preview/[id]`) needs a database, and the local `.env` had no `DATABASE_URL`. For the
-same reason `tests/billing-webhook.test.ts` and `tests/clientes.test.ts` fail at setup. Still to do
-in this block: merge #1 after that check, the storage-policy fix, the vault catalog mirror. Known
-gaps left by #4: the `/planes` checkout does not let you pick the OIA modality and does not enforce
-the OIA prerequisite.
+(SRV-07 package, SRV-08 OIA, SRV-09, MEM-03 at $12,500) merged as #4. Known gaps left by #4: the
+`/planes` checkout does not let you pick the OIA modality and does not enforce the OIA prerequisite.
+
+**#1 is verified but still open.** On top of current main it passes lint, type-check, build and
+tests, and its browser check passed against the local Supabase stack: client session (every tab,
+task completion, approval, upload, opening a deliverable through a signed URL), the team console,
+and `/preview/[id]` with each team control. No team-only string reached the client's DOM or any
+`/api` response. Branch `portal-impl` is stacked on it.
+
+**Database access closed on `portal-impl` and on the hosted project (2026-12-27).** The `public`
+tables had row-level security off, so PostgREST served them to the browser roles; the hosted
+project also had no `client-files` bucket or storage policies. The branch enables RLS on all tables
+(migration `20261227072207_enable_rls`), rewrites the bucket policies (this is the storage-policy
+fix #1 flagged, plus upload/replace/delete rules) and tightens `POST /api/documents`. On the hosted
+project the migration is applied and recorded and `server/database/storage-setup.sql` has been run;
+both were checked from outside with the publishable key. The non-empty tables were first copied to
+the schema `backup_20261227` in the same database (not API-exposed; drop it once nobody needs it).
+Re-run `storage-setup.sql` on the hosted project whenever that file changes:
+`tests/data-access.test.ts` only checks the local stack.
+
+**Local setup that makes the gate runnable:** a worktree-local `.env` pointing at the local stack
+(`supabase status` gives `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_KEY`, `SUPABASE_SECRET_KEY`).
+`yarn test:run` loads it by itself now. Don't run the tests while `yarn dev` is up in the same
+checkout: they rebuild `.nuxt` and the dev server starts returning 500s.
+
+Still to do in this block: get `portal-impl` (which carries #1) into main, the vault catalog
+mirror (the vault still marks every price `POR DEFINIR`, so this is all published prices, not only
+the new ones), and turning on leaked-password protection in the hosted project's Auth settings.
 
 **Design reference:** `orpheus-mocks`, branch `mocks/catalogo-srv-07-08-09` (its PR #3, still
 open), folder `mocks/pagina-web-actualizada-3` (23 Dec 2026). It supersedes the 21 Dec prototype
@@ -52,7 +73,7 @@ below are close but not exact.
 - Rebase #2, resolve the two conflicts (keep main's brief-routing/draft-persistence from `713e91d` in `stores/brief.ts`; keep both nav changes in `AppHeader.vue`), merge.
 - Move `prototipo/portal-orpheus/` into the mocks repo (`orpheus-mocks`, new branch `mocks/portal-2026-12-21`, same layout as `pagina-web-actualizada-2`), close #3 unmerged.
 - Follow-up commit: add **SRV-08 OIA** ($6,500 remoto / $10,500 presencial, prerequisite note for SRV-04/05/07) and the new **MEM-03** price ($12,500, OIA incluido) to `app/config/tarifas.ts` from the prototype's `js/tarifas.js`; mirror into `orpheus-vault` service catalog.
-- Apply the storage-policy fix #1 flags (`client_files_select` must also check `documents.visible_to_client`) in `server/database/storage-setup.sql`.
+- Apply the storage-policy fix #1 flags (`client_files_select` must also check `documents.visible_to_client`) in `server/database/storage-setup.sql`. **Done on `portal-impl`**, see status above.
 
 ### PR 1 — Foundation: team sub-roles, per-client modules, metro sidebar
 

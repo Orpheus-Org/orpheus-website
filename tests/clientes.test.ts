@@ -1,54 +1,21 @@
 import { randomUUID } from 'node:crypto'
 
 import { $fetch, setup } from '@nuxt/test-utils/e2e'
-import { createBrowserClient } from '@supabase/ssr'
-import { createClient } from '@supabase/supabase-js'
 import { eq } from 'drizzle-orm'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import { useDatabase } from '../server/database'
+import { adminClient, signInCookie } from './helpers/session'
 import { clientes, profiles } from '../server/database/schema'
 
 /**
- * `@supabase/supabase-js` always constructs a Realtime client, which needs a
- * WebSocket constructor — absent under Vitest's Node environment. Neither
- * test client here ever opens a channel, so a dummy transport is enough to
- * skip `WebSocketFactory`'s throw without pulling in a real implementation.
+ * `POST /api/clientes` is `requireEquipo`-gated — exercised through `$fetch` with a
+ * real Supabase Auth session cookie (see `signInCookie` in ./helpers/session).
  */
-const noRealtimeSocket = { realtime: { transport: class {} as unknown as typeof WebSocket } }
-
-/**
- * `POST /api/clientes` is `requireEquipo`-gated, so this is the project's
- * first e2e test to exercise an authenticated route through `$fetch` — no
- * existing test signs in a real session. `signInCookie` drives the real
- * Supabase Auth flow (`createBrowserClient`, same package `@nuxtjs/supabase`
- * uses server-side) and captures whatever cookie it writes, rather than
- * hand-replicating `@supabase/ssr`'s cookie encoding.
- */
-async function signInCookie(email: string, password: string): Promise<string> {
-  const jar = new Map<string, string>()
-  const client = createBrowserClient(process.env.SUPABASE_URL!, process.env.SUPABASE_KEY!, {
-    isSingleton: false,
-    cookies: {
-      getAll: () => [...jar.entries()].map(([name, value]) => ({ name, value })),
-      setAll: (cookies) => {
-        for (const c of cookies) jar.set(c.name, c.value)
-      },
-    },
-    ...noRealtimeSocket,
-  })
-  const { error } = await client.auth.signInWithPassword({ email, password })
-  if (error) throw error
-  return [...jar.entries()].map(([name, value]) => `${name}=${value}`).join('; ')
-}
-
 describe('POST /api/clientes', async () => {
   await setup({ server: true })
 
-  const admin = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!, {
-    auth: { autoRefreshToken: false, persistSession: false },
-    ...noRealtimeSocket,
-  })
+  const admin = adminClient()
   const db = useDatabase()
   const equipoEmail = `equipo-test-${randomUUID()}@example.com`
   const equipoPassword = 'TestPassword123!'

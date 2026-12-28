@@ -2,6 +2,15 @@
 //
 // Add tables here as features need them (`yarn db:generate` after editing, then
 // `yarn db:migrate`/`db:push`).
+//
+// Every table is declared with `pgTable.withRLS` and NO policies, on purpose:
+// Supabase exposes the `public` schema to the browser through PostgREST, and
+// the publishable key plus each signed-in user's token ship to the client. With
+// row-level security on and no policy, those roles (`anon`/`authenticated`) get
+// nothing, so the only way to data is `/api`, where `server/utils/auth.ts`
+// decides who sees what. The server itself connects as the tables' owner
+// (`DATABASE_URL`), which row-level security does not restrict. A new table
+// must use `pgTable.withRLS` too — `tests/data-access.test.ts` fails otherwise.
 
 import {
   boolean,
@@ -35,7 +44,7 @@ export const userRole = pgEnum('user_role', ['cliente', 'equipo'])
  * larger per-client payload (facturas, documentos, aprobaciones, brief...) is out
  * of scope until the workspace itself is built.
  */
-export const clientes = pgTable('clientes', {
+export const clientes = pgTable.withRLS('clientes', {
   id: uuid('id').primaryKey().defaultRandom(),
   empresa: text('empresa').notNull(),
   contacto: text('contacto').notNull(),
@@ -50,7 +59,7 @@ export const clientes = pgTable('clientes', {
 })
 
 /** An Orpheus team member — mirrors the mock's `EQUIPO.{ana,socio,prod,ventas}`. */
-export const teamMembers = pgTable('team_members', {
+export const teamMembers = pgTable.withRLS('team_members', {
   id: uuid('id')
     .primaryKey()
     .references(() => authUsers.id, { onDelete: 'cascade' }),
@@ -64,7 +73,7 @@ export const teamMembers = pgTable('team_members', {
  * One row per authenticated user — the join between a Supabase session and "which
  * mock-persona is this." `clienteId` is set only when `role = 'cliente'`.
  */
-export const profiles = pgTable('profiles', {
+export const profiles = pgTable.withRLS('profiles', {
   id: uuid('id')
     .primaryKey()
     .references(() => authUsers.id, { onDelete: 'cascade' }),
@@ -101,7 +110,7 @@ export const documentStatus = pgEnum('document_status', [
  * client's free-typed request types (marca/fotos/accesos/datos/legal/...),
  * so the team adding a 5th category later never needs a migration.
  */
-export const documents = pgTable('documents', {
+export const documents = pgTable.withRLS('documents', {
   id: uuid('id').primaryKey().defaultRandom(),
   clienteId: uuid('cliente_id')
     .notNull()
@@ -136,7 +145,7 @@ export const taskStatus = pgEnum('task_status', [
 export const taskPriority = pgEnum('task_priority', ['low', 'medium', 'high'])
 
 /** A project task — mirrors `S.clientes[id].tareas[]`. */
-export const tasks = pgTable('tasks', {
+export const tasks = pgTable.withRLS('tasks', {
   id: uuid('id').primaryKey().defaultRandom(),
   clienteId: uuid('cliente_id')
     .notNull()
@@ -162,7 +171,7 @@ export const approvalStatus = pgEnum('approval_status', [
 
 /** A client approval request — mirrors `S.clientes[id].aprobaciones[]`,
  * optionally tied to the task it gates. */
-export const approvals = pgTable('approvals', {
+export const approvals = pgTable.withRLS('approvals', {
   id: uuid('id').primaryKey().defaultRandom(),
   clienteId: uuid('cliente_id')
     .notNull()
@@ -184,7 +193,7 @@ export const briefStatus = pgEnum('brief_status', ['pending', 'submitted'])
  * touching this table, per the explicit requirement that the form stay
  * flexible.
  */
-export const clientBriefs = pgTable('client_briefs', {
+export const clientBriefs = pgTable.withRLS('client_briefs', {
   clienteId: uuid('cliente_id')
     .primaryKey()
     .references(() => clientes.id, { onDelete: 'cascade' }),
@@ -203,7 +212,7 @@ export const clientBriefs = pgTable('client_briefs', {
  * as `documents.category`. Display text is rendered from `payload` at read
  * time; `createdAt` is a real timestamp, not a baked-in "hace 2 días" string.
  */
-export const activityLog = pgTable('activity_log', {
+export const activityLog = pgTable.withRLS('activity_log', {
   id: uuid('id').primaryKey().defaultRandom(),
   clienteId: uuid('cliente_id')
     .notNull()
@@ -224,7 +233,7 @@ export const personType = pgEnum('person_type', ['individual', 'business'])
  * (not nullable columns on `clientes`) because it genuinely doesn't exist
  * until the client's first invoice, same pattern as `profiles`/`teamMembers`.
  */
-export const clientFiscalProfiles = pgTable('client_fiscal_profiles', {
+export const clientFiscalProfiles = pgTable.withRLS('client_fiscal_profiles', {
   clienteId: uuid('cliente_id')
     .primaryKey()
     .references(() => clientes.id, { onDelete: 'cascade' }),
@@ -243,7 +252,7 @@ export const planType = pgEnum('plan_type', ['membership', 'project'])
  * Mirrors `S.clientes[id].plan`. History-capable — a client can have several
  * rows over time; the active one is whichever has `endedAt IS NULL`.
  */
-export const clientPlans = pgTable('client_plans', {
+export const clientPlans = pgTable.withRLS('client_plans', {
   id: uuid('id').primaryKey().defaultRandom(),
   clienteId: uuid('cliente_id')
     .notNull()
@@ -265,7 +274,7 @@ export const clientPlans = pgTable('client_plans', {
  * below). `offboardingChecklist` is JSONB (the mock's fixed 5-item checklist)
  * kept flexible for the same reason as `clientBriefs.answers`.
  */
-export const clientBillingStatus = pgTable('client_billing_status', {
+export const clientBillingStatus = pgTable.withRLS('client_billing_status', {
   clienteId: uuid('cliente_id')
     .primaryKey()
     .references(() => clientes.id, { onDelete: 'cascade' }),
@@ -298,7 +307,7 @@ export const invoiceStatus = pgEnum('invoice_status', [
  * only) stay computed at render time from `subtotal` + the client's
  * `personType`, exactly like the mock — never stored.
  */
-export const invoices = pgTable('invoices', {
+export const invoices = pgTable.withRLS('invoices', {
   id: uuid('id').primaryKey().defaultRandom(),
   clienteId: uuid('cliente_id')
     .notNull()
@@ -322,7 +331,7 @@ export const changeRequestStatus = pgEnum('change_request_status', [
 
 /** Mirrors `S.clientes[id].cambios[]` — membership change/cancellation
  * requests. */
-export const changeRequests = pgTable('change_requests', {
+export const changeRequests = pgTable.withRLS('change_requests', {
   id: uuid('id').primaryKey().defaultRandom(),
   clienteId: uuid('cliente_id')
     .notNull()
@@ -340,7 +349,7 @@ export const changeRequests = pgTable('change_requests', {
  * event; `id` is Stripe's own event id (`evt_...`), so a retry is a harmless
  * duplicate-key no-op instead of double-processing a payment.
  */
-export const stripeEvents = pgTable('stripe_events', {
+export const stripeEvents = pgTable.withRLS('stripe_events', {
   id: text('id').primaryKey(),
   type: text('type').notNull(),
   processedAt: timestamp('processed_at', { withTimezone: true }).defaultNow().notNull(),
