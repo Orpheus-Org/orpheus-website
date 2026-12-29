@@ -35,8 +35,16 @@ describe('clientNav', () => {
 })
 
 describe('teamNav', () => {
-  it('gives project managers the board, clients, modules, approvals and invitations', () => {
-    const managing = ['espacio', 'tablero', 'clientes', 'modulos', 'aprobaciones', 'invitar']
+  it('gives project managers the board, clients, modules, approvals, invitations and documents', () => {
+    const managing = [
+      'espacio',
+      'tablero',
+      'clientes',
+      'modulos',
+      'aprobaciones',
+      'invitar',
+      'documentos',
+    ]
     expect(navIds(teamNav('desarrollo'))).toEqual(managing)
     expect(navIds(teamNav('direccion')).slice(0, managing.length)).toEqual(managing)
   })
@@ -47,8 +55,13 @@ describe('teamNav', () => {
       expect(navIds(teamNav(role))).not.toContain('cobranza')
   })
 
-  it('gives production the board and approvals, but no client management', () => {
-    expect(navIds(teamNav('produccion'))).toEqual(['espacio', 'tablero', 'aprobaciones'])
+  it('gives production the board, approvals and documents, but no client management', () => {
+    expect(navIds(teamNav('produccion'))).toEqual([
+      'espacio',
+      'tablero',
+      'aprobaciones',
+      'documentos',
+    ])
   })
 
   it('keeps sales to its desk', () => {

@@ -24,9 +24,11 @@ import {
   pgTable,
   text,
   timestamp,
+  unique,
   uuid,
 } from 'drizzle-orm/pg-core'
 
+import { DOC_STATES } from '../../app/config/docCatalog'
 import { TEAM_ROLES } from '../../app/config/workspaceNav'
 import { PHASE_STATES } from '../../app/utils/projectRoute'
 
@@ -69,6 +71,19 @@ export const clientes = pgTable.withRLS('clientes', {
    * always there. Validated in the API, not by the column type, so adding a
    * module is a code change and not a migration. */
   modulos: text('modulos')
+    .array()
+    .notNull()
+    .default(sql`'{}'::text[]`),
+  /** What the client contracted: service and membership codes from the catalog
+   * (`CONTRACT_CODES` in app/config/docCatalog.ts). Decides which documents its
+   * project calls for. Validated in the API, like `modulos`. */
+  contratado: text('contratado')
+    .array()
+    .notNull()
+    .default(sql`'{}'::text[]`),
+  /** Documents the team added to this client's project by hand, beyond what
+   * its contract requires (`DOC_KIND_IDS`). */
+  docsExtra: text('docs_extra')
     .array()
     .notNull()
     .default(sql`'{}'::text[]`),
@@ -524,3 +539,37 @@ export const moduleItems = pgTable.withRLS('module_items', {
   orden: integer('orden').notNull().default(0),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
 })
+
+// =============================================================================
+// Portal plan, PR 5 — document library
+// =============================================================================
+
+export const docFormStatus = pgEnum('doc_form_status', DOC_STATES)
+
+/**
+ * One document of a client's project (a kind from `DOC_CATALOG`): who has it,
+ * where it stands, and what has been filled in. A document nobody has touched
+ * has no row; the list a client's project calls for is computed from
+ * `clientes.contratado` and `clientes.docsExtra`.
+ */
+export const clientDocForms = pgTable.withRLS(
+  'client_doc_forms',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    clienteId: uuid('cliente_id')
+      .notNull()
+      .references(() => clientes.id, { onDelete: 'cascade' }),
+    kind: text('kind').notNull(),
+    estado: docFormStatus('estado').notNull().default('pendiente'),
+    /** The document's content, in the shape its template defines. */
+    answers: jsonb('answers').$type<Record<string, unknown>>().notNull().default({}),
+    version: integer('version').notNull().default(1),
+    assignedTo: uuid('assigned_to').references(() => profiles.id, { onDelete: 'set null' }),
+    authorId: uuid('author_id').references(() => profiles.id, { onDelete: 'set null' }),
+    /** When it last changed state. */
+    stateAt: timestamp('state_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [unique('client_doc_forms_cliente_kind').on(table.clienteId, table.kind)]
+)
