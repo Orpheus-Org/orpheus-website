@@ -22,6 +22,7 @@ import {
   pgEnum,
   pgSchema,
   pgTable,
+  real,
   text,
   timestamp,
   unique,
@@ -29,6 +30,7 @@ import {
 } from 'drizzle-orm/pg-core'
 
 import { DOC_STATES } from '../../app/config/docCatalog'
+import { LEAD_INTERESTS, LEAD_PAYMENTS, LEAD_STAGES } from '../../app/config/sales'
 import { TEAM_ROLES } from '../../app/config/workspaceNav'
 import { PHASE_STATES } from '../../app/utils/projectRoute'
 
@@ -572,4 +574,82 @@ export const clientDocForms = pgTable.withRLS(
     updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
   },
   (table) => [unique('client_doc_forms_cliente_kind').on(table.clienteId, table.kind)]
+)
+
+// =============================================================================
+// Portal plan, PR 6 — sales workspace
+// =============================================================================
+
+export const leadInterest = pgEnum('lead_interest', LEAD_INTERESTS)
+export const leadStage = pgEnum('lead_stage', LEAD_STAGES)
+export const leadPayment = pgEnum('lead_payment', LEAD_PAYMENTS)
+
+/**
+ * A prospect: a company that may become a client. Origin, catalog codes and
+ * appointment kinds are validated in the API against `app/config/sales.ts`.
+ */
+export const leads = pgTable.withRLS('leads', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  empresa: text('empresa').notNull(),
+  contacto: text('contacto').notNull().default(''),
+  correo: text('correo'),
+  whatsapp: text('whatsapp'),
+  origen: text('origen').notNull(),
+  interes: leadInterest('interes').notNull().default('tibio'),
+  etapa: leadStage('etapa').notNull().default('nuevo'),
+  /** Catalog codes the prospect is interested in (`SRV-…`, `MEM-…`). */
+  items: text('items')
+    .array()
+    .notNull()
+    .default(sql`'{}'::text[]`),
+  /** The next thing to do with this prospect, and when. */
+  accion: text('accion').notNull().default(''),
+  fechaAccion: date('fecha_accion'),
+  notas: text('notas').notNull().default(''),
+  /** What was actually collected once won, MXN before IVA: the commission's base. */
+  cobrado: integer('cobrado'),
+  pago: leadPayment('pago').notNull().default('mensual'),
+  ownerId: uuid('owner_id').references(() => profiles.id, { onDelete: 'set null' }),
+  /**
+   * The Client Brief this prospect filled in on the public site, before it is a
+   * client: the same shape as `clientBriefs.answers`. Converting the prospect
+   * copies it there.
+   */
+  briefAnswers: jsonb('brief_answers'),
+  briefAt: timestamp('brief_at', { withTimezone: true }),
+  /** The client this prospect became, once it has a portal. */
+  clienteId: uuid('cliente_id').references(() => clientes.id, { onDelete: 'set null' }),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+})
+
+/** A sales appointment with a prospect. `fecha`/`hora` are Mexico City wall
+ * clock, as the seller typed them. */
+export const appointments = pgTable.withRLS('appointments', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  leadId: uuid('lead_id')
+    .notNull()
+    .references(() => leads.id, { onDelete: 'cascade' }),
+  tipo: text('tipo').notNull(),
+  modalidad: text('modalidad').notNull(),
+  fecha: date('fecha').notNull(),
+  hora: text('hora').notNull(),
+  duracion: integer('duracion').notNull().default(60),
+  notas: text('notas').notNull().default(''),
+  hecha: boolean('hecha').notNull().default(false),
+  createdBy: uuid('created_by').references(() => profiles.id, { onDelete: 'set null' }),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+})
+
+/** The seller's commission percentages: one row, changed by Dirección. */
+export const commissionScheme = pgTable.withRLS(
+  'commission_scheme',
+  {
+    id: integer('id').primaryKey().default(1),
+    mensual: real('mensual').notNull(),
+    anual: real('anual').notNull(),
+    updatedBy: uuid('updated_by').references(() => profiles.id, { onDelete: 'set null' }),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [check('commission_scheme_single_row', sql`${table.id} = 1`)]
 )

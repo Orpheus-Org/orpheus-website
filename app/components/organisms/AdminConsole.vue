@@ -19,6 +19,7 @@ import {
 import { serviceLines } from '~/config/brand'
 import { BRIEF_STEP_FIELDS, BRIEF_STEP_ORDER } from '~/config/briefFields'
 import { DEMO_CLIENTE_ID } from '~/config/demoClient'
+import type { SalesSection } from '~/config/sales'
 import {
   navIds,
   OPTIONAL_MODULES,
@@ -104,6 +105,11 @@ type Section =
   | 'invitar'
   | 'documentos'
   | 'cobranza'
+  | 'pipeline'
+  | 'briefs'
+  | 'agenda'
+  | 'tarifas'
+  | 'comisiones'
 const activeSection = ref<Section>('espacio')
 
 // Navigation lives in `WorkspaceShell`'s sidebar — `activeSection` is exposed so the
@@ -135,7 +141,18 @@ async function loadActivity() {
   activity.value = (await $fetch<{ data: FeedRow[] }>('/api/activity')).data
 }
 
+/** Sales has its own workspace (`VentasConsole`): its "Mi espacio" is the sales
+ * desk, and it reads none of the project lists below. */
+const isSales = computed(() => props.teamRole === 'ventas')
+const SALES_SECTIONS = ['pipeline', 'briefs', 'agenda', 'tarifas', 'comisiones'] as const
+const salesSection = computed<SalesSection | null>(() => {
+  if ((SALES_SECTIONS as readonly string[]).includes(activeSection.value))
+    return activeSection.value as SalesSection
+  return isSales.value && activeSection.value === 'espacio' ? 'espacio' : null
+})
+
 onMounted(() => {
+  if (isSales.value) return
   loadClientes()
   loadMisTareas()
   loadActivity()
@@ -146,7 +163,7 @@ onMounted(() => {
 // task done, a client suspended), so coming back to them reads the lists again
 // instead of showing what was true when the console opened.
 watch(activeSection, (section) => {
-  if (section !== 'espacio' && section !== 'clientes') return
+  if (isSales.value || (section !== 'espacio' && section !== 'clientes')) return
   loadClientes()
   loadMisTareas()
   loadActivity()
@@ -309,7 +326,7 @@ const deskObjects = computed<Partial<Record<DeskObjectId, DeskObjectDef>>>(() =>
       body: misTareas.value.length
         ? `<span class="label suave">${dk('cuaderno.label')}</span><h3>${dk('cuaderno.open', { n: misTareasAbiertas.value })}</h3><div class="dk-lista">${misTareas.value
             .slice(0, 5)
-            .map((task) => `<div><div><b>${task.title}</b></div></div>`)
+            .map((task) => `<div><div><b>${escDesk(task.title)}</b></div></div>`)
             .join('')}</div>`
         : `<span class="label suave">${dk('cuaderno.label')}</span><h3>${dk('cuaderno.none')}</h3>`,
       actions: [],
@@ -489,8 +506,15 @@ async function createCliente() {
 
 <template>
   <div class="admin-console">
+    <VentasConsole
+      v-if="salesSection"
+      :team-role="teamRole"
+      :section="salesSection"
+      @navigate="activeSection = $event"
+    />
+
     <section
-      v-if="activeSection === 'espacio'"
+      v-else-if="activeSection === 'espacio'"
       class="seccion seccion--ancha"
     >
       <PageHeader

@@ -12,11 +12,15 @@ import { BRIEF_STEP_FIELDS, BRIEF_STEP_ORDER } from '../../app/config/briefField
  * own save) and `POST /api/clientes` (an admin filling it in on a client's
  * behalf at creation time) so both validate against the exact same shape.
  */
-export function buildBriefAnswersSchema() {
+export function buildBriefAnswersSchema(caps?: { text: number; options: number }) {
+  // `caps` bounds what an anonymous visitor can store (the public brief); the
+  // signed-in routes keep the catalog's own leniency.
+  const text = caps ? z.string().max(caps.text) : z.string()
+  const many = caps ? z.array(z.string().max(200)).max(caps.options) : z.array(z.string())
   const shape: Record<string, z.ZodTypeAny> = {}
   for (const stepId of BRIEF_STEP_ORDER) {
     for (const field of BRIEF_STEP_FIELDS[stepId]) {
-      shape[field.id] = field.type === 'pills-multi' ? z.array(z.string()) : z.string()
+      shape[field.id] = field.type === 'pills-multi' ? many : text
     }
   }
   return z.object(shape).partial()
