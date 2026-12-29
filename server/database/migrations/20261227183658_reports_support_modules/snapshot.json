@@ -3,68 +3,44 @@
   "version": "10",
   "dialect": "postgres",
   "id": "8066aaaa-d18a-4ae7-9149-12c83c4e8ab6",
-  "prevIds": [
-    "4bcd9be3-f687-4671-8e1a-f85b51af84db"
-  ],
+  "prevIds": ["4bcd9be3-f687-4671-8e1a-f85b51af84db"],
   "footprints": [
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "public",
-        "module_kind"
-      ],
+      "statementTarget": ["enum", "public", "module_kind"],
       "writes": [
         "s|enum|public.module_kind",
         "n|enum|public.module_kind",
         "e|enum|public.module_kind",
         "n|type|public.module_kind"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "public",
-        "support_author"
-      ],
+      "statementTarget": ["enum", "public", "support_author"],
       "writes": [
         "s|enum|public.support_author",
         "n|enum|public.support_author",
         "e|enum|public.support_author",
         "n|type|public.support_author"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "public",
-        "support_kind"
-      ],
+      "statementTarget": ["enum", "public", "support_kind"],
       "writes": [
         "s|enum|public.support_kind",
         "n|enum|public.support_kind",
         "e|enum|public.support_kind",
         "n|type|public.support_kind"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "client_kpis"
-      ],
+      "statementTarget": ["table", "public", "client_kpis"],
       "writes": [
         "s|tbl|public.client_kpis",
         "n|tbl|public.client_kpis",
@@ -73,17 +49,11 @@
         "n|type|public.client_kpis",
         "n|rel|public.client_kpis_pkey"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "client_recommendations"
-      ],
+      "statementTarget": ["table", "public", "client_recommendations"],
       "writes": [
         "s|tbl|public.client_recommendations",
         "n|tbl|public.client_recommendations",
@@ -92,17 +62,11 @@
         "n|type|public.client_recommendations",
         "n|rel|public.client_recommendations_pkey"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "client_weekly_series"
-      ],
+      "statementTarget": ["table", "public", "client_weekly_series"],
       "writes": [
         "s|tbl|public.client_weekly_series",
         "n|tbl|public.client_weekly_series",
@@ -111,17 +75,11 @@
         "n|type|public.client_weekly_series",
         "n|rel|public.client_weekly_series_pkey"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "module_items"
-      ],
+      "statementTarget": ["table", "public", "module_items"],
       "writes": [
         "s|tbl|public.module_items",
         "n|tbl|public.module_items",
@@ -130,18 +88,11 @@
         "n|type|public.module_items",
         "n|rel|public.module_items_pkey"
       ],
-      "reads": [
-        "n|sch|public",
-        "n|enum|public.module_kind"
-      ]
+      "reads": ["n|sch|public", "n|enum|public.module_kind"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "support_messages"
-      ],
+      "statementTarget": ["table", "public", "support_messages"],
       "writes": [
         "s|tbl|public.support_messages",
         "n|tbl|public.support_messages",
@@ -150,19 +101,11 @@
         "n|type|public.support_messages",
         "n|rel|public.support_messages_pkey"
       ],
-      "reads": [
-        "n|sch|public",
-        "n|enum|public.support_author",
-        "n|enum|public.support_kind"
-      ]
+      "reads": ["n|sch|public", "n|enum|public.support_author", "n|enum|public.support_kind"]
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "client_kpis"
-      ],
+      "statementTarget": ["table", "public", "client_kpis"],
       "writes": [
         "s|fk|public.client_kpis.client_kpis_cliente_id_clientes_id_fkey",
         "n|fk|public.client_kpis.client_kpis_cliente_id_clientes_id_fkey",
@@ -181,11 +124,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "client_recommendations"
-      ],
+      "statementTarget": ["table", "public", "client_recommendations"],
       "writes": [
         "s|fk|public.client_recommendations.client_recommendations_cliente_id_clientes_id_fkey",
         "n|fk|public.client_recommendations.client_recommendations_cliente_id_clientes_id_fkey",
@@ -204,11 +143,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "client_weekly_series"
-      ],
+      "statementTarget": ["table", "public", "client_weekly_series"],
       "writes": [
         "s|fk|public.client_weekly_series.client_weekly_series_cliente_id_clientes_id_fkey",
         "n|fk|public.client_weekly_series.client_weekly_series_cliente_id_clientes_id_fkey",
@@ -227,11 +162,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "module_items"
-      ],
+      "statementTarget": ["table", "public", "module_items"],
       "writes": [
         "s|fk|public.module_items.module_items_cliente_id_clientes_id_fkey",
         "n|fk|public.module_items.module_items_cliente_id_clientes_id_fkey",
@@ -250,11 +181,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "support_messages"
-      ],
+      "statementTarget": ["table", "public", "support_messages"],
       "writes": [
         "s|fk|public.support_messages.support_messages_cliente_id_clientes_id_fkey",
         "n|fk|public.support_messages.support_messages_cliente_id_clientes_id_fkey",
@@ -273,11 +200,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "support_messages"
-      ],
+      "statementTarget": ["table", "public", "support_messages"],
       "writes": [
         "s|fk|public.support_messages.support_messages_author_id_profiles_id_fkey",
         "n|fk|public.support_messages.support_messages_author_id_profiles_id_fkey",
@@ -346,11 +269,7 @@
       "row": {
         "schema": "public",
         "name": "module_kind",
-        "values": [
-          "flujos",
-          "pruebas",
-          "documentacion"
-        ],
+        "values": ["flujos", "pruebas", "documentacion"],
         "entityType": "enums"
       }
     },
@@ -359,10 +278,7 @@
       "row": {
         "schema": "public",
         "name": "support_author",
-        "values": [
-          "cliente",
-          "equipo"
-        ],
+        "values": ["cliente", "equipo"],
         "entityType": "enums"
       }
     },
@@ -371,11 +287,7 @@
       "row": {
         "schema": "public",
         "name": "support_kind",
-        "values": [
-          "duda",
-          "cambio",
-          "acuerdo"
-        ],
+        "values": ["duda", "cambio", "acuerdo"],
         "entityType": "enums"
       }
     },
@@ -898,14 +810,10 @@
         "table": "client_kpis",
         "name": "client_kpis_cliente_id_clientes_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "cliente_id"
-        ],
+        "columns": ["cliente_id"],
         "schemaTo": "public",
         "tableTo": "clientes",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -918,14 +826,10 @@
         "table": "client_recommendations",
         "name": "client_recommendations_cliente_id_clientes_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "cliente_id"
-        ],
+        "columns": ["cliente_id"],
         "schemaTo": "public",
         "tableTo": "clientes",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -938,14 +842,10 @@
         "table": "client_weekly_series",
         "name": "client_weekly_series_cliente_id_clientes_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "cliente_id"
-        ],
+        "columns": ["cliente_id"],
         "schemaTo": "public",
         "tableTo": "clientes",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -958,14 +858,10 @@
         "table": "module_items",
         "name": "module_items_cliente_id_clientes_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "cliente_id"
-        ],
+        "columns": ["cliente_id"],
         "schemaTo": "public",
         "tableTo": "clientes",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -978,14 +874,10 @@
         "table": "support_messages",
         "name": "support_messages_cliente_id_clientes_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "cliente_id"
-        ],
+        "columns": ["cliente_id"],
         "schemaTo": "public",
         "tableTo": "clientes",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -998,14 +890,10 @@
         "table": "support_messages",
         "name": "support_messages_author_id_profiles_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "author_id"
-        ],
+        "columns": ["author_id"],
         "schemaTo": "public",
         "tableTo": "profiles",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "SET NULL",
         "entityType": "fks"
@@ -1017,9 +905,7 @@
         "schema": "public",
         "table": "client_kpis",
         "name": "client_kpis_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -1030,9 +916,7 @@
         "schema": "public",
         "table": "client_recommendations",
         "name": "client_recommendations_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -1043,9 +927,7 @@
         "schema": "public",
         "table": "client_weekly_series",
         "name": "client_weekly_series_pkey",
-        "columns": [
-          "cliente_id"
-        ],
+        "columns": ["cliente_id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -1056,9 +938,7 @@
         "schema": "public",
         "table": "module_items",
         "name": "module_items_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -1069,9 +949,7 @@
         "schema": "public",
         "table": "support_messages",
         "name": "support_messages_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
