@@ -21,6 +21,13 @@
     "db:studio": "drizzle-kit studio"
   },
   "dependencies": {
+    "@fontsource-variable/caveat": "^6.0.1",
+    "@fontsource-variable/inter": "^6.0.1",
+    "@fontsource-variable/syne": "^6.0.0",
+    "@fontsource/anton": "^6.0.1",
+    "@fontsource/ibm-plex-mono": "^6.0.1",
+    "@fontsource/instrument-serif": "^6.0.0",
+    "@fontsource/permanent-marker": "^6.0.0",
     "@nuxtjs/supabase": "^2.1.0",
     "@pinia/nuxt": "^0.11.3",
     "@supabase/supabase-js": "2.119.2",
