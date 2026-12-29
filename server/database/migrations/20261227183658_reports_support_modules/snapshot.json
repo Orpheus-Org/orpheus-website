@@ -1,0 +1,1080 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "8066aaaa-d18a-4ae7-9149-12c83c4e8ab6",
+  "prevIds": [
+    "4bcd9be3-f687-4671-8e1a-f85b51af84db"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "module_kind"
+      ],
+      "writes": [
+        "s|enum|public.module_kind",
+        "n|enum|public.module_kind",
+        "e|enum|public.module_kind",
+        "n|type|public.module_kind"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "support_author"
+      ],
+      "writes": [
+        "s|enum|public.support_author",
+        "n|enum|public.support_author",
+        "e|enum|public.support_author",
+        "n|type|public.support_author"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "support_kind"
+      ],
+      "writes": [
+        "s|enum|public.support_kind",
+        "n|enum|public.support_kind",
+        "e|enum|public.support_kind",
+        "n|type|public.support_kind"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "client_kpis"
+      ],
+      "writes": [
+        "s|tbl|public.client_kpis",
+        "n|tbl|public.client_kpis",
+        "e|tbl|public.client_kpis",
+        "n|rel|public.client_kpis",
+        "n|type|public.client_kpis",
+        "n|rel|public.client_kpis_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "client_recommendations"
+      ],
+      "writes": [
+        "s|tbl|public.client_recommendations",
+        "n|tbl|public.client_recommendations",
+        "e|tbl|public.client_recommendations",
+        "n|rel|public.client_recommendations",
+        "n|type|public.client_recommendations",
+        "n|rel|public.client_recommendations_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "client_weekly_series"
+      ],
+      "writes": [
+        "s|tbl|public.client_weekly_series",
+        "n|tbl|public.client_weekly_series",
+        "e|tbl|public.client_weekly_series",
+        "n|rel|public.client_weekly_series",
+        "n|type|public.client_weekly_series",
+        "n|rel|public.client_weekly_series_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "module_items"
+      ],
+      "writes": [
+        "s|tbl|public.module_items",
+        "n|tbl|public.module_items",
+        "e|tbl|public.module_items",
+        "n|rel|public.module_items",
+        "n|type|public.module_items",
+        "n|rel|public.module_items_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.module_kind"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "support_messages"
+      ],
+      "writes": [
+        "s|tbl|public.support_messages",
+        "n|tbl|public.support_messages",
+        "e|tbl|public.support_messages",
+        "n|rel|public.support_messages",
+        "n|type|public.support_messages",
+        "n|rel|public.support_messages_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.support_author",
+        "n|enum|public.support_kind"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "client_kpis"
+      ],
+      "writes": [
+        "s|fk|public.client_kpis.client_kpis_cliente_id_clientes_id_fkey",
+        "n|fk|public.client_kpis.client_kpis_cliente_id_clientes_id_fkey",
+        "e|fk|public.client_kpis.client_kpis_cliente_id_clientes_id_fkey",
+        "n|con|public.client_kpis.client_kpis_cliente_id_clientes_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.client_kpis",
+        "n|sch|public",
+        "n|tbl|public.clientes",
+        "n|sch|public",
+        "n|col|public.client_kpis.cliente_id",
+        "n|col|public.clientes.id",
+        "e|uniqueness|public.clientes.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "client_recommendations"
+      ],
+      "writes": [
+        "s|fk|public.client_recommendations.client_recommendations_cliente_id_clientes_id_fkey",
+        "n|fk|public.client_recommendations.client_recommendations_cliente_id_clientes_id_fkey",
+        "e|fk|public.client_recommendations.client_recommendations_cliente_id_clientes_id_fkey",
+        "n|con|public.client_recommendations.client_recommendations_cliente_id_clientes_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.client_recommendations",
+        "n|sch|public",
+        "n|tbl|public.clientes",
+        "n|sch|public",
+        "n|col|public.client_recommendations.cliente_id",
+        "n|col|public.clientes.id",
+        "e|uniqueness|public.clientes.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "client_weekly_series"
+      ],
+      "writes": [
+        "s|fk|public.client_weekly_series.client_weekly_series_cliente_id_clientes_id_fkey",
+        "n|fk|public.client_weekly_series.client_weekly_series_cliente_id_clientes_id_fkey",
+        "e|fk|public.client_weekly_series.client_weekly_series_cliente_id_clientes_id_fkey",
+        "n|con|public.client_weekly_series.client_weekly_series_cliente_id_clientes_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.client_weekly_series",
+        "n|sch|public",
+        "n|tbl|public.clientes",
+        "n|sch|public",
+        "n|col|public.client_weekly_series.cliente_id",
+        "n|col|public.clientes.id",
+        "e|uniqueness|public.clientes.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "module_items"
+      ],
+      "writes": [
+        "s|fk|public.module_items.module_items_cliente_id_clientes_id_fkey",
+        "n|fk|public.module_items.module_items_cliente_id_clientes_id_fkey",
+        "e|fk|public.module_items.module_items_cliente_id_clientes_id_fkey",
+        "n|con|public.module_items.module_items_cliente_id_clientes_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.module_items",
+        "n|sch|public",
+        "n|tbl|public.clientes",
+        "n|sch|public",
+        "n|col|public.module_items.cliente_id",
+        "n|col|public.clientes.id",
+        "e|uniqueness|public.clientes.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "support_messages"
+      ],
+      "writes": [
+        "s|fk|public.support_messages.support_messages_cliente_id_clientes_id_fkey",
+        "n|fk|public.support_messages.support_messages_cliente_id_clientes_id_fkey",
+        "e|fk|public.support_messages.support_messages_cliente_id_clientes_id_fkey",
+        "n|con|public.support_messages.support_messages_cliente_id_clientes_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.support_messages",
+        "n|sch|public",
+        "n|tbl|public.clientes",
+        "n|sch|public",
+        "n|col|public.support_messages.cliente_id",
+        "n|col|public.clientes.id",
+        "e|uniqueness|public.clientes.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "support_messages"
+      ],
+      "writes": [
+        "s|fk|public.support_messages.support_messages_author_id_profiles_id_fkey",
+        "n|fk|public.support_messages.support_messages_author_id_profiles_id_fkey",
+        "e|fk|public.support_messages.support_messages_author_id_profiles_id_fkey",
+        "n|con|public.support_messages.support_messages_author_id_profiles_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.support_messages",
+        "n|sch|public",
+        "n|tbl|public.profiles",
+        "n|sch|public",
+        "n|col|public.support_messages.author_id",
+        "n|col|public.profiles.id",
+        "e|uniqueness|public.profiles.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "client_kpis",
+        "isRlsEnabled": true,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "client_recommendations",
+        "isRlsEnabled": true,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "client_weekly_series",
+        "isRlsEnabled": true,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "module_items",
+        "isRlsEnabled": true,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "support_messages",
+        "isRlsEnabled": true,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "module_kind",
+        "values": [
+          "flujos",
+          "pruebas",
+          "documentacion"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "support_author",
+        "values": [
+          "cliente",
+          "equipo"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "support_kind",
+        "values": [
+          "duda",
+          "cambio",
+          "acuerdo"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "client_kpis",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "client_kpis",
+        "name": "cliente_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "client_kpis",
+        "name": "nombre",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "client_kpis",
+        "name": "valor",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "client_kpis",
+        "name": "delta",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "client_kpis",
+        "name": "serie",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'[]'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "client_kpis",
+        "name": "orden",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "client_kpis",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "client_recommendations",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "client_recommendations",
+        "name": "cliente_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "client_recommendations",
+        "name": "body",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "client_recommendations",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "client_weekly_series",
+        "name": "cliente_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "client_weekly_series",
+        "name": "titulo",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "client_weekly_series",
+        "name": "unidad",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "''",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "client_weekly_series",
+        "name": "datos",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'[]'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "client_weekly_series",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "module_items",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "module_items",
+        "name": "cliente_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "module_items",
+        "name": "modulo",
+        "type": "module_kind",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "module_items",
+        "name": "title",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "module_items",
+        "name": "estado",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "module_items",
+        "name": "payload",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "module_items",
+        "name": "orden",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "module_items",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "support_messages",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "support_messages",
+        "name": "cliente_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "support_messages",
+        "name": "author",
+        "type": "support_author",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "support_messages",
+        "name": "author_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "support_messages",
+        "name": "kind",
+        "type": "support_kind",
+        "typeSchema": "public",
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "support_messages",
+        "name": "body",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "support_messages",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "client_kpis",
+        "name": "client_kpis_cliente_id_clientes_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "cliente_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "clientes",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "client_recommendations",
+        "name": "client_recommendations_cliente_id_clientes_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "cliente_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "clientes",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "client_weekly_series",
+        "name": "client_weekly_series_cliente_id_clientes_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "cliente_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "clientes",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "module_items",
+        "name": "module_items_cliente_id_clientes_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "cliente_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "clientes",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "support_messages",
+        "name": "support_messages_cliente_id_clientes_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "cliente_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "clientes",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "support_messages",
+        "name": "support_messages_author_id_profiles_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "author_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "profiles",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "client_kpis",
+        "name": "client_kpis_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "client_recommendations",
+        "name": "client_recommendations_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "client_weekly_series",
+        "name": "client_weekly_series_pkey",
+        "columns": [
+          "cliente_id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "module_items",
+        "name": "module_items_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "support_messages",
+        "name": "support_messages_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    }
+  ]
+}

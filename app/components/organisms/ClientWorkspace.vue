@@ -105,7 +105,13 @@ import {
   type DeskObjectId,
 } from '~/composables/useEscritorio'
 import { serviceLineByNumber, serviceLines } from '~/config/brand'
-import { PROJECT_MANAGER_ROLES, type TeamRole } from '~/config/workspaceNav'
+import {
+  type ClientReport,
+  MODULE_KINDS,
+  type ModuleKind,
+  type SupportMessage,
+} from '~/config/clientModules'
+import { CLIENT_RESULTS_ROLES, PROJECT_MANAGER_ROLES, type TeamRole } from '~/config/workspaceNav'
 import { TERMINOS_VERSION } from '~/config/terminos'
 import {
   ACCOUNT_EVENTS,
@@ -126,7 +132,18 @@ import {
 const supabase = useSupabaseClient()
 const { t } = useLocale()
 
-type Tab = 'inicio' | 'progreso' | 'entregables' | 'solicitudes' | 'brief' | 'facturacion'
+type Tab =
+  | 'inicio'
+  | 'progreso'
+  | 'entregables'
+  | 'solicitudes'
+  | 'reportes'
+  | 'soporte'
+  | 'brief'
+  | 'facturacion'
+  | ModuleKind
+/** Sections that are one self-loading component each. */
+const MODULE_TABS: readonly string[] = MODULE_KINDS
 /** Section ids from before the redesign — bookmarks, desk links and old code paths. */
 const TAB_ALIAS: Record<string, Tab> = {
   tareas: 'solicitudes',
@@ -148,7 +165,20 @@ const canEditRoute = computed(() => {
   return !!teamRole && PROJECT_MANAGER_ROLES.includes(teamRole)
 })
 
+/** Team roles that keep a client's results up to date and answer in Soporte. */
+const canEditResults = computed(() => {
+  const teamRole = meResponse.value?.data?.teamRole
+  return !!teamRole && CLIENT_RESULTS_ROLES.includes(teamRole)
+})
+/** Who is writing in Soporte: the client, a team member who may answer, or nobody. */
+const supportSide = computed(() =>
+  isEquipo.value ? (canEditResults.value ? 'equipo' : null) : 'cliente'
+)
+
 const loading = ref(false)
+/** Only what the desk on Inicio shows of them; their sections load themselves. */
+const report = ref<ClientReport | null>(null)
+const supportMessages = ref<SupportMessage[]>([])
 const tasks = ref<Task[]>([])
 const documents = ref<DocumentRow[]>([])
 const approvals = ref<Approval[]>([])
@@ -204,6 +234,14 @@ async function loadTab(tab: string) {
         await $fetch<{ data: Invoice[] }>(withCliente('/api/billing/invoices'))
       ).data
     if (target !== 'facturacion') await loadWorkspace()
+    if (target === 'inicio') {
+      const [r, s] = await Promise.all([
+        $fetch<{ data: ClientReport }>(withCliente('/api/reports')),
+        $fetch<{ data: SupportMessage[] }>(withCliente('/api/support')),
+      ])
+      report.value = r.data
+      supportMessages.value = s.data
+    }
     await loadStanding()
   } finally {
     loading.value = false
@@ -744,7 +782,7 @@ const deskDatos = computed<DeskDatos>(() => ({
   cuadernoLabel: t('workspace.client.cuadernoLabel') as string,
   carpeta: pendingDocs.value.length,
   carpetaLabel: t('workspace.client.carpetaLabel') as string,
-  telefono: nextInvoice.value ? '!' : '',
+  telefono: supportMessages.value.filter((m) => m.author === 'equipo').length || '',
   tazaLabel: t('workspace.client.tazaLabel') as string,
   camara: t('workspace.client.camara') as string,
 }))
@@ -809,18 +847,30 @@ const deskObjects = computed<Partial<Record<DeskObjectId, DeskObjectDef>>>(() =>
     telefono: {
       n: 5,
       nombre: dk('telefono.nombre'),
-      body: nextInvoice.value
-        ? `<span class="label suave">${dk('telefono.labelPending')}</span><h3>${nextInvoice.value.concept}</h3>`
-        : `<span class="label suave">${dk('telefono.labelDefault')}</span><h3>${dk('telefono.noPending')}</h3>`,
-      actions: [{ label: dk('telefono.action'), target: 'facturacion', primary: true }],
+      body: `<span class="label suave">${dk('telefono.label')}</span><h3>${dk('telefono.title')}</h3><div class="dk-lista">${
+        supportMessages.value
+          .slice(-3)
+          .map(
+            (m) =>
+              `<div><div><b>${escDesk(m.body)}</b><small>${escDesk(m.authorName)}</small></div></div>`
+          )
+          .join('') || `<p class="suave">${dk('telefono.none')}</p>`
+      }</div>`,
+      actions: [{ label: dk('telefono.action'), target: 'soporte', primary: true }],
     },
     camara: {
       n: 2,
       nombre: dk('camara.nombre'),
-      body: deliverables.value.length
-        ? `<span class="label suave">${dk('camara.label')}</span><h3>${dk('camara.count', { n: deliverables.value.length })}</h3>`
-        : `<span class="label suave">${dk('camara.labelDefault')}</span><h3>${dk('camara.none')}</h3>`,
-      actions: [{ label: dk('camara.action'), target: 'entregables', primary: true }],
+      body: `<span class="label suave">${dk('camara.label')}</span><h3>${dk('camara.title')}</h3><div class="dk-kpis">${
+        (report.value?.kpis ?? [])
+          .slice(0, 3)
+          .map(
+            (k) =>
+              `<div><b>${escDesk(k.valor)}</b><span>${escDesk(k.nombre)}</span><small>${escDesk(k.delta ?? '')}</small></div>`
+          )
+          .join('') || `<p class="suave">${dk('camara.none')}</p>`
+      }</div>`,
+      actions: [{ label: dk('camara.action'), target: 'reportes', primary: true }],
     },
   }
 })
@@ -1665,6 +1715,47 @@ const deskObjects = computed<Partial<Record<DeskObjectId, DeskObjectDef>>>(() =>
           </button>
         </form>
       </BaseCard>
+    </section>
+
+    <section
+      v-else-if="activeTab === 'reportes'"
+      class="panel panel--ancho"
+    >
+      <PageHeader
+        :title="t('workspace.client.reportes.title') as string"
+        :description="t('workspace.client.reportes.description') as string"
+      />
+      <ClientReports
+        :cliente-id="clienteId"
+        :editable="canEditResults"
+      />
+    </section>
+
+    <section
+      v-else-if="activeTab === 'soporte'"
+      class="panel"
+    >
+      <PageHeader
+        :title="t('workspace.client.soporte.title') as string"
+        :description="t('workspace.client.soporte.description') as string"
+      />
+      <SupportThread
+        :cliente-id="clienteId"
+        :side="supportSide"
+        @sent="loadActivity"
+      />
+    </section>
+
+    <section
+      v-else-if="MODULE_TABS.includes(activeTab)"
+      class="panel panel--ancho"
+    >
+      <ClientModule
+        :key="activeTab"
+        :cliente-id="clienteId"
+        :modulo="activeTab as ModuleKind"
+        :editable="canEditRoute"
+      />
     </section>
 
     <section

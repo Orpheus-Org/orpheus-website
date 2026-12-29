@@ -45,7 +45,11 @@ export const MODULE_TEMPLATES: Record<string, readonly OptionalModule[]> = {
 /** Optional modules whose client view exists today. A module the team has turned
  * on stays out of the client's sidebar until its view ships (each one is added
  * here by the change that builds it), so a client never lands on an empty page. */
-export const SHIPPED_OPTIONAL_MODULES: readonly OptionalModule[] = []
+export const SHIPPED_OPTIONAL_MODULES: readonly OptionalModule[] = [
+  'flujos',
+  'pruebas',
+  'documentacion',
+]
 
 export interface WorkspaceNavItemDef {
   id: string
@@ -92,7 +96,10 @@ export function clientNav(modulos: readonly string[] = []): WorkspaceNav {
     ],
     groups: [
       { id: 'detalle', items: detalle },
-      { id: 'cuenta', items: [{ id: 'brief' }, { id: 'facturacion' }] },
+      {
+        id: 'cuenta',
+        items: [{ id: 'reportes' }, { id: 'soporte' }, { id: 'brief' }, { id: 'facturacion' }],
+      },
     ].filter((g) => g.items.length > 0),
   }
 }
@@ -116,6 +123,9 @@ export function teamNav(teamRole: TeamRole | null | undefined): WorkspaceNav {
 export const PROJECT_MANAGER_ROLES: readonly TeamRole[] = ['direccion', 'desarrollo']
 /** Roles that work the cross-client task board and approvals list. */
 export const TASK_BOARD_ROLES: readonly TeamRole[] = ['direccion', 'desarrollo', 'produccion']
+/** Roles that keep a client's results up to date (indicators, weekly chart,
+ * recommendations) and answer it in Soporte. */
+export const CLIENT_RESULTS_ROLES: readonly TeamRole[] = ['direccion', 'desarrollo', 'produccion']
 /** Roles that run collections and service closure (notices, cancellations,
  * offboarding, reactivating access). */
 export const BILLING_ROLES: readonly TeamRole[] = ['direccion']

@@ -149,6 +149,34 @@ departs from the list below:
 - **API**: `/api/reports`, `/api/support` (GET/POST), `/api/modules/[modulo]`.
 - **UI**: client tabs Reportes (KPI tiles + sparkline + weekly bar chart + recomendaciones), Soporte (thread), Flujos / Pruebas / Documentación técnica (gated by `modulos`). Team writes all of it from preview mode. Support messages emit `activity_log` + Make notice.
 
+**Status: built on branch `portal-pr3-reports` (stacked on PR 4, which was built first).** What
+shipped, and where it differs from the lines above:
+
+- **Schema** (one migration, `20261227183658_reports_support_modules`, additive, RLS on with no
+  policies like every other table): the four tables above plus `client_weekly_series`, one row
+  per client, for the week-by-week bar chart, which the prototype keeps apart from the
+  indicators. `support_messages` also carries what a client's message is (`duda`, `cambio`,
+  `acuerdo`); a team reply has none.
+- **API**: `/api/reports` (read) with `/api/reports/kpis`, `/api/reports/weekly` and
+  `/api/reports/recommendations` (write; each answers with the whole report);
+  `/api/support` (GET/POST); `/api/modules/[modulo]` (GET/POST) and `/api/module-items/[id]`
+  (PATCH/DELETE). A module row is validated whole for its module on every write, so the jsonb
+  payload cannot end up half-formed.
+- **Who writes**: results and Soporte replies are for Dirección, Desarrollo and Producción
+  (`CLIENT_RESULTS_ROLES`); the automation modules are for the roles that manage projects,
+  Dirección and Desarrollo. Ventas reads everything and writes nothing. A client reads only its
+  own, and a module that is not turned on for it answers 404.
+- **Notices**: a team reply records a notice to the client ("Tienes una respuesta del equipo en
+  Soporte") and shows in its activity feed; a client's message pings the team's Make scenario
+  with the client's id and company only, never the message, and does not echo in the client's
+  own feed. With `MAKE_WEBHOOK_URL` unset both are recorded and nothing is sent.
+- **Desk**: the phone now opens Soporte and the camera Reportes, as in the prototype (they
+  pointed at billing and deliverables until those sections existed).
+- **Not built**: Campañas stays out of the sidebar (no view yet). The prototype's support
+  thread has no read receipts or attachments, and neither does this one. `/preview/[id]` has no
+  `?tab=` deep link, as before.
+- Demo rows for every new section are in `server/database/seed-demo-client.sql`.
+
 ### PR 4 — Team operations: Tablero, Aprobaciones, Cobranza y cierres
 
 **Status: built on branch `portal-pr4-team-ops` (stacked on PR 2). No schema change.** What

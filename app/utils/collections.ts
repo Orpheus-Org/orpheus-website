@@ -157,6 +157,8 @@ export const ACCOUNT_EVENTS = {
   'service.reactivated': { key: 'serviceReactivated', line: 'ia' },
   'offboarding.delivered': { key: 'offboardingDelivered', line: 'ia' },
   'change.requested': { key: 'changeRequested', line: 'contenido' },
+  // Not about the account, but it reads the same way in a feed: one fixed line.
+  'support.message': { key: 'supportMessage', line: 'desarrollo' },
 } as const
 export type AccountEventType = keyof typeof ACCOUNT_EVENTS
 

@@ -432,3 +432,95 @@ export const projectMilestones = pgTable.withRLS('project_milestones', {
   fecha: date('fecha'),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
 })
+
+// =============================================================================
+// Results, support and the automation modules (plan block 3)
+// =============================================================================
+
+/**
+ * One indicator on a client's Reportes page — the mock's `c.kpis[]`. `valor` and
+ * `delta` are shown as written ("18.4k", "+22%"): what an indicator measures
+ * differs per client, so nothing here is computed. `serie` is the trend drawn
+ * under it, oldest first.
+ */
+export const clientKpis = pgTable.withRLS('client_kpis', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  clienteId: uuid('cliente_id')
+    .notNull()
+    .references(() => clientes.id, { onDelete: 'cascade' }),
+  nombre: text('nombre').notNull(),
+  valor: text('valor').notNull(),
+  delta: text('delta'),
+  serie: jsonb('serie').$type<number[]>().notNull().default([]),
+  orden: integer('orden').notNull().default(0),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+})
+
+/** The week-by-week chart on Reportes — the mock's `c.semanas`. One per client. */
+export const clientWeeklySeries = pgTable.withRLS('client_weekly_series', {
+  clienteId: uuid('cliente_id')
+    .primaryKey()
+    .references(() => clientes.id, { onDelete: 'cascade' }),
+  titulo: text('titulo').notNull(),
+  /** What a bar counts, for its tooltip ("mensajes"). */
+  unidad: text('unidad').notNull().default(''),
+  datos: jsonb('datos').$type<{ etiqueta: string; valor: number }[]>().notNull().default([]),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+})
+
+/** A recommendation the team leaves on Reportes — the mock's `c.recomendaciones[]`. */
+export const clientRecommendations = pgTable.withRLS('client_recommendations', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  clienteId: uuid('cliente_id')
+    .notNull()
+    .references(() => clientes.id, { onDelete: 'cascade' }),
+  body: text('body').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+})
+
+export const supportAuthor = pgEnum('support_author', ['cliente', 'equipo'])
+/** What a client says its message is — the mock's `.tipos` buttons. */
+export const supportKind = pgEnum('support_kind', ['duda', 'cambio', 'acuerdo'])
+
+/**
+ * One message of a client's Soporte thread — the mock's `c.mensajes[]`. One
+ * thread per client. `authorId` is kept when the account is deleted (set null)
+ * so the thread stays whole; `author` says which side wrote it either way.
+ */
+export const supportMessages = pgTable.withRLS('support_messages', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  clienteId: uuid('cliente_id')
+    .notNull()
+    .references(() => clientes.id, { onDelete: 'cascade' }),
+  author: supportAuthor('author').notNull(),
+  authorId: uuid('author_id').references(() => profiles.id, { onDelete: 'set null' }),
+  /** Only on a client's message. */
+  kind: supportKind('kind'),
+  body: text('body').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+})
+
+export const moduleKind = pgEnum('module_kind', ['flujos', 'pruebas', 'documentacion'])
+
+/**
+ * A row of one of the automation modules a client can have turned on
+ * (`clientes.modulos`) — one table, three lists:
+ * - `flujos`: an automation. `estado` activo | prueba | borrador;
+ *   `payload` `{ ejec, pasos[] }` (how often it ran, its steps in order).
+ * - `pruebas`: a test case. `estado` pasa | falla | pendiente;
+ *   `payload` `{ flujo }` (the automation it tests).
+ * - `documentacion`: a technical note. `payload` `{ desc }`; no `estado`.
+ * The API validates `estado` and `payload` per module (server/utils/modules.ts).
+ */
+export const moduleItems = pgTable.withRLS('module_items', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  clienteId: uuid('cliente_id')
+    .notNull()
+    .references(() => clientes.id, { onDelete: 'cascade' }),
+  modulo: moduleKind('modulo').notNull(),
+  title: text('title').notNull(),
+  estado: text('estado'),
+  payload: jsonb('payload').$type<Record<string, unknown>>().notNull().default({}),
+  orden: integer('orden').notNull().default(0),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+})
