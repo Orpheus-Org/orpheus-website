@@ -11,6 +11,8 @@ const bodySchema = z.object({
   owner: z.enum(taskOwner.enumValues),
   title: z.string().min(1),
   detail: z.string().optional(),
+  /** Why the team is asking — shown to the client as "Para qué". */
+  reason: z.string().trim().max(400).optional(),
   points: z.number().int().nonnegative().optional(),
   dueDate: z.coerce.date().optional(),
   linea: z.number().int().optional(),

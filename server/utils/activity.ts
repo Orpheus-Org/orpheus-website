@@ -18,6 +18,9 @@ export type ActivityEvent =
       eventType: 'approval.resolved'
       payload: { title: string; status: 'approved' | 'changes_requested' }
     }
+  /** The project reached a station of its route — always for the client to see. */
+  | { eventType: 'phase.reached'; payload: { nombre: string } }
+  | { eventType: 'milestone.completed'; payload: { nombre: string } }
 
 export async function logActivity(
   db: ReturnType<typeof useDatabase>,
@@ -31,6 +34,8 @@ export async function logActivity(
  * (rows written before the flag existed are treated as team-only). */
 export function isClientVisibleEvent(row: { eventType: string; payload: unknown }): boolean {
   if (row.eventType === 'approval.resolved') return true
+  // The route is the client's own project map; its events are for the client.
+  if (row.eventType === 'phase.reached' || row.eventType === 'milestone.completed') return true
   const payload = row.payload as { visibleToClient?: unknown } | null
   return payload?.visibleToClient === true
 }

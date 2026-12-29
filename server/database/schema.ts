@@ -16,6 +16,7 @@ import { sql } from 'drizzle-orm'
 import {
   boolean,
   check,
+  date,
   integer,
   jsonb,
   pgEnum,
@@ -27,6 +28,7 @@ import {
 } from 'drizzle-orm/pg-core'
 
 import { TEAM_ROLES } from '../../app/config/workspaceNav'
+import { PHASE_STATES } from '../../app/utils/projectRoute'
 
 /**
  * Supabase Auth owns `auth.users` (email, hashed password, invite/confirmation
@@ -186,6 +188,8 @@ export const tasks = pgTable.withRLS('tasks', {
   owner: taskOwner('owner').notNull(),
   title: text('title').notNull(),
   detail: text('detail'),
+  /** Why the team is asking — the "Para qué" line under a request (mock's `porque`). */
+  reason: text('reason'),
   points: integer('points').notNull().default(0),
   dueDate: timestamp('due_date', { withTimezone: true }),
   linea: integer('linea'),
@@ -212,6 +216,9 @@ export const approvals = pgTable.withRLS('approvals', {
   title: text('title').notNull(),
   detail: text('detail'),
   taskId: uuid('task_id').references(() => tasks.id, { onDelete: 'set null' }),
+  /** The deliverable this approval is about, when it is about one. Older rows have
+   * none and are matched to a file by `title` instead. */
+  documentId: uuid('document_id').references(() => documents.id, { onDelete: 'set null' }),
   status: approvalStatus('status').notNull().default('pending'),
   comment: text('comment'),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
@@ -386,4 +393,42 @@ export const stripeEvents = pgTable.withRLS('stripe_events', {
   id: text('id').primaryKey(),
   type: text('type').notNull(),
   processedAt: timestamp('processed_at', { withTimezone: true }).defaultNow().notNull(),
+})
+
+// =============================================================================
+// Project route — phases and milestones (plan block 2)
+// =============================================================================
+
+export const phaseState = pgEnum('phase_state', PHASE_STATES)
+
+/**
+ * One station on a client's project route — the mock's `c.fases[]`. `orden` is
+ * the position on the line. `estado` is kept consistent by the API
+ * (server/utils/phases.ts): finished phases first, then at most one `actual`,
+ * then the ones ahead.
+ */
+export const projectPhases = pgTable.withRLS('project_phases', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  clienteId: uuid('cliente_id')
+    .notNull()
+    .references(() => clientes.id, { onDelete: 'cascade' }),
+  nombre: text('nombre').notNull(),
+  orden: integer('orden').notNull(),
+  estado: phaseState('estado').notNull().default('prox'),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+})
+
+/** Something concrete that happens within a phase — the mock's `fase.hitos[]`.
+ * Project progress is milestones done over milestones in total. */
+export const projectMilestones = pgTable.withRLS('project_milestones', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  phaseId: uuid('phase_id')
+    .notNull()
+    .references(() => projectPhases.id, { onDelete: 'cascade' }),
+  nombre: text('nombre').notNull(),
+  orden: integer('orden').notNull(),
+  done: boolean('done').notNull().default(false),
+  /** The date the team has committed to, if any. */
+  fecha: date('fecha'),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
 })

@@ -34,6 +34,7 @@ export default defineApiHandler(async (event) => {
             owner: task.owner,
             title: '',
             detail: null,
+            reason: null,
             points: 0,
             dueDate: null,
             linea: null,

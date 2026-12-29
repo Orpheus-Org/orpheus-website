@@ -21,7 +21,11 @@
  * parent page can drive section switching; the nav list is `CLIENT_TABS` in
  * `~/config/workspaceNav`, read by the parent directly so it renders on the first SSR pass.
  */
-const props = defineProps<{ clienteId: string }>()
+const props = defineProps<{
+  clienteId: string
+  /** The client's service line (1–6) — colors its project route. */
+  linea?: number
+}>()
 
 interface Brief {
   status: 'pending' | 'submitted'
@@ -30,11 +34,13 @@ interface Me {
   userId: string
   role: 'cliente' | 'equipo'
   clienteId: string | null
+  teamRole: TeamRole | null
 }
 interface Task {
   id: string
   title: string
   detail: string | null
+  reason: string | null
   status: string
   owner: string
   dueDate: string | null
@@ -58,6 +64,7 @@ interface Approval {
   status: string
   comment: string | null
   taskId: string | null
+  documentId: string | null
   createdAt: string
 }
 interface Invoice {
@@ -83,6 +90,12 @@ type ActivityRow =
       payload: { title: string; status: 'approved' | 'changes_requested' }
       createdAt: string
     }
+  | {
+      id: string
+      eventType: 'phase.reached' | 'milestone.completed'
+      payload: { nombre: string }
+      createdAt: string
+    }
 
 import {
   DESK_COL,
@@ -91,17 +104,27 @@ import {
   type DeskObjectDef,
   type DeskObjectId,
 } from '~/composables/useEscritorio'
-import { serviceLines } from '~/config/brand'
+import { serviceLineByNumber, serviceLines } from '~/config/brand'
+import { PROJECT_MANAGER_ROLES, type TeamRole } from '~/config/workspaceNav'
+import {
+  currentPhase,
+  nextMilestone,
+  routeDate,
+  routeIsFinished,
+  type RoutePhase,
+  routeProgress,
+} from '~/utils/projectRoute'
 
 const supabase = useSupabaseClient()
 const { t } = useLocale()
 
-type Tab = 'inicio' | 'entregables' | 'solicitudes' | 'brief' | 'facturacion'
+type Tab = 'inicio' | 'progreso' | 'entregables' | 'solicitudes' | 'brief' | 'facturacion'
 /** Section ids from before the redesign — bookmarks, desk links and old code paths. */
 const TAB_ALIAS: Record<string, Tab> = {
   tareas: 'solicitudes',
   documentos: 'solicitudes',
   aprobaciones: 'solicitudes',
+  ruta: 'progreso',
 }
 const activeTab = ref<Tab>('inicio')
 
@@ -111,6 +134,11 @@ defineExpose({ activeTab, loadTab })
 
 const { data: meResponse } = await useFetch<{ data: Me }>('/api/me')
 const isEquipo = computed(() => meResponse.value?.data?.role === 'equipo')
+/** Only the team roles that manage projects build and move a client's route. */
+const canEditRoute = computed(() => {
+  const teamRole = meResponse.value?.data?.teamRole
+  return !!teamRole && PROJECT_MANAGER_ROLES.includes(teamRole)
+})
 
 const loading = ref(false)
 const tasks = ref<Task[]>([])
@@ -118,6 +146,7 @@ const documents = ref<DocumentRow[]>([])
 const approvals = ref<Approval[]>([])
 const invoices = ref<Invoice[]>([])
 const activity = ref<ActivityRow[]>([])
+const phases = ref<RoutePhase[]>([])
 const brief = ref<Brief | null>(null)
 const changeComment = ref<Record<string, string>>({})
 
@@ -128,18 +157,20 @@ function withCliente(path: string) {
 /** Every client section reads the same small set of rows, so one load serves them all —
  * switching sections never shows stale counts in the overview. */
 async function loadWorkspace() {
-  const [tk, d, a, ac, b] = await Promise.all([
+  const [tk, d, a, ac, b, ph] = await Promise.all([
     $fetch<{ data: Task[] }>(withCliente('/api/tasks')),
     $fetch<{ data: DocumentRow[] }>(withCliente('/api/documents')),
     $fetch<{ data: Approval[] }>(withCliente('/api/approvals')),
     $fetch<{ data: ActivityRow[] }>(withCliente('/api/activity/cliente')),
     $fetch<{ data: Brief }>(withCliente('/api/brief')),
+    $fetch<{ data: RoutePhase[] }>(withCliente('/api/phases')),
   ])
   tasks.value = tk.data
   documents.value = d.data
   approvals.value = a.data
   activity.value = ac.data
   brief.value = b.data
+  phases.value = ph.data
 }
 
 async function loadTab(tab: string) {
@@ -190,6 +221,8 @@ interface ClientRequest {
   kind: RequestKind
   title: string
   detail: string | null
+  /** Why the team asks for it ("Para qué"). */
+  reason?: string | null
   due: string | null
   state: RequestState
   taskId?: string
@@ -227,6 +260,7 @@ const requests = computed<ClientRequest[]>(() => {
       kind,
       title: task.title,
       detail: task.detail,
+      reason: task.reason,
       due: task.dueDate,
       state: stateOf(task.status === 'done', task.dueDate),
       taskId: kind === 'confirmar' ? task.id : undefined,
@@ -356,10 +390,18 @@ const DELIVERABLE_ORDER: DeliverableState[] = [
 function deliverableName(doc: DocumentRow): string {
   return doc.fileName ?? doc.category
 }
+/** The approval asked for a deliverable: the one linked to it, or — for approvals
+ * created before that link existed — one titled exactly like the file. */
+function approvalFor(doc: DocumentRow): Approval | null {
+  return (
+    approvals.value.find((a) => a.documentId === doc.id) ??
+    approvals.value.find((a) => !a.documentId && a.title === deliverableName(doc)) ??
+    null
+  )
+}
 function deliverableState(doc: DocumentRow): DeliverableState {
   if (doc.status === 'requested') return 'preparacion'
-  const name = deliverableName(doc)
-  const approval = approvals.value.find((a) => a.title === name)
+  const approval = approvalFor(doc)
   if (approval?.status === 'pending') return 'aprobacion'
   if (doc.status === 'changes_requested' || approval?.status === 'changes_requested')
     return 'revision'
@@ -372,7 +414,7 @@ const deliverables = computed(() =>
     .map((doc) => ({
       doc,
       state: deliverableState(doc),
-      approval: approvals.value.find((a) => a.title === deliverableName(doc)) ?? null,
+      approval: approvalFor(doc),
     }))
     .sort(
       (a, b) =>
@@ -425,6 +467,8 @@ const ACTIVITY_COLOR: Record<ActivityRow['eventType'], (row: ActivityRow) => str
     row.eventType === 'approval.resolved' && row.payload.status === 'approved'
       ? serviceLines.automatizacion
       : serviceLines.estrategia,
+  'phase.reached': () => routeColor.value,
+  'milestone.completed': () => routeColor.value,
 }
 function activityText(row: ActivityRow): string {
   // `ActivityFeed` renders with v-html, so every value coming from the database is escaped.
@@ -444,6 +488,14 @@ function activityText(row: ActivityRow): string {
           : 'workspace.client.actividad.approvalChanges',
         { title: escDesk(row.payload.title) }
       ) as string
+    case 'phase.reached':
+      return t('workspace.client.actividad.phaseReached', {
+        nombre: escDesk(row.payload.nombre),
+      }) as string
+    case 'milestone.completed':
+      return t('workspace.client.actividad.milestoneCompleted', {
+        nombre: escDesk(row.payload.nombre),
+      }) as string
   }
 }
 const activityItems = computed(() =>
@@ -458,30 +510,47 @@ const activityItems = computed(() =>
 
 // --- equipo-only: create controls, reusing the already-built equipo-only endpoints ---
 
-const newTask = reactive({ title: '', owner: 'cliente' as 'cliente' | 'equipo' })
+const newTask = reactive({ title: '', reason: '', owner: 'cliente' as 'cliente' | 'equipo' })
 async function createTask() {
   if (!newTask.title.trim()) return
   await $fetch('/api/tasks', {
     method: 'POST',
-    body: { clienteId: props.clienteId, owner: newTask.owner, title: newTask.title },
+    body: {
+      clienteId: props.clienteId,
+      owner: newTask.owner,
+      title: newTask.title,
+      reason: newTask.reason.trim() || undefined,
+    },
   })
   newTask.title = ''
+  newTask.reason = ''
   await loadWorkspace()
 }
 
-const newApproval = reactive({ title: '', detail: '' })
+const newApproval = reactive({ title: '', detail: '', documentId: '' })
+/** Files the client can open and that have no approval asked for them yet. */
+const approvableDeliverables = computed(() =>
+  deliverables.value.filter(
+    (d) => d.doc.visibleToClient && d.doc.status !== 'requested' && !d.approval
+  )
+)
 async function createApproval() {
-  if (!newApproval.title.trim()) return
+  const doc = documents.value.find((d) => d.id === newApproval.documentId)
+  // Asking approval for a file needs no title of its own: the file's name is the title.
+  const title = newApproval.title.trim() || (doc ? deliverableName(doc) : '')
+  if (!title) return
   await $fetch('/api/approvals', {
     method: 'POST',
     body: {
       clienteId: props.clienteId,
-      title: newApproval.title,
+      title,
       detail: newApproval.detail || undefined,
+      documentId: doc?.id,
     },
   })
   newApproval.title = ''
   newApproval.detail = ''
+  newApproval.documentId = ''
   await loadWorkspace()
 }
 
@@ -594,9 +663,28 @@ function invoiceVariant(status: string): 'curso' | 'rojo' | 'pend' {
 // exists, so those mock-only objects are repointed to the nearest real section) ---
 
 const doneTasks = computed(() => tasks.value.filter((t) => t.status === 'done').length)
-const projectPercent = computed(() =>
-  tasks.value.length ? Math.round((doneTasks.value / tasks.value.length) * 100) : 0
+/** Milestones done along the project route; until a route has milestones, tasks
+ * done — the measure the portal used before routes existed. */
+const projectPercent = computed(
+  () =>
+    routeProgress(phases.value) ??
+    (tasks.value.length ? Math.round((doneTasks.value / tasks.value.length) * 100) : 0)
 )
+/** The team edited the route: show it, and refresh the history, which a route
+ * change can add to ("Tu proyecto llegó a la estación …"). */
+async function onRouteChanged(next: RoutePhase[]) {
+  phases.value = next
+  activity.value = (
+    await $fetch<{ data: ActivityRow[] }>(withCliente('/api/activity/cliente'))
+  ).data
+}
+const routeColor = computed(() => serviceLines[serviceLineByNumber[props.linea ?? 3] ?? 'ia'])
+const routeCurrent = computed(() =>
+  routeIsFinished(phases.value)
+    ? (t('workspace.client.ruta.finished') as string)
+    : (currentPhase(phases.value)?.nombre ?? '')
+)
+const routeNext = computed(() => nextMilestone(phases.value))
 // Only the client's own open tasks are listed by name — team tasks reach a client session
 // only as an anonymous progress signal (see `server/api/tasks/index.get.ts`).
 const pendingTasks = computed(() => clientTasks.value.filter((task) => task.status !== 'done'))
@@ -743,7 +831,29 @@ const deskObjects = computed<Partial<Record<DeskObjectId, DeskObjectDef>>>(() =>
             color="var(--ws-lima)"
             class="barra-osc"
           />
-          <dl class="ov-dl">
+          <dl
+            v-if="phases.length"
+            class="ov-dl"
+          >
+            <div>
+              <dt>{{ t('workspace.client.ruta.currentLabel') }}</dt>
+              <dd>{{ routeCurrent }}</dd>
+            </div>
+            <div>
+              <dt>{{ t('workspace.client.ruta.nextLabel') }}</dt>
+              <dd>
+                <template v-if="routeNext">
+                  {{ routeNext.nombre
+                  }}<template v-if="routeNext.fecha"> · {{ routeDate(routeNext.fecha) }}</template>
+                </template>
+                <template v-else>{{ t('workspace.client.ruta.nextNone') }}</template>
+              </dd>
+            </div>
+          </dl>
+          <dl
+            v-else
+            class="ov-dl"
+          >
             <div>
               <dt>{{ t('workspace.client.inicio.nextLabel') }}</dt>
               <dd>
@@ -797,6 +907,10 @@ const deskObjects = computed<Partial<Record<DeskObjectId, DeskObjectDef>>>(() =>
                   <span class="k">{{ t('workspace.client.solicitudes.whatLabel') }}</span
                   >{{ req.detail }}
                 </p>
+                <p v-if="req.reason">
+                  <span class="k">{{ t('workspace.client.solicitudes.whyLabel') }}</span
+                  >{{ req.reason }}
+                </p>
               </div>
               <div class="der">
                 <StatusChip :variant="stateVariant(req.state)">{{
@@ -847,6 +961,23 @@ const deskObjects = computed<Partial<Record<DeskObjectId, DeskObjectDef>>>(() =>
           </div>
         </BaseCard>
       </div>
+
+      <BaseCard v-if="phases.length">
+        <div class="t-head">
+          <h2>{{ t('workspace.client.ruta.stationsTitle') }}</h2>
+          <button
+            type="button"
+            class="btn-link"
+            @click="loadTab('progreso')"
+          >
+            {{ t('workspace.client.ruta.seeDetail') }}
+          </button>
+        </div>
+        <RouteStations
+          :phases="phases"
+          :color="routeColor"
+        />
+      </BaseCard>
 
       <div class="grid-2">
         <BaseCard>
@@ -940,6 +1071,22 @@ const deskObjects = computed<Partial<Record<DeskObjectId, DeskObjectDef>>>(() =>
         :datos="deskDatos"
         :objects="deskObjects"
         @navigate="onDeskNavigate"
+      />
+    </section>
+
+    <!-- ============ PROGRESO DEL PROYECTO ============ -->
+    <section
+      v-else-if="activeTab === 'progreso'"
+      class="panel panel--ancho"
+    >
+      <ProjectRoute
+        :phases="phases"
+        :cliente-id="clienteId"
+        :percent="projectPercent"
+        :color="routeColor"
+        :activity-items="activityItems"
+        :editable="canEditRoute"
+        @update:phases="onRouteChanged"
       />
     </section>
 
@@ -1157,6 +1304,10 @@ const deskObjects = computed<Partial<Record<DeskObjectId, DeskObjectDef>>>(() =>
                 <span class="k">{{ t('workspace.client.solicitudes.whatLabel') }}</span
                 >{{ req.detail }}
               </p>
+              <p v-if="req.reason">
+                <span class="k">{{ t('workspace.client.solicitudes.whyLabel') }}</span
+                >{{ req.reason }}
+              </p>
             </div>
             <div class="der">
               <StatusChip :variant="stateVariant(req.state)">{{
@@ -1323,6 +1474,21 @@ const deskObjects = computed<Partial<Record<DeskObjectId, DeskObjectDef>>>(() =>
             :placeholder="t('workspace.client.aprobaciones.newDetailPlaceholder') as string"
             class="input-mini"
           />
+          <select
+            v-if="approvableDeliverables.length"
+            v-model="newApproval.documentId"
+            class="input-mini"
+            :aria-label="t('workspace.client.aprobaciones.aboutFile') as string"
+          >
+            <option value="">{{ t('workspace.client.aprobaciones.aboutNoFile') }}</option>
+            <option
+              v-for="item in approvableDeliverables"
+              :key="item.doc.id"
+              :value="item.doc.id"
+            >
+              {{ deliverableName(item.doc) }}
+            </option>
+          </select>
           <button
             type="submit"
             class="btn-mini"
@@ -1436,6 +1602,12 @@ const deskObjects = computed<Partial<Record<DeskObjectId, DeskObjectDef>>>(() =>
             v-model="newTask.title"
             type="text"
             :placeholder="t('workspace.client.tareas.newTaskPlaceholder') as string"
+            class="input-mini"
+          />
+          <input
+            v-model="newTask.reason"
+            type="text"
+            :placeholder="t('workspace.client.tareas.newReasonPlaceholder') as string"
             class="input-mini"
           />
           <select
