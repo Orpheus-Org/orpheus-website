@@ -97,12 +97,12 @@ export function clientNav(modulos: readonly string[] = []): WorkspaceNav {
   }
 }
 
-/** Team sections that exist today, per role. Sales and production get their own
- * workspaces later; until then they only have the shared desk. */
+/** Team sections that exist today, per role, in the prototype's order. Sales and
+ * production get their own workspaces later (blocks 6 and 7). */
 const TEAM_SECTIONS: Record<TeamRole, string[]> = {
-  direccion: ['espacio', 'clientes', 'modulos', 'invitar'],
-  desarrollo: ['espacio', 'clientes', 'modulos', 'invitar'],
-  produccion: ['espacio'],
+  direccion: ['espacio', 'tablero', 'clientes', 'modulos', 'aprobaciones', 'invitar', 'cobranza'],
+  desarrollo: ['espacio', 'tablero', 'clientes', 'modulos', 'aprobaciones', 'invitar'],
+  produccion: ['espacio', 'tablero', 'aprobaciones'],
   ventas: ['espacio'],
 }
 
@@ -114,5 +114,10 @@ export function teamNav(teamRole: TeamRole | null | undefined): WorkspaceNav {
 
 /** Roles that manage client projects: create clients, choose their modules. */
 export const PROJECT_MANAGER_ROLES: readonly TeamRole[] = ['direccion', 'desarrollo']
+/** Roles that work the cross-client task board and approvals list. */
+export const TASK_BOARD_ROLES: readonly TeamRole[] = ['direccion', 'desarrollo', 'produccion']
+/** Roles that run collections and service closure (notices, cancellations,
+ * offboarding, reactivating access). */
+export const BILLING_ROLES: readonly TeamRole[] = ['direccion']
 /** Roles that decide who is on the team and what each person can open. */
 export const TEAM_ADMIN_ROLES: readonly TeamRole[] = ['direccion']

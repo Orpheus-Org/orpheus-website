@@ -106,6 +106,14 @@ import {
 } from '~/composables/useEscritorio'
 import { serviceLineByNumber, serviceLines } from '~/config/brand'
 import { PROJECT_MANAGER_ROLES, type TeamRole } from '~/config/workspaceNav'
+import { TERMINOS_VERSION } from '~/config/terminos'
+import {
+  ACCOUNT_EVENTS,
+  accountEventParams,
+  type AccountEventRow,
+  type AccountStanding,
+  isAccountEvent,
+} from '~/utils/collections'
 import {
   currentPhase,
   nextMilestone,
@@ -145,7 +153,11 @@ const tasks = ref<Task[]>([])
 const documents = ref<DocumentRow[]>([])
 const approvals = ref<Approval[]>([])
 const invoices = ref<Invoice[]>([])
-const activity = ref<ActivityRow[]>([])
+/** Rows this screen has a text for, plus what happens to the client's account. */
+type FeedRow = ActivityRow | (AccountEventRow & { id: string; createdAt: string })
+const activity = ref<FeedRow[]>([])
+/** Where the account stands — drives the notice above every section. */
+const standing = ref<AccountStanding | null>(null)
 const phases = ref<RoutePhase[]>([])
 const brief = ref<Brief | null>(null)
 const changeComment = ref<Record<string, string>>({})
@@ -161,7 +173,7 @@ async function loadWorkspace() {
     $fetch<{ data: Task[] }>(withCliente('/api/tasks')),
     $fetch<{ data: DocumentRow[] }>(withCliente('/api/documents')),
     $fetch<{ data: Approval[] }>(withCliente('/api/approvals')),
-    $fetch<{ data: ActivityRow[] }>(withCliente('/api/activity/cliente')),
+    $fetch<{ data: FeedRow[] }>(withCliente('/api/activity/cliente')),
     $fetch<{ data: Brief }>(withCliente('/api/brief')),
     $fetch<{ data: RoutePhase[] }>(withCliente('/api/phases')),
   ])
@@ -171,6 +183,15 @@ async function loadWorkspace() {
   activity.value = ac.data
   brief.value = b.data
   phases.value = ph.data
+}
+
+async function loadStanding() {
+  standing.value = (
+    await $fetch<{ data: AccountStanding }>(withCliente('/api/billing/standing'))
+  ).data
+}
+async function loadActivity() {
+  activity.value = (await $fetch<{ data: FeedRow[] }>(withCliente('/api/activity/cliente'))).data
 }
 
 async function loadTab(tab: string) {
@@ -183,6 +204,7 @@ async function loadTab(tab: string) {
         await $fetch<{ data: Invoice[] }>(withCliente('/api/billing/invoices'))
       ).data
     if (target !== 'facturacion') await loadWorkspace()
+    await loadStanding()
   } finally {
     loading.value = false
   }
@@ -499,13 +521,29 @@ function activityText(row: ActivityRow): string {
   }
 }
 const activityItems = computed(() =>
-  activity.value
-    .filter((row) => row.eventType in ACTIVITY_COLOR)
-    .map((row) => ({
-      color: ACTIVITY_COLOR[row.eventType](row),
-      text: activityText(row),
-      time: timeAgo(row.createdAt),
-    }))
+  activity.value.flatMap((row) => {
+    if (isAccountEvent(row)) {
+      const def = ACCOUNT_EVENTS[row.eventType]
+      return [
+        {
+          color: serviceLines[def.line],
+          text: t(
+            `workspace.client.actividad.${def.key}`,
+            accountEventParams(row, escDesk)
+          ) as string,
+          time: timeAgo(row.createdAt),
+        },
+      ]
+    }
+    if (!(row.eventType in ACTIVITY_COLOR)) return []
+    return [
+      {
+        color: ACTIVITY_COLOR[row.eventType](row),
+        text: activityText(row),
+        time: timeAgo(row.createdAt),
+      },
+    ]
+  })
 )
 
 // --- equipo-only: create controls, reusing the already-built equipo-only endpoints ---
@@ -674,9 +712,7 @@ const projectPercent = computed(
  * change can add to ("Tu proyecto llegó a la estación …"). */
 async function onRouteChanged(next: RoutePhase[]) {
   phases.value = next
-  activity.value = (
-    await $fetch<{ data: ActivityRow[] }>(withCliente('/api/activity/cliente'))
-  ).data
+  await loadActivity()
 }
 const routeColor = computed(() => serviceLines[serviceLineByNumber[props.linea ?? 3] ?? 'ia'])
 const routeCurrent = computed(() =>
@@ -792,6 +828,10 @@ const deskObjects = computed<Partial<Record<DeskObjectId, DeskObjectDef>>>(() =>
 
 <template>
   <div class="workspace-body">
+    <AccountNotice
+      :standing="standing"
+      @pagos="loadTab('facturacion')"
+    />
     <section
       v-if="loading"
       class="estado"
@@ -1703,7 +1743,7 @@ const deskObjects = computed<Partial<Record<DeskObjectId, DeskObjectDef>>>(() =>
                     </td>
                     <td>
                       <StatusChip :variant="invoiceVariant(invoice.status)">{{
-                        invoice.status
+                        t(`workspace.client.facturacion.status.${invoice.status}`)
                       }}</StatusChip>
                     </td>
                   </tr>
@@ -1713,12 +1753,33 @@ const deskObjects = computed<Partial<Record<DeskObjectId, DeskObjectDef>>>(() =>
           </BaseCard>
         </div>
 
-        <BaseCard>
-          <div class="t-head">
-            <h2>{{ t('workspace.client.facturacion.fiscalTitle') }}</h2>
-          </div>
-          <p class="vacio">{{ t('workspace.client.facturacion.fiscalNone') }}</p>
-        </BaseCard>
+        <div class="col">
+          <BaseCard>
+            <div class="t-head">
+              <h2>{{ t('workspace.client.facturacion.fiscalTitle') }}</h2>
+            </div>
+            <p class="vacio">{{ t('workspace.client.facturacion.fiscalNone') }}</p>
+          </BaseCard>
+          <ChangeRequests
+            :cliente-id="clienteId"
+            :read-only="isEquipo"
+            @sent="loadActivity"
+          />
+          <BaseCard>
+            <div class="t-head">
+              <h2>{{ t('workspace.client.facturacion.termsTitle') }}</h2>
+            </div>
+            <p class="suave">
+              {{ t('workspace.client.facturacion.termsBody', { version: TERMINOS_VERSION }) }}
+            </p>
+            <NuxtLink
+              class="btn-mini btn-liga"
+              to="/planes#terminos"
+              target="_blank"
+              >{{ t('workspace.client.facturacion.termsLink') }}</NuxtLink
+            >
+          </BaseCard>
+        </div>
       </div>
     </section>
   </div>
@@ -1994,6 +2055,11 @@ td.dato {
   font: inherit;
   font-size: 13.5px;
   cursor: pointer;
+}
+.btn-liga {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
 }
 .btn-mini:hover {
   background: var(--ws-ink);

@@ -149,6 +149,60 @@ export const serviceLineTextRole: Record<keyof typeof serviceLines, 'base' | 'ba
   automatizacion: 'background', // on esmeralda: papel text
 } as const
 
+/**
+ * The team task board is drawn as a station departure board (portal mock, the
+ * `.fl` rules): its own dark panel with amber type, apart from the paper-and-ink
+ * workspace around it. These are that board's colors and nothing else's.
+ */
+export const departureBoard = {
+  panel: '#0B0B0A',
+  row: '#151412',
+  rowAlt: '#121110',
+  flapTop: '#222120',
+  flapBottom: '#1A1917',
+  door: '#1B1A17',
+  rule: '#3A3730',
+  text: '#F5F1E6',
+  muted: '#8D8A80',
+  amber: '#FFB000',
+  ticker: '#FF9A00',
+  tickerStrong: '#FFC04D',
+  tickerPanel: '#140F05',
+  tickerRule: '#2A2418',
+  late: '#FF4A3D',
+} as const
+
+/** A task state as lit text on the departure board (mock `FL_COLOR`). */
+export const taskStatusLight = {
+  todo: '#D9D4C7',
+  in_progress: '#FFB000',
+  in_review: '#69E7F2',
+  blocked: '#FF4A3D',
+  done: '#3DDC6F',
+  waiting_on_client: '#F4C3C2',
+} as const
+
+/** A task state as a segment of a client's status bar (mock `ESTADOS`): the
+ * service-line colors, so the bar reads like the rest of the workspace. */
+/**
+ * The notice at the top of a client's portal about its account (portal mock,
+ * `.aviso-tyc`): amber for an overdue payment; the suspended and canceled
+ * notices use Rojo señal.
+ */
+export const accountNotice = {
+  warnSurface: '#FFF6D6',
+  warnBorder: '#E9C46A',
+} as const
+
+export const taskStatusFill = {
+  todo: '#E6E6E6',
+  in_progress: serviceLines.contenido,
+  in_review: serviceLines.desarrollo,
+  blocked: serviceLines.estrategia,
+  done: serviceLines.automatizacion,
+  waiting_on_client: serviceLines.marca,
+} as const
+
 /** Service lines are numbered like metro lines across the brand (the numbered
  * bullets on tags, tasks and portal modules) — which line each number is. */
 export const serviceLineByNumber: Record<number, keyof typeof serviceLines> = {

@@ -10,7 +10,7 @@
  * pass. What a team member sees depends on their team role; the server enforces
  * the same split (`requireTeamRole`).
  */
-import { serviceLines } from '~/config/brand'
+import { brandConfig, serviceLines } from '~/config/brand'
 import { clientNav, navIds, teamNav, type TeamRole } from '~/config/workspaceNav'
 
 definePageMeta({ layout: 'portal' })
@@ -43,13 +43,24 @@ interface AdminConsoleExposed {
   activeSection: string
 }
 
+const tintaBg = brandConfig.dark.background
+const tintaBase = brandConfig.dark.base
+
 const supabase = useSupabaseClient()
 const user = useSupabaseUser()
 const route = useRoute()
 const { t } = useLocale()
 
-const { data: meResponse } = await useFetch<{ data: Me }>('/api/me')
+const { data: meResponse, error: meError } = await useFetch<{ data: Me }>('/api/me')
 const me = computed(() => meResponse.value?.data ?? null)
+
+// A client whose service was canceled more than a month ago can still sign in,
+// but the API opens nothing for it (`requireProfile`): say so, with the day
+// access closed, instead of leaving an empty page.
+const accessExpiredOn = computed(() => {
+  const body = meError.value?.data as { error?: { code?: string; message?: string } } | undefined
+  return body?.error?.code === 'ACCESS_EXPIRED' ? (body.error.message ?? '') : null
+})
 
 // A client's sidebar depends on its own row (name, modules turned on for it).
 const { data: clienteResponse } = await useFetch<{ data: Cliente }>(
@@ -85,6 +96,12 @@ function onSelect(id: string) {
 // shareable. Invalid/foreign-role tabs are ignored.
 const validTabs = computed(() => new Set(navIds(nav.value)))
 
+// The child mounts on its default section before the requested one is applied.
+// Until that has happened the URL is the source of truth and must not be
+// overwritten with the default — otherwise a deep link shows the right section
+// under the wrong address, and a reload loses it.
+const restored = ref(false)
+
 onMounted(() => {
   nextTick(() => {
     const requested = route.query.tab
@@ -94,11 +111,12 @@ onMounted(() => {
       requested !== activeId.value
     )
       onSelect(requested)
+    restored.value = true
   })
 })
 
-watch(activeId, (id) => {
-  if (!import.meta.client || !id || route.query.tab === id) return
+watch([activeId, restored], ([id]) => {
+  if (!import.meta.client || !restored.value || !id || route.query.tab === id) return
   void navigateTo({ query: { ...route.query, tab: id } }, { replace: true })
 })
 
@@ -164,4 +182,29 @@ async function onLogout() {
       :team-role="me.teamRole"
     />
   </WorkspaceShell>
+  <div
+    v-else-if="accessExpiredOn !== null"
+    class="acceso"
+  >
+    <AccesoArte />
+    <AccessExpired
+      :day="accessExpiredOn"
+      @logout="onLogout"
+    />
+  </div>
 </template>
+
+<style scoped>
+.acceso {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  background: v-bind('tintaBg');
+  color: v-bind('tintaBase');
+}
+@media (max-width: 820px) {
+  .acceso {
+    grid-template-columns: 1fr;
+  }
+}
+</style>

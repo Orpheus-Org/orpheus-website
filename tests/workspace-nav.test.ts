@@ -30,14 +30,24 @@ describe('clientNav', () => {
 })
 
 describe('teamNav', () => {
-  it('gives project managers clients, modules and invitations', () => {
-    for (const role of ['direccion', 'desarrollo'] as const)
-      expect(navIds(teamNav(role))).toEqual(['espacio', 'clientes', 'modulos', 'invitar'])
+  it('gives project managers the board, clients, modules, approvals and invitations', () => {
+    const managing = ['espacio', 'tablero', 'clientes', 'modulos', 'aprobaciones', 'invitar']
+    expect(navIds(teamNav('desarrollo'))).toEqual(managing)
+    expect(navIds(teamNav('direccion')).slice(0, managing.length)).toEqual(managing)
   })
 
-  it('keeps sales and production out of client management', () => {
-    for (const role of ['produccion', 'ventas'] as const)
-      expect(navIds(teamNav(role))).toEqual(['espacio'])
+  it('gives collections and closure to Dirección alone', () => {
+    expect(navIds(teamNav('direccion')).at(-1)).toBe('cobranza')
+    for (const role of ['desarrollo', 'produccion', 'ventas'] as const)
+      expect(navIds(teamNav(role))).not.toContain('cobranza')
+  })
+
+  it('gives production the board and approvals, but no client management', () => {
+    expect(navIds(teamNav('produccion'))).toEqual(['espacio', 'tablero', 'aprobaciones'])
+  })
+
+  it('keeps sales to its desk', () => {
+    expect(navIds(teamNav('ventas'))).toEqual(['espacio'])
   })
 
   it('gives a missing role the smallest sidebar, and every role its desk', () => {
