@@ -3,34 +3,22 @@
   "version": "10",
   "dialect": "postgres",
   "id": "6988fb9d-bbcb-411f-86a5-6f9f08e8d06a",
-  "prevIds": [
-    "8066aaaa-d18a-4ae7-9149-12c83c4e8ab6"
-  ],
+  "prevIds": ["8066aaaa-d18a-4ae7-9149-12c83c4e8ab6"],
   "footprints": [
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "public",
-        "doc_form_status"
-      ],
+      "statementTarget": ["enum", "public", "doc_form_status"],
       "writes": [
         "s|enum|public.doc_form_status",
         "n|enum|public.doc_form_status",
         "e|enum|public.doc_form_status",
         "n|type|public.doc_form_status"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "client_doc_forms"
-      ],
+      "statementTarget": ["table", "public", "client_doc_forms"],
       "writes": [
         "s|tbl|public.client_doc_forms",
         "n|tbl|public.client_doc_forms",
@@ -40,54 +28,31 @@
         "n|rel|public.client_doc_forms_pkey",
         "n|rel|public.client_doc_forms_cliente_kind"
       ],
-      "reads": [
-        "n|sch|public",
-        "n|enum|public.doc_form_status"
-      ]
+      "reads": ["n|sch|public", "n|enum|public.doc_form_status"]
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "clientes",
-        "contratado"
-      ],
+      "statementTarget": ["column", "public", "clientes", "contratado"],
       "writes": [
         "s|col|public.clientes.contratado",
         "n|col|public.clientes.contratado",
         "e|col|public.clientes.contratado"
       ],
-      "reads": [
-        "n|tbl|public.clientes",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.clientes", "n|sch|public"]
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "clientes",
-        "docs_extra"
-      ],
+      "statementTarget": ["column", "public", "clientes", "docs_extra"],
       "writes": [
         "s|col|public.clientes.docs_extra",
         "n|col|public.clientes.docs_extra",
         "e|col|public.clientes.docs_extra"
       ],
-      "reads": [
-        "n|tbl|public.clientes",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.clientes", "n|sch|public"]
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "client_doc_forms"
-      ],
+      "statementTarget": ["table", "public", "client_doc_forms"],
       "writes": [
         "s|fk|public.client_doc_forms.client_doc_forms_cliente_id_clientes_id_fkey",
         "n|fk|public.client_doc_forms.client_doc_forms_cliente_id_clientes_id_fkey",
@@ -106,11 +71,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "client_doc_forms"
-      ],
+      "statementTarget": ["table", "public", "client_doc_forms"],
       "writes": [
         "s|fk|public.client_doc_forms.client_doc_forms_assigned_to_profiles_id_fkey",
         "n|fk|public.client_doc_forms.client_doc_forms_assigned_to_profiles_id_fkey",
@@ -129,11 +90,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "client_doc_forms"
-      ],
+      "statementTarget": ["table", "public", "client_doc_forms"],
       "writes": [
         "s|fk|public.client_doc_forms.client_doc_forms_author_id_profiles_id_fkey",
         "n|fk|public.client_doc_forms.client_doc_forms_author_id_profiles_id_fkey",
@@ -166,12 +123,7 @@
       "row": {
         "schema": "public",
         "name": "doc_form_status",
-        "values": [
-          "pendiente",
-          "borrador",
-          "revision",
-          "listo"
-        ],
+        "values": ["pendiente", "borrador", "revision", "listo"],
         "entityType": "enums"
       }
     },
@@ -390,14 +342,10 @@
         "table": "client_doc_forms",
         "name": "client_doc_forms_cliente_id_clientes_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "cliente_id"
-        ],
+        "columns": ["cliente_id"],
         "schemaTo": "public",
         "tableTo": "clientes",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -410,14 +358,10 @@
         "table": "client_doc_forms",
         "name": "client_doc_forms_assigned_to_profiles_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "assigned_to"
-        ],
+        "columns": ["assigned_to"],
         "schemaTo": "public",
         "tableTo": "profiles",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "SET NULL",
         "entityType": "fks"
@@ -430,14 +374,10 @@
         "table": "client_doc_forms",
         "name": "client_doc_forms_author_id_profiles_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "author_id"
-        ],
+        "columns": ["author_id"],
         "schemaTo": "public",
         "tableTo": "profiles",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "SET NULL",
         "entityType": "fks"
@@ -449,9 +389,7 @@
         "schema": "public",
         "table": "client_doc_forms",
         "name": "client_doc_forms_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -463,10 +401,7 @@
         "table": "client_doc_forms",
         "name": "client_doc_forms_cliente_kind",
         "nameExplicit": true,
-        "columns": [
-          "cliente_id",
-          "kind"
-        ],
+        "columns": ["cliente_id", "kind"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }
