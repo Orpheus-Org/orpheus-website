@@ -726,6 +726,7 @@ const objectEntries = computed(
   border-bottom: 1px solid var(--ws-hairline);
 }
 .desk-pantalla :deep(.dk-lista small) {
+  display: block;
   color: var(--ws-gray);
   font-size: 12.5px;
 }

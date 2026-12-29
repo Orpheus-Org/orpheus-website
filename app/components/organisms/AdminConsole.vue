@@ -19,6 +19,7 @@ import {
 import { serviceLines } from '~/config/brand'
 import { BRIEF_STEP_FIELDS, BRIEF_STEP_ORDER } from '~/config/briefFields'
 import { DEMO_CLIENTE_ID } from '~/config/demoClient'
+import { PRODUCTION_SECTIONS, type ProductionSection } from '~/config/production'
 import type { SalesSection } from '~/config/sales'
 import {
   navIds,
@@ -110,6 +111,10 @@ type Section =
   | 'agenda'
   | 'tarifas'
   | 'comisiones'
+  | 'rodajes'
+  | 'guiones'
+  | 'material'
+  | 'calendario'
 const activeSection = ref<Section>('espacio')
 
 // Navigation lives in `WorkspaceShell`'s sidebar — `activeSection` is exposed so the
@@ -143,6 +148,12 @@ async function loadActivity() {
 
 /** Sales has its own workspace (`VentasConsole`): its "Mi espacio" is the sales
  * desk, and it reads none of the project lists below. */
+/** Production too (`ProduccionConsole`): its "Mi espacio" is the studio desk. */
+const productionSection = computed<ProductionSection | null>(() => {
+  if ((PRODUCTION_SECTIONS as readonly string[]).includes(activeSection.value))
+    return activeSection.value as ProductionSection
+  return props.teamRole === 'produccion' && activeSection.value === 'espacio' ? 'espacio' : null
+})
 const isSales = computed(() => props.teamRole === 'ventas')
 const SALES_SECTIONS = ['pipeline', 'briefs', 'agenda', 'tarifas', 'comisiones'] as const
 const salesSection = computed<SalesSection | null>(() => {
@@ -510,6 +521,12 @@ async function createCliente() {
       v-if="salesSection"
       :team-role="teamRole"
       :section="salesSection"
+      @navigate="activeSection = $event"
+    />
+    <ProduccionConsole
+      v-else-if="productionSection"
+      :team-role="teamRole"
+      :section="productionSection"
       @navigate="activeSection = $event"
     />
 

@@ -1,0 +1,228 @@
+/*
+ * The few shapes the team's own workspaces share across their screens (sales,
+ * content and production): cards' headings, rows, tables, small buttons, form
+ * fields. Each workspace is several components, so these are not scoped; every
+ * rule is under `.team-panels`, the workspace's root, so nothing reaches the
+ * rest of the portal. Colors are the workspace shell's `--ws-*` tokens.
+ */
+.team-panels {
+  display: grid;
+  gap: clamp(16px, 2vw, 24px);
+  max-width: 1280px;
+  min-width: 0;
+}
+.team-panels .v-panel {
+  display: grid;
+  gap: clamp(14px, 2vw, 22px);
+  min-width: 0;
+}
+.team-panels .kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: clamp(12px, 1.6vw, 20px);
+}
+.team-panels .v-titulo {
+  font: 700 17px/1.2 var(--font-primary);
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+.team-panels .suave {
+  color: var(--ws-gray);
+  font-size: 13.5px;
+  margin: 0;
+}
+.team-panels .chico {
+  font-size: 12.5px;
+}
+.team-panels .label {
+  font: 700 11px/1.3 var(--font-headers);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  display: block;
+}
+.team-panels .vacio {
+  color: var(--ws-gray);
+  margin: 0;
+  font-size: 13.5px;
+}
+.team-panels .error {
+  color: var(--ws-rojo);
+  font-size: 13.5px;
+  margin: 0;
+}
+.team-panels .aviso {
+  font-size: 13.5px;
+  margin: 0;
+  font-weight: 600;
+}
+.team-panels .tarde {
+  color: var(--ws-rojo);
+  font-weight: 600;
+}
+.team-panels .dato {
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.team-panels .t-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.team-panels .acciones {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.team-panels .grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: clamp(14px, 2vw, 22px);
+  align-items: start;
+}
+.team-panels .col {
+  display: grid;
+  gap: clamp(14px, 2vw, 22px);
+  min-width: 0;
+}
+.team-panels .cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: clamp(12px, 1.6vw, 20px);
+}
+.team-panels .lista {
+  display: grid;
+}
+.team-panels .fila {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 0;
+  border-top: 1px solid var(--ws-hairline);
+}
+.team-panels .fila:first-child {
+  border-top: 0;
+}
+.team-panels .fila b {
+  font-weight: 600;
+}
+.team-panels .fila small {
+  display: block;
+  color: var(--ws-gray);
+  font-size: 13px;
+}
+.team-panels .fila .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.team-panels .btn-chico {
+  border: 1.5px solid var(--ws-ink);
+  border-radius: 999px;
+  min-height: 32px;
+  padding: 0 14px;
+  font: inherit;
+  font-size: 13px;
+  background: var(--ws-paper);
+  color: var(--ws-ink);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.team-panels .btn-prim {
+  background: var(--ws-ink);
+  color: var(--ws-paper);
+}
+.team-panels .btn-link {
+  border-color: transparent;
+  background: none;
+  text-decoration: underline;
+  padding: 0 4px;
+}
+.team-panels .btn-chico:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.team-panels .tabla-wrap {
+  overflow-x: auto;
+}
+.team-panels .v-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 520px;
+}
+.team-panels .v-tabla th {
+  text-align: left;
+  font: 700 10.5px var(--font-headers);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ws-gray);
+  padding: 0 10px 10px;
+  border-bottom: 1.5px solid var(--ws-ink);
+}
+.team-panels .v-tabla td {
+  padding: 12px 10px;
+  border-bottom: 1px solid var(--ws-hairline);
+  font-size: 13.5px;
+  vertical-align: top;
+}
+.team-panels .v-tabla .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.team-panels .form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.team-panels .form-grid .ancho {
+  grid-column: 1 / -1;
+}
+.team-panels .campo {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  min-width: 0;
+}
+.team-panels .campo input,
+.team-panels .campo select,
+.team-panels .campo textarea {
+  border: 1px solid var(--ws-hairline);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  background: var(--ws-paper);
+  color: var(--ws-ink);
+  min-width: 0;
+  width: 100%;
+}
+.team-panels .campo textarea {
+  resize: vertical;
+}
+.team-panels .v-cond {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+}
+.team-panels .v-cond div {
+  border-top: 2px solid var(--ws-ink);
+  padding-top: 8px;
+}
+.team-panels .v-cond p {
+  font-size: 13.5px;
+  color: var(--ws-gray);
+  margin: 4px 0 0;
+}
+@media (max-width: 560px) {
+  .team-panels .form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

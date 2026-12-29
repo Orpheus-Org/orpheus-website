@@ -22,6 +22,7 @@ import {
   pgEnum,
   pgSchema,
   pgTable,
+  primaryKey,
   real,
   text,
   timestamp,
@@ -30,6 +31,13 @@ import {
 } from 'drizzle-orm/pg-core'
 
 import { DOC_STATES } from '../../app/config/docCatalog'
+import {
+  CAMPAIGN_STATES,
+  CONTENT_STAGES,
+  type Scene,
+  SCRIPT_STATES,
+  SHOOT_TYPES,
+} from '../../app/config/production'
 import { LEAD_INTERESTS, LEAD_PAYMENTS, LEAD_STAGES } from '../../app/config/sales'
 import { TEAM_ROLES } from '../../app/config/workspaceNav'
 import { PHASE_STATES } from '../../app/utils/projectRoute'
@@ -176,6 +184,8 @@ export const documents = pgTable.withRLS('documents', {
   sizeBytes: integer('size_bytes'),
   version: text('version'),
   visibleToClient: boolean('visible_to_client').notNull().default(true),
+  /** The script a production file is for, when it is for one piece. */
+  scriptId: uuid('script_id').references(() => scripts.id, { onDelete: 'set null' }),
   uploadedBy: uuid('uploaded_by').references(() => authUsers.id),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
 })
@@ -652,4 +662,93 @@ export const commissionScheme = pgTable.withRLS(
     updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
   },
   (table) => [check('commission_scheme_single_row', sql`${table.id} = 1`)]
+)
+
+export const campaignStatus = pgEnum('campaign_status', CAMPAIGN_STATES)
+export const contentStage = pgEnum('content_stage', CONTENT_STAGES)
+export const scriptStatus = pgEnum('script_status', SCRIPT_STATES)
+export const shootType = pgEnum('shoot_type', SHOOT_TYPES)
+
+/** A client's marketing campaign: what its Campañas tab lists. */
+export const campaigns = pgTable.withRLS('campaigns', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  clienteId: uuid('cliente_id')
+    .notNull()
+    .references(() => clientes.id, { onDelete: 'cascade' }),
+  nombre: text('nombre').notNull(),
+  canal: text('canal').notNull(),
+  estado: campaignStatus('estado').notNull().default('planeada'),
+  inicio: date('inicio'),
+  resultado: text('resultado').notNull().default(''),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+})
+
+/** One publication on a client's content calendar. Format and channel are
+ * validated in the API against `app/config/production.ts`. */
+export const contentPieces = pgTable.withRLS('content_pieces', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  clienteId: uuid('cliente_id')
+    .notNull()
+    .references(() => clientes.id, { onDelete: 'cascade' }),
+  titulo: text('titulo').notNull(),
+  formato: text('formato').notNull(),
+  canal: text('canal').notNull(),
+  etapa: contentStage('etapa').notNull().default('idea'),
+  fecha: date('fecha').notNull(),
+  responsable: teamRole('responsable').notNull().default('produccion'),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+})
+
+/** The script of a piece: hook, scenes and shots, closing line. */
+export const scripts = pgTable.withRLS('scripts', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  clienteId: uuid('cliente_id')
+    .notNull()
+    .references(() => clientes.id, { onDelete: 'cascade' }),
+  pieceId: uuid('piece_id').references(() => contentPieces.id, { onDelete: 'set null' }),
+  titulo: text('titulo').notNull(),
+  formato: text('formato').notNull(),
+  canal: text('canal').notNull(),
+  estado: scriptStatus('estado').notNull().default('borrador'),
+  duracion: text('duracion').notNull().default(''),
+  gancho: text('gancho').notNull().default(''),
+  cta: text('cta').notNull().default(''),
+  notas: text('notas').notNull().default(''),
+  escenas: jsonb('escenas').$type<Scene[]>().notNull().default([]),
+  createdBy: uuid('created_by').references(() => profiles.id, { onDelete: 'set null' }),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+})
+
+/** A date on the shooting calendar: a recording, a photo session or a
+ * delivery. `fecha`/`hora` are Mexico City wall clock. */
+export const shoots = pgTable.withRLS('shoots', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  clienteId: uuid('cliente_id')
+    .notNull()
+    .references(() => clientes.id, { onDelete: 'cascade' }),
+  tipo: shootType('tipo').notNull(),
+  titulo: text('titulo').notNull(),
+  fecha: date('fecha').notNull(),
+  hora: text('hora').notNull(),
+  duracion: integer('duracion').notNull(),
+  lugar: text('lugar').notNull().default(''),
+  notas: text('notas').notNull().default(''),
+  hecho: boolean('hecho').notNull().default(false),
+  createdBy: uuid('created_by').references(() => profiles.id, { onDelete: 'set null' }),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+})
+
+/** Which scripts a shooting date covers. */
+export const shootScripts = pgTable.withRLS(
+  'shoot_scripts',
+  {
+    shootId: uuid('shoot_id')
+      .notNull()
+      .references(() => shoots.id, { onDelete: 'cascade' }),
+    scriptId: uuid('script_id')
+      .notNull()
+      .references(() => scripts.id, { onDelete: 'cascade' }),
+  },
+  (table) => [primaryKey({ columns: [table.shootId, table.scriptId] })]
 )

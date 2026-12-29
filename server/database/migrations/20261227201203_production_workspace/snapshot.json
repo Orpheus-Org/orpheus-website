@@ -1,0 +1,1549 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "11212812-3291-4d8d-8b0f-f606ab96764d",
+  "prevIds": [
+    "becdd939-7db6-4c5d-99a4-16dc1b4173f1"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "campaign_status"
+      ],
+      "writes": [
+        "s|enum|public.campaign_status",
+        "n|enum|public.campaign_status",
+        "e|enum|public.campaign_status",
+        "n|type|public.campaign_status"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "content_stage"
+      ],
+      "writes": [
+        "s|enum|public.content_stage",
+        "n|enum|public.content_stage",
+        "e|enum|public.content_stage",
+        "n|type|public.content_stage"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "script_status"
+      ],
+      "writes": [
+        "s|enum|public.script_status",
+        "n|enum|public.script_status",
+        "e|enum|public.script_status",
+        "n|type|public.script_status"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "shoot_type"
+      ],
+      "writes": [
+        "s|enum|public.shoot_type",
+        "n|enum|public.shoot_type",
+        "e|enum|public.shoot_type",
+        "n|type|public.shoot_type"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "campaigns"
+      ],
+      "writes": [
+        "s|tbl|public.campaigns",
+        "n|tbl|public.campaigns",
+        "e|tbl|public.campaigns",
+        "n|rel|public.campaigns",
+        "n|type|public.campaigns",
+        "n|rel|public.campaigns_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.campaign_status"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "content_pieces"
+      ],
+      "writes": [
+        "s|tbl|public.content_pieces",
+        "n|tbl|public.content_pieces",
+        "e|tbl|public.content_pieces",
+        "n|rel|public.content_pieces",
+        "n|type|public.content_pieces",
+        "n|rel|public.content_pieces_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.content_stage",
+        "n|enum|public.team_role"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "scripts"
+      ],
+      "writes": [
+        "s|tbl|public.scripts",
+        "n|tbl|public.scripts",
+        "e|tbl|public.scripts",
+        "n|rel|public.scripts",
+        "n|type|public.scripts",
+        "n|rel|public.scripts_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.script_status"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "shoot_scripts"
+      ],
+      "writes": [
+        "s|tbl|public.shoot_scripts",
+        "n|tbl|public.shoot_scripts",
+        "e|tbl|public.shoot_scripts",
+        "n|rel|public.shoot_scripts",
+        "n|type|public.shoot_scripts",
+        "n|rel|public.shoot_scripts_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "shoots"
+      ],
+      "writes": [
+        "s|tbl|public.shoots",
+        "n|tbl|public.shoots",
+        "e|tbl|public.shoots",
+        "n|rel|public.shoots",
+        "n|type|public.shoots",
+        "n|rel|public.shoots_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.shoot_type"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "documents",
+        "script_id"
+      ],
+      "writes": [
+        "s|col|public.documents.script_id",
+        "n|col|public.documents.script_id",
+        "e|col|public.documents.script_id"
+      ],
+      "reads": [
+        "n|tbl|public.documents",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "campaigns"
+      ],
+      "writes": [
+        "s|fk|public.campaigns.campaigns_cliente_id_clientes_id_fkey",
+        "n|fk|public.campaigns.campaigns_cliente_id_clientes_id_fkey",
+        "e|fk|public.campaigns.campaigns_cliente_id_clientes_id_fkey",
+        "n|con|public.campaigns.campaigns_cliente_id_clientes_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.campaigns",
+        "n|sch|public",
+        "n|tbl|public.clientes",
+        "n|sch|public",
+        "n|col|public.campaigns.cliente_id",
+        "n|col|public.clientes.id",
+        "e|uniqueness|public.clientes.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "content_pieces"
+      ],
+      "writes": [
+        "s|fk|public.content_pieces.content_pieces_cliente_id_clientes_id_fkey",
+        "n|fk|public.content_pieces.content_pieces_cliente_id_clientes_id_fkey",
+        "e|fk|public.content_pieces.content_pieces_cliente_id_clientes_id_fkey",
+        "n|con|public.content_pieces.content_pieces_cliente_id_clientes_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.content_pieces",
+        "n|sch|public",
+        "n|tbl|public.clientes",
+        "n|sch|public",
+        "n|col|public.content_pieces.cliente_id",
+        "n|col|public.clientes.id",
+        "e|uniqueness|public.clientes.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "documents"
+      ],
+      "writes": [
+        "s|fk|public.documents.documents_script_id_scripts_id_fkey",
+        "n|fk|public.documents.documents_script_id_scripts_id_fkey",
+        "e|fk|public.documents.documents_script_id_scripts_id_fkey",
+        "n|con|public.documents.documents_script_id_scripts_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.documents",
+        "n|sch|public",
+        "n|tbl|public.scripts",
+        "n|sch|public",
+        "n|col|public.documents.script_id",
+        "n|col|public.scripts.id",
+        "e|uniqueness|public.scripts.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "scripts"
+      ],
+      "writes": [
+        "s|fk|public.scripts.scripts_cliente_id_clientes_id_fkey",
+        "n|fk|public.scripts.scripts_cliente_id_clientes_id_fkey",
+        "e|fk|public.scripts.scripts_cliente_id_clientes_id_fkey",
+        "n|con|public.scripts.scripts_cliente_id_clientes_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.scripts",
+        "n|sch|public",
+        "n|tbl|public.clientes",
+        "n|sch|public",
+        "n|col|public.scripts.cliente_id",
+        "n|col|public.clientes.id",
+        "e|uniqueness|public.clientes.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "scripts"
+      ],
+      "writes": [
+        "s|fk|public.scripts.scripts_piece_id_content_pieces_id_fkey",
+        "n|fk|public.scripts.scripts_piece_id_content_pieces_id_fkey",
+        "e|fk|public.scripts.scripts_piece_id_content_pieces_id_fkey",
+        "n|con|public.scripts.scripts_piece_id_content_pieces_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.scripts",
+        "n|sch|public",
+        "n|tbl|public.content_pieces",
+        "n|sch|public",
+        "n|col|public.scripts.piece_id",
+        "n|col|public.content_pieces.id",
+        "e|uniqueness|public.content_pieces.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "scripts"
+      ],
+      "writes": [
+        "s|fk|public.scripts.scripts_created_by_profiles_id_fkey",
+        "n|fk|public.scripts.scripts_created_by_profiles_id_fkey",
+        "e|fk|public.scripts.scripts_created_by_profiles_id_fkey",
+        "n|con|public.scripts.scripts_created_by_profiles_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.scripts",
+        "n|sch|public",
+        "n|tbl|public.profiles",
+        "n|sch|public",
+        "n|col|public.scripts.created_by",
+        "n|col|public.profiles.id",
+        "e|uniqueness|public.profiles.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "shoot_scripts"
+      ],
+      "writes": [
+        "s|fk|public.shoot_scripts.shoot_scripts_shoot_id_shoots_id_fkey",
+        "n|fk|public.shoot_scripts.shoot_scripts_shoot_id_shoots_id_fkey",
+        "e|fk|public.shoot_scripts.shoot_scripts_shoot_id_shoots_id_fkey",
+        "n|con|public.shoot_scripts.shoot_scripts_shoot_id_shoots_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.shoot_scripts",
+        "n|sch|public",
+        "n|tbl|public.shoots",
+        "n|sch|public",
+        "n|col|public.shoot_scripts.shoot_id",
+        "n|col|public.shoots.id",
+        "e|uniqueness|public.shoots.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "shoot_scripts"
+      ],
+      "writes": [
+        "s|fk|public.shoot_scripts.shoot_scripts_script_id_scripts_id_fkey",
+        "n|fk|public.shoot_scripts.shoot_scripts_script_id_scripts_id_fkey",
+        "e|fk|public.shoot_scripts.shoot_scripts_script_id_scripts_id_fkey",
+        "n|con|public.shoot_scripts.shoot_scripts_script_id_scripts_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.shoot_scripts",
+        "n|sch|public",
+        "n|tbl|public.scripts",
+        "n|sch|public",
+        "n|col|public.shoot_scripts.script_id",
+        "n|col|public.scripts.id",
+        "e|uniqueness|public.scripts.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "shoots"
+      ],
+      "writes": [
+        "s|fk|public.shoots.shoots_cliente_id_clientes_id_fkey",
+        "n|fk|public.shoots.shoots_cliente_id_clientes_id_fkey",
+        "e|fk|public.shoots.shoots_cliente_id_clientes_id_fkey",
+        "n|con|public.shoots.shoots_cliente_id_clientes_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.shoots",
+        "n|sch|public",
+        "n|tbl|public.clientes",
+        "n|sch|public",
+        "n|col|public.shoots.cliente_id",
+        "n|col|public.clientes.id",
+        "e|uniqueness|public.clientes.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "shoots"
+      ],
+      "writes": [
+        "s|fk|public.shoots.shoots_created_by_profiles_id_fkey",
+        "n|fk|public.shoots.shoots_created_by_profiles_id_fkey",
+        "e|fk|public.shoots.shoots_created_by_profiles_id_fkey",
+        "n|con|public.shoots.shoots_created_by_profiles_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.shoots",
+        "n|sch|public",
+        "n|tbl|public.profiles",
+        "n|sch|public",
+        "n|col|public.shoots.created_by",
+        "n|col|public.profiles.id",
+        "e|uniqueness|public.profiles.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "campaigns",
+        "isRlsEnabled": true,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "content_pieces",
+        "isRlsEnabled": true,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "scripts",
+        "isRlsEnabled": true,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "shoot_scripts",
+        "isRlsEnabled": true,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "shoots",
+        "isRlsEnabled": true,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "campaign_status",
+        "values": [
+          "activa",
+          "diseno",
+          "planeada",
+          "terminada"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "content_stage",
+        "values": [
+          "idea",
+          "guion",
+          "grabado",
+          "edicion",
+          "aprobado",
+          "publicado"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "script_status",
+        "values": [
+          "borrador",
+          "por_aprobar",
+          "aprobado",
+          "grabado"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "shoot_type",
+        "values": [
+          "grabacion",
+          "foto",
+          "entrega"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "campaigns",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "campaigns",
+        "name": "cliente_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "campaigns",
+        "name": "nombre",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "campaigns",
+        "name": "canal",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "campaigns",
+        "name": "estado",
+        "type": "campaign_status",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'planeada'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "campaigns",
+        "name": "inicio",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "campaigns",
+        "name": "resultado",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "''",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "campaigns",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "content_pieces",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "content_pieces",
+        "name": "cliente_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "content_pieces",
+        "name": "titulo",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "content_pieces",
+        "name": "formato",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "content_pieces",
+        "name": "canal",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "content_pieces",
+        "name": "etapa",
+        "type": "content_stage",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'idea'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "content_pieces",
+        "name": "fecha",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "content_pieces",
+        "name": "responsable",
+        "type": "team_role",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'produccion'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "content_pieces",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "documents",
+        "name": "script_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "scripts",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "scripts",
+        "name": "cliente_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "scripts",
+        "name": "piece_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "scripts",
+        "name": "titulo",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "scripts",
+        "name": "formato",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "scripts",
+        "name": "canal",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "scripts",
+        "name": "estado",
+        "type": "script_status",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'borrador'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "scripts",
+        "name": "duracion",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "''",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "scripts",
+        "name": "gancho",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "''",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "scripts",
+        "name": "cta",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "''",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "scripts",
+        "name": "notas",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "''",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "scripts",
+        "name": "escenas",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'[]'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "scripts",
+        "name": "created_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "scripts",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "scripts",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "shoot_scripts",
+        "name": "shoot_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "shoot_scripts",
+        "name": "script_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "shoots",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "shoots",
+        "name": "cliente_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "shoots",
+        "name": "tipo",
+        "type": "shoot_type",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "shoots",
+        "name": "titulo",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "shoots",
+        "name": "fecha",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "shoots",
+        "name": "hora",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "shoots",
+        "name": "duracion",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "shoots",
+        "name": "lugar",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "''",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "shoots",
+        "name": "notas",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "''",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "shoots",
+        "name": "hecho",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "shoots",
+        "name": "created_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "shoots",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "campaigns",
+        "name": "campaigns_cliente_id_clientes_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "cliente_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "clientes",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "content_pieces",
+        "name": "content_pieces_cliente_id_clientes_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "cliente_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "clientes",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "documents",
+        "name": "documents_script_id_scripts_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "script_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "scripts",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "scripts",
+        "name": "scripts_cliente_id_clientes_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "cliente_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "clientes",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "scripts",
+        "name": "scripts_piece_id_content_pieces_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "piece_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "content_pieces",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "scripts",
+        "name": "scripts_created_by_profiles_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "created_by"
+        ],
+        "schemaTo": "public",
+        "tableTo": "profiles",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "shoot_scripts",
+        "name": "shoot_scripts_shoot_id_shoots_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "shoot_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "shoots",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "shoot_scripts",
+        "name": "shoot_scripts_script_id_scripts_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "script_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "scripts",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "shoots",
+        "name": "shoots_cliente_id_clientes_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "cliente_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "clientes",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "shoots",
+        "name": "shoots_created_by_profiles_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "created_by"
+        ],
+        "schemaTo": "public",
+        "tableTo": "profiles",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "shoot_scripts",
+        "name": "shoot_scripts_pkey",
+        "columns": [
+          "shoot_id",
+          "script_id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "campaigns",
+        "name": "campaigns_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "content_pieces",
+        "name": "content_pieces_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "scripts",
+        "name": "scripts_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "shoots",
+        "name": "shoots_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    }
+  ]
+}

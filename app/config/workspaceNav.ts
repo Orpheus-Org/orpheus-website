@@ -46,6 +46,7 @@ export const MODULE_TEMPLATES: Record<string, readonly OptionalModule[]> = {
  * on stays out of the client's sidebar until its view ships (each one is added
  * here by the change that builds it), so a client never lands on an empty page. */
 export const SHIPPED_OPTIONAL_MODULES: readonly OptionalModule[] = [
+  'campanas',
   'flujos',
   'pruebas',
   'documentacion',
@@ -106,8 +107,9 @@ export function clientNav(modulos: readonly string[] = []): WorkspaceNav {
 
 /** Team sections that exist today, per role, in the prototype's order. Sales has
  * its own workspace (pipeline, agenda, price list, commissions), of which
- * Dirección sees the pipeline and commissions; production gets its own later
- * (block 7). */
+ * Dirección sees the pipeline and commissions. Production has its own too
+ * (shooting calendar, scripts, material, content calendar), ahead of the
+ * sections it shares with the rest of the team. */
 const TEAM_SECTIONS: Record<TeamRole, string[]> = {
   direccion: [
     'espacio',
@@ -130,14 +132,33 @@ const TEAM_SECTIONS: Record<TeamRole, string[]> = {
     'invitar',
     'documentos',
   ],
-  produccion: ['espacio', 'tablero', 'aprobaciones', 'documentos'],
+  produccion: [
+    'espacio',
+    'rodajes',
+    'guiones',
+    'material',
+    'calendario',
+    'tablero',
+    'aprobaciones',
+    'documentos',
+  ],
   ventas: ['espacio', 'pipeline', 'briefs', 'agenda', 'tarifas', 'comisiones'],
 }
+
+/** Content and production's sections, which Dirección reaches from a group of
+ * its own ("Contenido") under its already long list. */
+const CONTENT_SECTIONS = ['rodajes', 'guiones', 'material', 'calendario']
 
 /** A team member's sidebar. An unknown or missing role gets the smallest one. */
 export function teamNav(teamRole: TeamRole | null | undefined): WorkspaceNav {
   const sections = (teamRole && TEAM_SECTIONS[teamRole]) || ['espacio']
-  return { items: sections.map((id) => ({ id })), groups: [] }
+  return {
+    items: sections.map((id) => ({ id })),
+    groups:
+      teamRole === 'direccion'
+        ? [{ id: 'contenido', items: CONTENT_SECTIONS.map((id) => ({ id })) }]
+        : [],
+  }
 }
 
 /** Roles that manage client projects: create clients, choose their modules. */

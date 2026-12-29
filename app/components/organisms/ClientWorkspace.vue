@@ -660,7 +660,9 @@ async function uploadOneFile(
   try {
     const raw = direction === 'team_upload' ? deliverableCategory.value : uploadCategory.value
     const category = raw.trim() || 'general'
-    const path = `${props.clienteId}/${direction}/${category}/${Date.now()}-${file.name}`
+    // The key gets plain versions of the folder and the name (the bucket refuses
+    // accents); the real ones stay in the file's row.
+    const path = `${props.clienteId}/${direction}/${storageSafeName(category)}/${Date.now()}-${storageSafeName(file.name)}`
     const { error } = await supabase.storage.from('client-files').upload(path, file)
     if (error) throw error
     await $fetch('/api/documents', {
@@ -1744,6 +1746,13 @@ const deskObjects = computed<Partial<Record<DeskObjectId, DeskObjectDef>>>(() =>
         :side="supportSide"
         @sent="loadActivity"
       />
+    </section>
+
+    <section
+      v-else-if="activeTab === 'campanas'"
+      class="panel panel--ancho"
+    >
+      <ClientCampaigns :cliente-id="clienteId" />
     </section>
 
     <section

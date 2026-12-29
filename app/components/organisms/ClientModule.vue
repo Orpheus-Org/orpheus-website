@@ -79,9 +79,13 @@ async function run(action: () => Promise<unknown>) {
     busy.value = false
   }
 }
+// `$fetch<unknown>` on purpose, here and below: left to infer, a route written
+// as a template string is matched against every API route and TypeScript gives
+// up on the depth.
 const patch = (id: string, body: object) =>
-  run(() => $fetch(`/api/module-items/${id}`, { method: 'PATCH', body }))
-const remove = (id: string) => run(() => $fetch(`/api/module-items/${id}`, { method: 'DELETE' }))
+  run(() => $fetch<unknown>(`/api/module-items/${id}`, { method: 'PATCH', body }))
+const remove = (id: string) =>
+  run(() => $fetch<unknown>(`/api/module-items/${id}`, { method: 'DELETE' }))
 
 const form = reactive({ title: '', estado: '', ejec: '', pasos: '', flujo: '', desc: '' })
 async function add() {
@@ -107,7 +111,7 @@ async function add() {
     body = { title, payload: { desc: form.desc } }
   }
   const ok = await run(() =>
-    $fetch(`/api/modules/${props.modulo}`, {
+    $fetch<unknown>(`/api/modules/${props.modulo}`, {
       method: 'POST',
       body: { clienteId: props.clienteId, ...body },
     })
