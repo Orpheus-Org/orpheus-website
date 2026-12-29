@@ -3,85 +3,55 @@
   "version": "10",
   "dialect": "postgres",
   "id": "11212812-3291-4d8d-8b0f-f606ab96764d",
-  "prevIds": [
-    "becdd939-7db6-4c5d-99a4-16dc1b4173f1"
-  ],
+  "prevIds": ["becdd939-7db6-4c5d-99a4-16dc1b4173f1"],
   "footprints": [
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "public",
-        "campaign_status"
-      ],
+      "statementTarget": ["enum", "public", "campaign_status"],
       "writes": [
         "s|enum|public.campaign_status",
         "n|enum|public.campaign_status",
         "e|enum|public.campaign_status",
         "n|type|public.campaign_status"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "public",
-        "content_stage"
-      ],
+      "statementTarget": ["enum", "public", "content_stage"],
       "writes": [
         "s|enum|public.content_stage",
         "n|enum|public.content_stage",
         "e|enum|public.content_stage",
         "n|type|public.content_stage"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "public",
-        "script_status"
-      ],
+      "statementTarget": ["enum", "public", "script_status"],
       "writes": [
         "s|enum|public.script_status",
         "n|enum|public.script_status",
         "e|enum|public.script_status",
         "n|type|public.script_status"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "public",
-        "shoot_type"
-      ],
+      "statementTarget": ["enum", "public", "shoot_type"],
       "writes": [
         "s|enum|public.shoot_type",
         "n|enum|public.shoot_type",
         "e|enum|public.shoot_type",
         "n|type|public.shoot_type"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "campaigns"
-      ],
+      "statementTarget": ["table", "public", "campaigns"],
       "writes": [
         "s|tbl|public.campaigns",
         "n|tbl|public.campaigns",
@@ -90,18 +60,11 @@
         "n|type|public.campaigns",
         "n|rel|public.campaigns_pkey"
       ],
-      "reads": [
-        "n|sch|public",
-        "n|enum|public.campaign_status"
-      ]
+      "reads": ["n|sch|public", "n|enum|public.campaign_status"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "content_pieces"
-      ],
+      "statementTarget": ["table", "public", "content_pieces"],
       "writes": [
         "s|tbl|public.content_pieces",
         "n|tbl|public.content_pieces",
@@ -110,19 +73,11 @@
         "n|type|public.content_pieces",
         "n|rel|public.content_pieces_pkey"
       ],
-      "reads": [
-        "n|sch|public",
-        "n|enum|public.content_stage",
-        "n|enum|public.team_role"
-      ]
+      "reads": ["n|sch|public", "n|enum|public.content_stage", "n|enum|public.team_role"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "scripts"
-      ],
+      "statementTarget": ["table", "public", "scripts"],
       "writes": [
         "s|tbl|public.scripts",
         "n|tbl|public.scripts",
@@ -131,18 +86,11 @@
         "n|type|public.scripts",
         "n|rel|public.scripts_pkey"
       ],
-      "reads": [
-        "n|sch|public",
-        "n|enum|public.script_status"
-      ]
+      "reads": ["n|sch|public", "n|enum|public.script_status"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "shoot_scripts"
-      ],
+      "statementTarget": ["table", "public", "shoot_scripts"],
       "writes": [
         "s|tbl|public.shoot_scripts",
         "n|tbl|public.shoot_scripts",
@@ -151,17 +99,11 @@
         "n|type|public.shoot_scripts",
         "n|rel|public.shoot_scripts_pkey"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "shoots"
-      ],
+      "statementTarget": ["table", "public", "shoots"],
       "writes": [
         "s|tbl|public.shoots",
         "n|tbl|public.shoots",
@@ -170,36 +112,21 @@
         "n|type|public.shoots",
         "n|rel|public.shoots_pkey"
       ],
-      "reads": [
-        "n|sch|public",
-        "n|enum|public.shoot_type"
-      ]
+      "reads": ["n|sch|public", "n|enum|public.shoot_type"]
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "documents",
-        "script_id"
-      ],
+      "statementTarget": ["column", "public", "documents", "script_id"],
       "writes": [
         "s|col|public.documents.script_id",
         "n|col|public.documents.script_id",
         "e|col|public.documents.script_id"
       ],
-      "reads": [
-        "n|tbl|public.documents",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.documents", "n|sch|public"]
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "campaigns"
-      ],
+      "statementTarget": ["table", "public", "campaigns"],
       "writes": [
         "s|fk|public.campaigns.campaigns_cliente_id_clientes_id_fkey",
         "n|fk|public.campaigns.campaigns_cliente_id_clientes_id_fkey",
@@ -218,11 +145,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "content_pieces"
-      ],
+      "statementTarget": ["table", "public", "content_pieces"],
       "writes": [
         "s|fk|public.content_pieces.content_pieces_cliente_id_clientes_id_fkey",
         "n|fk|public.content_pieces.content_pieces_cliente_id_clientes_id_fkey",
@@ -241,11 +164,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "documents"
-      ],
+      "statementTarget": ["table", "public", "documents"],
       "writes": [
         "s|fk|public.documents.documents_script_id_scripts_id_fkey",
         "n|fk|public.documents.documents_script_id_scripts_id_fkey",
@@ -264,11 +183,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "scripts"
-      ],
+      "statementTarget": ["table", "public", "scripts"],
       "writes": [
         "s|fk|public.scripts.scripts_cliente_id_clientes_id_fkey",
         "n|fk|public.scripts.scripts_cliente_id_clientes_id_fkey",
@@ -287,11 +202,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "scripts"
-      ],
+      "statementTarget": ["table", "public", "scripts"],
       "writes": [
         "s|fk|public.scripts.scripts_piece_id_content_pieces_id_fkey",
         "n|fk|public.scripts.scripts_piece_id_content_pieces_id_fkey",
@@ -310,11 +221,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "scripts"
-      ],
+      "statementTarget": ["table", "public", "scripts"],
       "writes": [
         "s|fk|public.scripts.scripts_created_by_profiles_id_fkey",
         "n|fk|public.scripts.scripts_created_by_profiles_id_fkey",
@@ -333,11 +240,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "shoot_scripts"
-      ],
+      "statementTarget": ["table", "public", "shoot_scripts"],
       "writes": [
         "s|fk|public.shoot_scripts.shoot_scripts_shoot_id_shoots_id_fkey",
         "n|fk|public.shoot_scripts.shoot_scripts_shoot_id_shoots_id_fkey",
@@ -356,11 +259,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "shoot_scripts"
-      ],
+      "statementTarget": ["table", "public", "shoot_scripts"],
       "writes": [
         "s|fk|public.shoot_scripts.shoot_scripts_script_id_scripts_id_fkey",
         "n|fk|public.shoot_scripts.shoot_scripts_script_id_scripts_id_fkey",
@@ -379,11 +278,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "shoots"
-      ],
+      "statementTarget": ["table", "public", "shoots"],
       "writes": [
         "s|fk|public.shoots.shoots_cliente_id_clientes_id_fkey",
         "n|fk|public.shoots.shoots_cliente_id_clientes_id_fkey",
@@ -402,11 +297,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "shoots"
-      ],
+      "statementTarget": ["table", "public", "shoots"],
       "writes": [
         "s|fk|public.shoots.shoots_created_by_profiles_id_fkey",
         "n|fk|public.shoots.shoots_created_by_profiles_id_fkey",
@@ -475,12 +366,7 @@
       "row": {
         "schema": "public",
         "name": "campaign_status",
-        "values": [
-          "activa",
-          "diseno",
-          "planeada",
-          "terminada"
-        ],
+        "values": ["activa", "diseno", "planeada", "terminada"],
         "entityType": "enums"
       }
     },
@@ -489,14 +375,7 @@
       "row": {
         "schema": "public",
         "name": "content_stage",
-        "values": [
-          "idea",
-          "guion",
-          "grabado",
-          "edicion",
-          "aprobado",
-          "publicado"
-        ],
+        "values": ["idea", "guion", "grabado", "edicion", "aprobado", "publicado"],
         "entityType": "enums"
       }
     },
@@ -505,12 +384,7 @@
       "row": {
         "schema": "public",
         "name": "script_status",
-        "values": [
-          "borrador",
-          "por_aprobar",
-          "aprobado",
-          "grabado"
-        ],
+        "values": ["borrador", "por_aprobar", "aprobado", "grabado"],
         "entityType": "enums"
       }
     },
@@ -519,11 +393,7 @@
       "row": {
         "schema": "public",
         "name": "shoot_type",
-        "values": [
-          "grabacion",
-          "foto",
-          "entrega"
-        ],
+        "values": ["grabacion", "foto", "entrega"],
         "entityType": "enums"
       }
     },
@@ -1286,14 +1156,10 @@
         "table": "campaigns",
         "name": "campaigns_cliente_id_clientes_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "cliente_id"
-        ],
+        "columns": ["cliente_id"],
         "schemaTo": "public",
         "tableTo": "clientes",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -1306,14 +1172,10 @@
         "table": "content_pieces",
         "name": "content_pieces_cliente_id_clientes_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "cliente_id"
-        ],
+        "columns": ["cliente_id"],
         "schemaTo": "public",
         "tableTo": "clientes",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -1326,14 +1188,10 @@
         "table": "documents",
         "name": "documents_script_id_scripts_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "script_id"
-        ],
+        "columns": ["script_id"],
         "schemaTo": "public",
         "tableTo": "scripts",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "SET NULL",
         "entityType": "fks"
@@ -1346,14 +1204,10 @@
         "table": "scripts",
         "name": "scripts_cliente_id_clientes_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "cliente_id"
-        ],
+        "columns": ["cliente_id"],
         "schemaTo": "public",
         "tableTo": "clientes",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -1366,14 +1220,10 @@
         "table": "scripts",
         "name": "scripts_piece_id_content_pieces_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "piece_id"
-        ],
+        "columns": ["piece_id"],
         "schemaTo": "public",
         "tableTo": "content_pieces",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "SET NULL",
         "entityType": "fks"
@@ -1386,14 +1236,10 @@
         "table": "scripts",
         "name": "scripts_created_by_profiles_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "created_by"
-        ],
+        "columns": ["created_by"],
         "schemaTo": "public",
         "tableTo": "profiles",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "SET NULL",
         "entityType": "fks"
@@ -1406,14 +1252,10 @@
         "table": "shoot_scripts",
         "name": "shoot_scripts_shoot_id_shoots_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "shoot_id"
-        ],
+        "columns": ["shoot_id"],
         "schemaTo": "public",
         "tableTo": "shoots",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -1426,14 +1268,10 @@
         "table": "shoot_scripts",
         "name": "shoot_scripts_script_id_scripts_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "script_id"
-        ],
+        "columns": ["script_id"],
         "schemaTo": "public",
         "tableTo": "scripts",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -1446,14 +1284,10 @@
         "table": "shoots",
         "name": "shoots_cliente_id_clientes_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "cliente_id"
-        ],
+        "columns": ["cliente_id"],
         "schemaTo": "public",
         "tableTo": "clientes",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -1466,14 +1300,10 @@
         "table": "shoots",
         "name": "shoots_created_by_profiles_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "created_by"
-        ],
+        "columns": ["created_by"],
         "schemaTo": "public",
         "tableTo": "profiles",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "SET NULL",
         "entityType": "fks"
@@ -1485,10 +1315,7 @@
         "schema": "public",
         "table": "shoot_scripts",
         "name": "shoot_scripts_pkey",
-        "columns": [
-          "shoot_id",
-          "script_id"
-        ],
+        "columns": ["shoot_id", "script_id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -1499,9 +1326,7 @@
         "schema": "public",
         "table": "campaigns",
         "name": "campaigns_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -1512,9 +1337,7 @@
         "schema": "public",
         "table": "content_pieces",
         "name": "content_pieces_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -1525,9 +1348,7 @@
         "schema": "public",
         "table": "scripts",
         "name": "scripts_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -1538,9 +1359,7 @@
         "schema": "public",
         "table": "shoots",
         "name": "shoots_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
