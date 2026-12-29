@@ -3,34 +3,22 @@
   "version": "10",
   "dialect": "postgres",
   "id": "4bcd9be3-f687-4671-8e1a-f85b51af84db",
-  "prevIds": [
-    "a190671d-889a-40ce-96c8-6a689f81a9b6"
-  ],
+  "prevIds": ["a190671d-889a-40ce-96c8-6a689f81a9b6"],
   "footprints": [
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "public",
-        "phase_state"
-      ],
+      "statementTarget": ["enum", "public", "phase_state"],
       "writes": [
         "s|enum|public.phase_state",
         "n|enum|public.phase_state",
         "e|enum|public.phase_state",
         "n|type|public.phase_state"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "project_milestones"
-      ],
+      "statementTarget": ["table", "public", "project_milestones"],
       "writes": [
         "s|tbl|public.project_milestones",
         "n|tbl|public.project_milestones",
@@ -39,17 +27,11 @@
         "n|type|public.project_milestones",
         "n|rel|public.project_milestones_pkey"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "project_phases"
-      ],
+      "statementTarget": ["table", "public", "project_phases"],
       "writes": [
         "s|tbl|public.project_phases",
         "n|tbl|public.project_phases",
@@ -58,54 +40,31 @@
         "n|type|public.project_phases",
         "n|rel|public.project_phases_pkey"
       ],
-      "reads": [
-        "n|sch|public",
-        "n|enum|public.phase_state"
-      ]
+      "reads": ["n|sch|public", "n|enum|public.phase_state"]
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "approvals",
-        "document_id"
-      ],
+      "statementTarget": ["column", "public", "approvals", "document_id"],
       "writes": [
         "s|col|public.approvals.document_id",
         "n|col|public.approvals.document_id",
         "e|col|public.approvals.document_id"
       ],
-      "reads": [
-        "n|tbl|public.approvals",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.approvals", "n|sch|public"]
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "tasks",
-        "reason"
-      ],
+      "statementTarget": ["column", "public", "tasks", "reason"],
       "writes": [
         "s|col|public.tasks.reason",
         "n|col|public.tasks.reason",
         "e|col|public.tasks.reason"
       ],
-      "reads": [
-        "n|tbl|public.tasks",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.tasks", "n|sch|public"]
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "approvals"
-      ],
+      "statementTarget": ["table", "public", "approvals"],
       "writes": [
         "s|fk|public.approvals.approvals_document_id_documents_id_fkey",
         "n|fk|public.approvals.approvals_document_id_documents_id_fkey",
@@ -124,11 +83,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "project_milestones"
-      ],
+      "statementTarget": ["table", "public", "project_milestones"],
       "writes": [
         "s|fk|public.project_milestones.project_milestones_phase_id_project_phases_id_fkey",
         "n|fk|public.project_milestones.project_milestones_phase_id_project_phases_id_fkey",
@@ -147,11 +102,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "project_phases"
-      ],
+      "statementTarget": ["table", "public", "project_phases"],
       "writes": [
         "s|fk|public.project_phases.project_phases_cliente_id_clientes_id_fkey",
         "n|fk|public.project_phases.project_phases_cliente_id_clientes_id_fkey",
@@ -193,11 +144,7 @@
       "row": {
         "schema": "public",
         "name": "phase_state",
-        "values": [
-          "hecha",
-          "actual",
-          "prox"
-        ],
+        "values": ["hecha", "actual", "prox"],
         "entityType": "enums"
       }
     },
@@ -448,14 +395,10 @@
         "table": "approvals",
         "name": "approvals_document_id_documents_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "document_id"
-        ],
+        "columns": ["document_id"],
         "schemaTo": "public",
         "tableTo": "documents",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "SET NULL",
         "entityType": "fks"
@@ -468,14 +411,10 @@
         "table": "project_milestones",
         "name": "project_milestones_phase_id_project_phases_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "phase_id"
-        ],
+        "columns": ["phase_id"],
         "schemaTo": "public",
         "tableTo": "project_phases",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -488,14 +427,10 @@
         "table": "project_phases",
         "name": "project_phases_cliente_id_clientes_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "cliente_id"
-        ],
+        "columns": ["cliente_id"],
         "schemaTo": "public",
         "tableTo": "clientes",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -507,9 +442,7 @@
         "schema": "public",
         "table": "project_milestones",
         "name": "project_milestones_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -520,9 +453,7 @@
         "schema": "public",
         "table": "project_phases",
         "name": "project_phases_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
